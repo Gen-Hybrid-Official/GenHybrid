@@ -11,5 +11,5 @@ Web app para guerreros híbridos novatos que preparan su primera carrera. Proyec
 Cómo trabajamos: lee `CLAUDE.md` y `plan.md`. Una rama por tarea, PR y revisión antes de fusionar en main.
 
 ## Equipo
-- Sergio
+- Sergio Navares
 - Sofía
