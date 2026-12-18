@@ -248,6 +248,17 @@ main,
   cursor: pointer;
   white-space: nowrap;
 }
+/* Móvil y tablet: los botones de contenido ocupan todo el ancho (más fáciles de pulsar).
+   En escritorio vuelven a ajustarse a su texto. El «Únete» de la cabecera se queda compacto. */
+@media (max-width: 899px) {
+  main .pill,
+  .field-row .pill {
+    width: 100%;
+    height: 52px;
+    justify-content: space-between;
+    padding-left: 22px;
+  }
+}
 .pill-ico {
   display: grid;
   place-items: center;
