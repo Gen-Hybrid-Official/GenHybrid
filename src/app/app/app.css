@@ -277,8 +277,15 @@ main.a-main section.a-head:not(.hero) {
 .a-btn.ghost:hover {
   background: #26292b;
 }
-.a-btn.full {
+/* Móvil y tablet: todos los botones a lo ancho (más fáciles de pulsar). Escritorio: ajustados a su texto. */
+.a-btn {
   width: 100%;
+}
+@media (min-width: 900px) {
+  .a-btn,
+  .a-btn.full {
+    width: auto;
+  }
 }
 .a-btn:disabled {
   opacity: 0.4;
@@ -293,8 +300,15 @@ main.a-main section.a-head:not(.hero) {
   gap: 10px;
   margin-top: 18px;
 }
-.a-row > .a-btn {
+.a-row > .a-btn,
+.a-row > .a-file {
   flex: 1 1 auto;
+}
+@media (min-width: 900px) {
+  .a-row > .a-btn,
+  .a-row > .a-file {
+    flex: 0 0 auto;
+  }
 }
 .a-iconbtn {
   display: grid;
@@ -1067,6 +1081,7 @@ select.a-input {
 }
 .a-file {
   display: inline-flex;
+  justify-content: center;
   align-items: center;
   gap: 8px;
   min-height: 48px;
