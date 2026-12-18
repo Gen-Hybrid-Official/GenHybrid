@@ -2,7 +2,7 @@
 
 /* ==========================================================================
    Gen Hybrid · sistema visual
-   Archivo Expanded (titulares y texto) · JetBrains Mono (datos) · palabras clave en lima con la misma letra del titular (<em>)
+   Archivo Expanded (titulares y texto) · JetBrains Mono (datos) · palabras clave en lima (<em>): Lemon Tuesday en titulares grandes, Archivo en el resto
    Regla de marca: ninguna línea de separación; las secciones se separan con espacio y fondos.
    ========================================================================== */
 
@@ -47,10 +47,22 @@ a {
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
-/* Palabra clave: misma letra que su titular, en lima */
+/* Palabra clave en lima. Por defecto con la letra de su texto (legible en tamaños pequeños);
+   en los titulares grandes (.h-claim, .h2) pasa a Lemon Tuesday, ver más abajo. */
 em {
   font-style: normal;
   color: var(--lime);
+}
+/* Lemon Tuesday solo en titulares grandes: minúscula, con su altura de x igualada a la mayúscula de Archivo */
+.h-claim em,
+.h2 em {
+  font-family: var(--font-lemon), "Brush Script MT", cursive;
+  font-weight: 500;
+  font-stretch: normal;
+  text-transform: none;
+  font-size: 1.3em;
+  line-height: 0.8;
+  letter-spacing: 0.02em;
 }
 .wrap {
   width: min(1320px, 100% - 32px);
@@ -132,8 +144,9 @@ main,
   height: 44px;
 }
 /* ---------- Logo (tres versiones de marca) ----------
-   GEN blanco e «hybrid» lima, los dos en Archivo Expanded 800: solo cambian color y caja.
+   Medidas en unidades del tamaño de GEN; la mayúscula de Archivo mide .70em.
    Icono = 1em (1,4× la mayúscula), centrado en la altura de las mayúsculas.
+   «hybrid» en Lemon Tuesday a 1,2em, sobre la línea base de GEN.
    Huecos: GEN–icono .15em, icono–hybrid .13em. */
 .lk {
   display: inline-flex;
@@ -141,16 +154,18 @@ main,
   line-height: 1;
   color: var(--ink);
   white-space: nowrap;
+}
+.lk-gen {
   font-weight: 800;
   font-stretch: 125%;
   letter-spacing: -0.01em;
 }
 .lk em {
-  font-family: inherit;
+  font-family: var(--font-lemon), "Brush Script MT", cursive;
   font-style: normal;
-  font-weight: inherit;
-  font-stretch: inherit;
-  letter-spacing: inherit;
+  font-weight: 500;
+  font-size: 1.2em;
+  letter-spacing: 0.03em;
   color: var(--lime);
 }
 .lk .hybrid-mark {
@@ -160,17 +175,24 @@ main,
   top: 0.15em;
   margin: 0 0.13em 0 0.15em;
 }
-/* desplazado: «hybrid» debajo, arrancando a mitad de GEN (piezas grandes) */
+.lk-corto em {
+  letter-spacing: 0;
+}
+/* desplazado: «hybrid» debajo, arrancando a mitad de GEN (pie y piezas grandes) */
 .lk-desplazado {
   display: inline-grid;
   grid-template-columns: auto auto;
+  padding-bottom: 0.45em;
+  margin-right: 2.2em;
 }
 .lk-desplazado .hybrid-mark {
   margin-right: 0;
 }
 .lk-desplazado em {
   grid-column: 1 / -1;
-  margin: 0.04em 0 0 1em;
+  width: 0;
+  overflow: visible;
+  margin: -0.02em 0 0 1em;
 }
 .logo {
   font-size: 20px;

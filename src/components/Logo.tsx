@@ -3,7 +3,7 @@ import { HybridMark } from "./HybridMark";
 
 /**
  * Logo de Gen Hybrid en sus tres versiones de marca:
- * GEN blanco e «hybrid» lima en minúsculas, ambos en Archivo Expanded 800.
+ * «hybrid» va en Lemon Tuesday y en minúsculas.
  * - linea: GEN ⬡ hybrid en una línea (cabecera).
  * - desplazado: GEN ⬡ arriba e hybrid debajo, arrancando a mitad de GEN (pie, piezas grandes).
  * - corto: G ⬡ h (espacios pequeños, móvil).
