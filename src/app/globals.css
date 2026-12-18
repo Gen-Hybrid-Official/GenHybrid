@@ -1713,3 +1713,10 @@ html.gate-lock body {
   line-height: 0.8;
   text-shadow: 0 0 28px color-mix(in srgb, var(--lime) 45%, transparent);
 }
+
+/* Móvil: el reflejo del cromo se ve siempre (no hay hover) y acompaña al giro */
+@media (hover: none) {
+  .cromo[data-tilt] .shine {
+    opacity: 0.8;
+  }
+}

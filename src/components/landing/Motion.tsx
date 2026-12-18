@@ -51,6 +51,32 @@ export function Motion() {
     document.addEventListener("pointermove", onPointer);
     document.addEventListener("pointerout", onOut);
 
+    // Móvil: el mismo giro al deslizar el dedo sobre el cromo (sin bloquear el scroll)
+    let touched: HTMLElement | null = null;
+    const onTouch = (e: TouchEvent) => {
+      if (reduce) return;
+      const t = e.touches[0];
+      const c = (e.target as Element | null)?.closest?.<HTMLElement>("[data-tilt]");
+      if (!t || !c) return;
+      touched = c;
+      const r = c.getBoundingClientRect();
+      const x = Math.min(1, Math.max(0, (t.clientX - r.left) / r.width));
+      const y = Math.min(1, Math.max(0, (t.clientY - r.top) / r.height));
+      c.style.setProperty("--ry", `${(x - 0.5) * 24}deg`);
+      c.style.setProperty("--rx", `${(0.5 - y) * 24}deg`);
+      c.style.setProperty("--gx", `${x * 100}%`);
+      c.style.setProperty("--gy", `${y * 100}%`);
+      c.style.setProperty("--hx", `${x * 100}%`);
+      c.style.setProperty("--hy", `${y * 100}%`);
+    };
+    const onTouchEnd = () => {
+      touched = null;
+      onScroll();
+    };
+    document.addEventListener("touchstart", onTouch, { passive: true });
+    document.addEventListener("touchmove", onTouch, { passive: true });
+    document.addEventListener("touchend", onTouchEnd, { passive: true });
+
     // parallax de scroll
     const field = document.querySelector<HTMLElement>(".field");
     const shards = [...document.querySelectorAll<HTMLElement>(".shard")];
@@ -70,11 +96,19 @@ export function Motion() {
         s.style.transform = `translate3d(0,${-y * d}px,0) rotate(${y * d * 0.04}deg)`;
       });
       cromos.forEach((c) => {
+        if (c === touched) return;
         const r = c.getBoundingClientRect();
         if (r.bottom < 0 || r.top > window.innerHeight) return;
         const p = Math.min(1, Math.max(0, (r.top + r.height / 2) / window.innerHeight));
         c.style.setProperty("--hx", `${15 + p * 70}%`);
         c.style.setProperty("--hy", `${p * 100}%`);
+        // y gira solo al hacer scroll, como cuando el ratón pasa por encima en el ordenador
+        if (c.hasAttribute("data-tilt")) {
+          c.style.setProperty("--rx", `${(p - 0.5) * 22}deg`);
+          c.style.setProperty("--ry", `${Math.sin(p * Math.PI * 2) * 14}deg`);
+          c.style.setProperty("--gx", `${15 + p * 70}%`);
+          c.style.setProperty("--gy", `${p * 100}%`);
+        }
       });
       if (man) {
         const r = man.getBoundingClientRect();
@@ -99,6 +133,9 @@ export function Motion() {
       io.disconnect();
       document.removeEventListener("pointermove", onPointer);
       document.removeEventListener("pointerout", onOut);
+      document.removeEventListener("touchstart", onTouch);
+      document.removeEventListener("touchmove", onTouch);
+      document.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("scroll", onScroll);
     };
   }, []);
