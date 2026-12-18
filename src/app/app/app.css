@@ -198,16 +198,6 @@ main.a-main section.a-head:not(.hero) {
   font-size: clamp(30px, 8vw, 56px);
   line-height: 0.94;
 }
-/* Acentos: Lemon Tuesday solo en el titular grande; en el resto, Archivo lima (ver em en globals.css) */
-.a-h1 em {
-  font-family: var(--font-lemon), "Brush Script MT", cursive;
-  font-weight: 500;
-  font-stretch: normal;
-  text-transform: none;
-  font-size: 1.3em;
-  line-height: 0.8;
-  letter-spacing: 0.02em;
-}
 .a-h2 {
   font-size: clamp(20px, 5vw, 30px);
   line-height: 1;
