@@ -26,9 +26,18 @@ Los cuatro genes: Viento (carrera), Agua (cardio en máquina), Tierra (resistenc
 - Textos de la interfaz en español.
 - Next.js de esta versión puede diferir de lo que conoces: lee AGENTS.md y la doc en `node_modules/next/dist/docs/` antes de usar una API.
 
+## Lista de espera: lo que no se puede romper
+Al cambiar el diseño de la landing, cambia estilos y textos con libertad, pero mantén:
+- El componente `<WaitlistForm camino="primera|siguiente" id="..." />` (`src/components/WaitlistForm.tsx`) dentro de cada camino. Puedes cambiar su aspecto, no su lógica.
+- En el `<form>`: `action={formAction}`, el input `name="email"`, la casilla `name="consent"` con el enlace a `/privacidad`, y el campo oculto `name="camino"`.
+- Los mensajes de éxito y de error (`state.status`).
+- No toques `src/app/actions.ts`, `src/lib/email/welcome.ts` ni `supabase/migrations` sin avisar.
+- Antes de pedir revisión: `npm run lint` y `npm run build` deben pasar, y una prueba real en la vista previa de Vercel con un email `tu+prueba@...`.
+- Las altas desde vista previa o local se guardan con `entorno` `preview` o `development`. Para borrar pruebas: `delete from waitlist where entorno <> 'production' or email like '%+prueba@%';`
+
 ## Dónde está cada cosa
 - plan.md: tareas y decisiones
-- src/app: landing (`/`, `/primera`, `/siguiente`, `/privacidad`) y la acción de la lista de espera (`actions.ts`)
+- src/app: landing (`/`, `/primera`, `/siguiente`, `/privacidad`) y la acción de la lista de espera (`actions.ts`, guarda en Supabase y envía la bienvenida con `src/lib/email/welcome.ts`)
 - supabase/migrations: cambios de base de datos
 - .env.example: variables de entorno necesarias (sin valores)
 
