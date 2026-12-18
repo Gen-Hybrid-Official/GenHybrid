@@ -663,7 +663,7 @@ main.a-main section:not(.hero) {
   align-items: center;
 }
 .a-res .a-cromo {
-  width: min(250px, 66vw);
+  width: min(220px, 58vw);
   margin-inline: auto;
   animation: a-stamp 0.7s var(--ease) both;
 }
