@@ -1478,3 +1478,28 @@ main section:not(.hero) {
     opacity: 1 !important;
   }
 }
+
+/* ---------- Alineación de las secciones a dos columnas (escritorio) ----------
+   Las dos columnas empiezan a la misma altura (la etiqueta «0X —» a la altura de lo primero
+   de la derecha) y cada una se apoya en su borde: texto a la izquierda, lo de la derecha al borde derecho. */
+@media (min-width: 900px) {
+  .man-grid,
+  .goal,
+  .problem .grid,
+  .join .grid {
+    align-items: start;
+  }
+  .man-cromo,
+  .genh-wrap {
+    margin-right: 0;
+  }
+  .problem .grid > .lead {
+    justify-self: end;
+    margin-top: 0;
+  }
+  .join-form {
+    justify-self: end;
+    width: 100%;
+    max-width: 560px;
+  }
+}
