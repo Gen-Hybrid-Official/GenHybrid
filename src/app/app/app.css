@@ -481,14 +481,14 @@ main.a-main section.a-head:not(.hero) {
   color: var(--dim);
   font-size: 10px;
 }
-.a-genes .bar {
+.a-genes .gb {
   grid-column: 1 / -1;
   height: 8px;
   border-radius: 99px;
   background: #26292b;
   overflow: hidden;
 }
-.a-genes .bar i {
+.a-genes .gb i {
   display: block;
   height: 100%;
   border-radius: inherit;
@@ -499,16 +499,16 @@ main.a-main section.a-head:not(.hero) {
 .a-genes .apagado .lv {
   opacity: 0.55;
 }
-.a-genes .apagado .bar i {
+.a-genes .apagado .gb i {
   opacity: 0.45;
 }
-.a-genes .encendido .bar i {
+.a-genes .encendido .gb i {
   box-shadow: 0 0 14px var(--kc);
 }
 .a-genes.compact {
   gap: 10px;
 }
-.a-genes.compact .bar {
+.a-genes.compact .gb {
   height: 5px;
 }
 @keyframes a-fill {
@@ -1441,4 +1441,8 @@ select.a-input {
   display: inline-block;
   vertical-align: -0.2em;
   flex: none;
+}
+.a-lead a,
+.a-note a {
+  color: var(--lime);
 }

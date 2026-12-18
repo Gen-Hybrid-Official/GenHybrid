@@ -51,7 +51,7 @@ export function GenBars({ niveles, compact = false }: { niveles: Niveles; compac
               {e.t}
               {!compact && <span className="mono"> · {e.d}</span>}
             </span>
-            <span className="bar" aria-hidden="true">
+            <span className="gb" aria-hidden="true">
               <i style={{ width: `${Math.max(6, (v / 3) * 100)}%` }} />
             </span>
           </li>
