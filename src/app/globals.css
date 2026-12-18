@@ -2,7 +2,7 @@
 
 /* ==========================================================================
    Gen Hybrid · sistema visual
-   Archivo Expanded (titulares y texto) · JetBrains Mono (datos) · palabras clave en lima (<em>): Lemon Tuesday solo en el hero, Archivo en el resto
+   Archivo Expanded (titulares y texto) · JetBrains Mono (datos) · palabras clave en lima (<em>): mono regular solo en el hero, Archivo en el resto
    Regla de marca: ninguna línea de separación; las secciones se separan con espacio y fondos.
    ========================================================================== */
 
@@ -48,20 +48,19 @@ a {
   text-transform: uppercase;
 }
 /* Palabra clave en lima. Por defecto con la letra de su texto (legible en tamaños pequeños);
-   en el titular del hero (.h-claim) pasa a Lemon Tuesday, ver más abajo. */
+   en el titular del hero (.h-claim) pasa a la mono regular, ver más abajo. */
 em {
   font-style: normal;
   color: var(--lime);
 }
-/* Lemon Tuesday solo en el titular del hero: minúscula, con su altura de x igualada a la mayúscula de Archivo */
+/* Mono regular solo en el titular del hero, a la altura de las mayúsculas de Archivo
+   (mayúscula de JetBrains Mono .73em frente a .70em de Archivo: .96em) */
 .h-claim em {
-  font-family: var(--font-lemon), "Brush Script MT", cursive;
-  font-weight: 500;
+  font-family: var(--mono);
+  font-weight: 400;
   font-stretch: normal;
-  text-transform: none;
-  font-size: 1.3em;
-  line-height: 0.8;
-  letter-spacing: 0.02em;
+  font-size: 0.96em;
+  letter-spacing: -0.02em;
 }
 .wrap {
   width: min(1320px, 100% - 32px);
@@ -145,7 +144,7 @@ main,
 /* ---------- Logo (tres versiones de marca) ----------
    Medidas en unidades del tamaño de GEN; la mayúscula de Archivo mide .70em.
    Icono = 1em (1,4× la mayúscula), centrado en la altura de las mayúsculas.
-   «hybrid» en Lemon Tuesday a 1,2em, sobre la línea base de GEN.
+   «HYBRID» en JetBrains Mono regular a .96em: su mayúscula mide lo mismo que la de GEN.
    Huecos: GEN–icono .15em, icono–hybrid .13em. */
 .lk {
   display: inline-flex;
@@ -160,11 +159,12 @@ main,
   letter-spacing: -0.01em;
 }
 .lk em {
-  font-family: var(--font-lemon), "Brush Script MT", cursive;
+  font-family: var(--mono);
   font-style: normal;
-  font-weight: 500;
-  font-size: 1.2em;
-  letter-spacing: 0.03em;
+  font-weight: 400;
+  font-size: 0.96em;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   color: var(--lime);
 }
 .lk .hybrid-mark {
@@ -1477,4 +1477,81 @@ main section:not(.hero) {
     transform: none !important;
     opacity: 1 !important;
   }
+}
+
+/* ---------- Alineación de las secciones a dos columnas (escritorio) ----------
+   Las dos columnas empiezan a la misma altura (la etiqueta «0X —» a la altura de lo primero
+   de la derecha) y cada una se apoya en su borde: texto a la izquierda, lo de la derecha al borde derecho. */
+@media (min-width: 900px) {
+  .man-grid,
+  .goal,
+  .problem .grid,
+  .join .grid {
+    align-items: start;
+  }
+  .man-cromo,
+  .genh-wrap {
+    margin-right: 0;
+  }
+  .problem .grid > .lead {
+    justify-self: end;
+    margin-top: 0;
+  }
+  .join-form {
+    justify-self: end;
+    width: 100%;
+    max-width: 560px;
+  }
+}
+
+/* ---------- Secciones con cromo (manifiesto y meta): texto y cromo juntos, centrados ---------- */
+@media (min-width: 900px) {
+  .man-grid,
+  .goal {
+    grid-template-columns: minmax(0, 600px) 320px;
+    justify-content: center;
+    column-gap: clamp(56px, 7vw, 120px);
+  }
+  .man-grid .h2,
+  .goal .h2 {
+    font-size: clamp(36px, 4.4vw, 64px);
+  }
+}
+
+/* ---------- Problema: isotipos desenfocados que flotan ---------- */
+.problem {
+  position: relative;
+  overflow: hidden;
+}
+.problem .grid {
+  position: relative;
+}
+.problem-marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pm {
+  position: absolute;
+  opacity: 0.35;
+  filter: blur(6px);
+  animation: pmfloat 14s ease-in-out infinite alternate;
+}
+.pm svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pm0 { width: 120px; left: 6%; top: 12%; }
+.pm1 { width: 70px; left: 44%; top: 62%; filter: blur(3px); opacity: 0.4; animation-duration: 11s; animation-delay: -4s; }
+.pm2 { width: 160px; right: 4%; bottom: -6%; filter: blur(10px); opacity: 0.25; animation-duration: 17s; animation-delay: -8s; }
+.pm3 { width: 54px; right: 30%; top: 10%; filter: blur(2px); opacity: 0.3; animation-duration: 12s; animation-delay: -2s; }
+.pm4 { width: 90px; left: 22%; bottom: 4%; filter: blur(8px); opacity: 0.22; animation-duration: 15s; animation-delay: -6s; }
+@keyframes pmfloat {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(14px, -18px) rotate(12deg); }
+  100% { transform: translate(-10px, 10px) rotate(-8deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pm { animation: none; }
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { GenIcon } from "./landing/Badge";
 import { Cromo } from "./landing/Cromo";
+import { HybridMark } from "./HybridMark";
 import { GenesGrid } from "./landing/GenesGrid";
 import { HeroCylinder } from "./landing/HeroCylinder";
 import { Motion } from "./landing/Motion";
@@ -153,7 +154,7 @@ export function Landing({ camino }: { camino: Camino | null }) {
             <div className="reveal">
               <span className="kick mono">01 — Los cuatro genes</span>
               <h2 className="h2">
-                <Lines lines={["Naces con uno.", "<em>El híbrido</em> los", "enciende todos."]} />
+                <Lines lines={["Naces con uno.", "<em>El híbrido los</em>", "<em>enciende todos.</em>"]} />
               </h2>
             </div>
             <GenesGrid />
@@ -181,6 +182,14 @@ export function Landing({ camino }: { camino: Camino | null }) {
 
         {/* ================= PROBLEMA ================= */}
         <section className="problem">
+          {/* Isotipos desenfocados que flotan despacio detrás del texto */}
+          <div className="problem-marks" aria-hidden="true">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <span key={i} className={`pm pm${i}`}>
+                <HybridMark size={120} />
+              </span>
+            ))}
+          </div>
           <div className="wrap grid reveal">
             <div>
               <span className="kick mono">03 — El problema</span>
