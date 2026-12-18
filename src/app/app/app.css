@@ -36,6 +36,10 @@ main.a-main section:not(.hero) {
 main.a-main section.a-hero:not(.hero) {
   padding-block: 24px;
 }
+main.a-main section.a-home-how:not(.hero),
+main.a-main section.a-home-vote:not(.hero) {
+  padding: 24px 20px;
+}
 main.a-main section.a-head:not(.hero) {
   padding-block: 20px 8px;
 }
@@ -1398,31 +1402,112 @@ select.a-input {
 }
 
 /* ---------- Inicio ---------- */
-.a-steps {
+.a-home {
   display: grid;
-  gap: 10px;
+  gap: 40px;
+  margin-top: 32px;
+}
+.a-home-side {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.a-home-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.a-home-head .a-h2 {
+  margin: 0;
+}
+.a-home-how {
+  padding: 24px 20px;
+  border-radius: var(--r);
+  background: var(--surface-2);
+}
+.a-home-how > .a-h2 {
+  margin-bottom: 18px;
+}
+.a-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 20px;
 }
 .a-step {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  gap: 12px;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 14px;
   align-items: start;
 }
 .a-step .n {
-  font-family: var(--mono);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--surface);
   color: var(--lime);
-  font-size: 13px;
-  padding-top: 3px;
 }
 .a-step p {
   margin: 6px 0 0;
   color: var(--muted);
   font-size: 15px;
   line-height: 1.45;
+  max-width: 34ch;
+}
+.a-home-vote {
+  display: grid;
+  gap: 16px;
+  padding: 24px 20px;
+  border-radius: var(--r);
+  background: var(--surface);
+}
+.a-home-vote .a-lead {
+  margin-top: 8px;
 }
 @media (min-width: 900px) {
+  .a-home {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 32px;
+    row-gap: 48px;
+  }
+  .a-home-side {
+    grid-column: span 5;
+    grid-template-rows: 1fr auto;
+  }
+  .a-home-side > section:first-child {
+    display: grid;
+  }
+  .a-home-races {
+    grid-column: span 7;
+  }
+  .a-home-forja {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 32px;
+  }
+  .a-home-how,
+  .a-home-vote {
+    grid-column: 1 / -1;
+  }
+  main.a-main section.a-home-how:not(.hero),
+  main.a-main section.a-home-vote:not(.hero) {
+    padding: 36px 40px;
+  }
   .a-steps {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px;
+  }
+  .a-home-vote {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 32px;
   }
 }
 .a-home-genes {

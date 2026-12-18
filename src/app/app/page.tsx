@@ -73,10 +73,10 @@ function Inicio() {
         </section>
       )}
 
-      <div className="a-two">
-        <div>
-          <section className="a-sec" aria-labelledby="h-forja">
-            <Link href="/app/forja" className="a-card link a-special">
+      <div className="a-home">
+        <div className="a-home-side">
+          <section aria-labelledby="h-forja">
+            <Link href="/app/forja" className="a-card link a-special a-home-forja">
               <p className="mono a-kick">Del 21 de diciembre al 6 de enero</p>
               <h2 id="h-forja" className="a-h2">
                 La Forja
@@ -91,7 +91,7 @@ function Inicio() {
           </section>
 
           {mia && (
-            <section className="a-sec" aria-labelledby="h-mia">
+            <section aria-labelledby="h-mia">
               <Link href={`/app/batalla/${mia.id}`} className="a-card link">
                 <p className="mono a-kick">Tu próxima batalla</p>
                 <h2 id="h-mia" className="a-h2">
@@ -104,56 +104,60 @@ function Inicio() {
               </Link>
             </section>
           )}
-
-          <section className="a-sec" aria-labelledby="h-como">
-            <h2 id="h-como" className="a-h2">
-              Cómo <em>funciona</em>
-            </h2>
-            <div className="a-steps">
-              {[
-                ["Origen", "10 preguntas, sin registro. Sale tu gen dominante y cómo están los otros tres."],
-                ["La Forja", "Del 21 de diciembre a Reyes: 10 entrenos para encender los cuatro genes."],
-                ["Batalla", "HYROX, DEKA y HYATLON en un calendario, con gente que va a tu misma prueba."],
-              ].map(([t, d], i) => (
-                <div key={t} className="a-card a-step">
-                  <span className="n">0{i + 1}</span>
-                  <div>
-                    <h3 className="a-h3">{t}</h3>
-                    <p>{d}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
         </div>
 
-        <div>
-          <section className="a-sec" aria-labelledby="h-prox">
+        <section className="a-home-races" aria-labelledby="h-prox">
+          <div className="a-home-head">
             <h2 id="h-prox" className="a-h2">
               Próximas <em>batallas</em>
             </h2>
-            <div className="a-grid">
-              {proximas.map((x) => (
-                <RaceRow key={x.id} r={x} van={van(x.id, x.van)} />
-              ))}
-            </div>
-            <Link href="/app/batalla" className="a-btn ghost full" style={{ marginTop: 12 }}>
-              Ver el calendario
+            <Link href="/app/batalla" className="a-link">
+              Ver el calendario <Icon n="flecha" size={18} />
             </Link>
-          </section>
+          </div>
+          <div className="a-grid">
+            {proximas.map((x) => (
+              <RaceRow key={x.id} r={x} van={van(x.id, x.van)} />
+            ))}
+          </div>
+        </section>
 
-          <section className="a-sec" aria-labelledby="h-voto">
-            <div className="a-card band">
-              <h2 id="h-voto" className="a-h2">
-                Tú decides <em>lo próximo</em>
-              </h2>
-              <p className="a-lead">Pasaporte de carreras, plan con Strava, ligas por ciudad… Vota lo que quieres que construyamos.</p>
-              <Link href="/app/proximamente" className="a-btn ghost" style={{ marginTop: 16 }}>
-                Votar lo próximo
-              </Link>
-            </div>
-          </section>
-        </div>
+        <section className="a-home-how" aria-labelledby="h-como">
+          <h2 id="h-como" className="a-h2">
+            Cómo <em>funciona</em>
+          </h2>
+          <ol className="a-steps">
+            {(
+              [
+                ["origen", "Origen", "10 preguntas, sin registro. Sale tu gen dominante y cómo están los otros tres."],
+                ["forja", "La Forja", "Del 21 de diciembre a Reyes: 10 entrenos para encender los cuatro genes."],
+                ["batalla", "Batalla", "HYROX, DEKA y HYATLON en un calendario, con gente que va a tu misma prueba."],
+              ] as const
+            ).map(([i, t, d]) => (
+              <li key={t} className="a-step">
+                <span className="n">
+                  <Icon n={i} size={22} />
+                </span>
+                <div>
+                  <h3 className="a-h3">{t}</h3>
+                  <p>{d}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="a-home-vote" aria-labelledby="h-voto">
+          <div>
+            <h2 id="h-voto" className="a-h2">
+              Tú decides <em>lo próximo</em>
+            </h2>
+            <p className="a-lead">Pasaporte de carreras, plan con Strava, ligas por ciudad… Vota lo que quieres que construyamos.</p>
+          </div>
+          <Link href="/app/proximamente" className="a-btn ink">
+            Votar lo próximo
+          </Link>
+        </section>
       </div>
     </>
   );
