@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { GenIcon } from "./landing/Badge";
 import { Cromo } from "./landing/Cromo";
 import { HybridMark } from "./HybridMark";
 import { GenesGrid } from "./landing/GenesGrid";
@@ -57,21 +56,6 @@ export function Landing({ camino }: { camino: Camino | null }) {
       {portada && <GateLock />}
       <div className="field" aria-hidden="true" />
       <div className="glow" aria-hidden="true" />
-      <div className="shards" aria-hidden="true">
-        {(
-          [
-            ["fuego", "s1", 0.35],
-            ["agua", "s2 blur", 0.6],
-            ["tierra", "s3", 0.2],
-            ["viento", "s4 blur", 0.9],
-            ["agua", "s5", 0.5],
-          ] as const
-        ).map(([k, cls, d]) => (
-          <span key={cls} className={`shard ${cls}`} data-d={d} style={{ color: GEN[k].texto }}>
-            <GenIcon k={k} />
-          </span>
-        ))}
-      </div>
 
       <header className="top-bar">
         <div className="wrap bar">
@@ -151,11 +135,6 @@ export function Landing({ camino }: { camino: Camino | null }) {
           <>
             {/* ================= MANIFIESTO + CROMO DEL CAMINO ================= */}
             <section className="manifesto" id="manifiesto">
-              {GENES.filter((g) => g.k !== genPrincipal.k).map((g, i) => (
-                <div key={g.k} className={`drift d${i + 1}`} data-depth={[1.4, 0.8, 1.1][i]} aria-hidden="true">
-                  <Cromo gen={g} tilt={false} sizes="170px" />
-                </div>
-              ))}
               <div className="wrap man-grid reveal">
                 <div>
                   <span className="kick mono">00 — Tu camino: {c.etiqueta}</span>
@@ -269,7 +248,10 @@ export function Landing({ camino }: { camino: Camino | null }) {
                       </h2>
                     </div>
                     <div className="join-form">
-                      <p className="lead">Lanzamos el domingo 20 de diciembre. Apúntate y te llega tu acceso gratis ese mismo día, con una recompensa por ser de los primeros.</p>
+                      <p className="lead">
+                        Lanzamos el domingo 20 de diciembre. Apúntate y te llega tu acceso gratis ese mismo día, con una recompensa por ser
+                        de los primeros.
+                      </p>
                       <WaitlistForm camino={camino} id="unete" />
                       <p className="note">App gratis en el lanzamiento: domingo 20 de diciembre.</p>
                     </div>

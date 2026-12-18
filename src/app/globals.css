@@ -1720,14 +1720,3 @@ html.gate-lock body {
     opacity: 0.8;
   }
 }
-
-/* Móvil: sin sólidos flotantes en el fondo (cubo, pirámide...): estorban con poco espacio.
-   Solo queda, muy sutil, el cuboctaedro del logo en la sección del problema. */
-@media (max-width: 899px) {
-  .shards {
-    display: none;
-  }
-  .problem-marks .pm {
-    opacity: 0.12;
-  }
-}
