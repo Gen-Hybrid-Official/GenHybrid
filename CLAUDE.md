@@ -9,8 +9,10 @@ Los cuatro genes: Viento (carrera), Agua (cardio en máquina), Tierra (resistenc
 ## Marca
 - Nombre: siempre "Gen Hybrid". Claim: "Naciste de un elemento. Fórjate híbrido."
 - Tono épico pero cercano, frases cortas, tuteo, sin jerga de élite.
-- Colores: fondo #0A0A0A, texto #F5F5F2, lima #C8F03C. Viento #B8BEC6, Agua #2F7DE1, Tierra #C2582E, Fuego #E5322D.
-- Tipografías: Boska (titulares, clase `.d`) y Satoshi (texto), en `src/app/fonts`.
+- Colores: fondo #0A0A0A, texto #F5F5F2, lima #C8F03C, superficie #1C1E20, banda #121314. Viento #B8BEC6, Agua #4A90EA (texto #6AA6F0), Tierra #D06A3E (texto #E07A4E), Fuego #EF4A44 (texto #F26560).
+- Tipografías: Archivo Expanded (titulares y texto, `font-stretch: 125%`), JetBrains Mono para datos (`.mono`) y Boska cursiva solo en palabras clave, en color (`<em>`). Se cargan en `src/app/layout.tsx`.
+- Cada gen tiene su cromo (`src/components/landing/Cromo.tsx`) y su símbolo como insignia: Viento = octaedro, Agua = icosaedro, Tierra = cubo, Fuego = tetraedro (`Badge.tsx`). El cromo se reutilizará en el perfil con la foto del usuario.
+- Sin líneas de separación en la landing. Mobile first: la primera pantalla cabe en 390×844 sin scroll. Iconos en SVG de trazo, nunca emoji.
 
 ## Stack
 - Frontend: Next.js (App Router, carpeta `src/`), TypeScript, Tailwind
