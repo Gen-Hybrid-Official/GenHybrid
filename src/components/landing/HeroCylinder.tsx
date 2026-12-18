@@ -41,7 +41,7 @@ export function HeroCylinder({ initial = 0 }: { initial?: number }) {
       // oscurecido continuo: 0 en el actual, 0,55 en los vecinos y negro del todo a 1,5.
       // Así ningún panel aparece ni desaparece de golpe al avanzar.
       const ad = Math.abs(d);
-      const dim = ad <= 1 ? ad * 0.55 : Math.min(1, 0.55 + (ad - 1) * 0.9);
+      const dim = ad <= 1 ? ad * 0.68 : Math.min(1, 0.68 + (ad - 1) * 0.64);
       const far = ad >= 1.5;
       p.style.setProperty("--dim", dim.toFixed(3));
       for (const el of p.children as HTMLCollectionOf<HTMLElement>) {

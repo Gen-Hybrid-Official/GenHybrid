@@ -136,28 +136,62 @@ main,
   gap: 16px;
   height: 44px;
 }
-.logo {
+/* ---------- Logo (tres versiones de marca) ---------- */
+.lk {
+  display: inline-grid;
+  line-height: 1;
+  color: var(--ink);
   font-weight: 800;
   font-stretch: 125%;
-  font-size: 17px;
-  letter-spacing: 0.02em;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  color: var(--ink);
+  letter-spacing: 0.01em;
 }
-.logo em {
+.lk em {
+  color: var(--lime);
+}
+.lk .hybrid-mark {
+  width: 0.95em;
+  height: 0.95em;
+}
+/* línea: GEN ⬡ Hybrid */
+.lk-linea,
+.lk-corto {
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 0.3em;
+}
+.lk-linea em,
+.lk-corto em {
   font-size: 1.24em;
-  font-weight: 400;
+}
+/* desplazado: Hybrid montado debajo, de mitad de GEN hasta pasado el icono */
+.lk-desplazado {
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 0.22em;
+}
+.lk-desplazado em {
+  grid-column: 1 / -1;
+  justify-self: end;
+  font-size: 1.32em;
+  margin-top: -0.3em;
+  margin-right: -0.5em;
 }
 .logo {
+  font-size: 17px;
+  text-decoration: none;
+  display: inline-flex;
   align-items: center;
-  gap: 7px;
 }
-.logo .hybrid-mark {
-  width: 1.15em;
-  height: 1.15em;
+.logo-short {
+  display: none;
+}
+@media (max-width: 599px) {
+  .logo-wide {
+    display: none;
+  }
+  .logo-short {
+    display: inline-flex;
+  }
 }
 .hybrid-mark {
   flex: none;
@@ -189,9 +223,10 @@ main,
   background: var(--ink);
   color: var(--bg);
   text-decoration: none;
-  font-weight: 700;
-  font-stretch: 115%;
-  font-size: 13px;
+  /* botones: la letra de los textos (Archivo normal), en semibold */
+  font-weight: 600;
+  font-stretch: 100%;
+  font-size: 15px;
   border: 0;
   cursor: pointer;
   white-space: nowrap;
@@ -635,9 +670,9 @@ main,
   border-color: var(--lime);
 }
 .path b {
-  font-weight: 800;
-  font-stretch: 118%;
-  font-size: 15px;
+  font-weight: 600;
+  font-stretch: 100%;
+  font-size: 17px;
   line-height: 1.1;
 }
 .path small {
@@ -1071,8 +1106,8 @@ main section:not(.hero) {
   color: var(--muted);
   cursor: pointer;
   font-weight: 600;
-  font-stretch: 112%;
-  font-size: 13px;
+  font-stretch: 100%;
+  font-size: 15px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1360,20 +1395,10 @@ main section:not(.hero) {
   color: var(--lime);
 }
 .big-logo {
-  font-weight: 900;
-  font-stretch: 125%;
-  font-size: clamp(48px, 13vw, 200px);
-  line-height: 0.85;
-  letter-spacing: -0.04em;
+  font-size: clamp(48px, 12vw, 180px);
   margin-top: 48px;
-  white-space: nowrap;
+  padding-right: 0.6em;
   display: flex;
-  align-items: center;
-  gap: 0.18em;
-}
-.big-logo .hybrid-mark {
-  width: 0.72em;
-  height: 0.72em;
 }
 
 /* ---------- Privacidad ---------- */
