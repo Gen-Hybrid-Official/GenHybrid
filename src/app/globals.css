@@ -137,9 +137,8 @@ main,
   height: 44px;
 }
 /* ---------- Logo (tres versiones de marca) ----------
-   Medidas en unidades del tamaño de GEN; la mayúscula de Archivo mide .70em.
+   GEN blanco e «hybrid» lima, los dos en Archivo Expanded 800: solo cambian color y caja.
    Icono = 1em (1,4× la mayúscula), centrado en la altura de las mayúsculas.
-   «hybrid» en Lemon Tuesday a 1,2em, sobre la línea base de GEN.
    Huecos: GEN–icono .15em, icono–hybrid .13em. */
 .lk {
   display: inline-flex;
@@ -147,18 +146,16 @@ main,
   line-height: 1;
   color: var(--ink);
   white-space: nowrap;
-}
-.lk-gen {
   font-weight: 800;
   font-stretch: 125%;
   letter-spacing: -0.01em;
 }
 .lk em {
-  font-family: var(--font-lemon), "Brush Script MT", cursive;
+  font-family: inherit;
   font-style: normal;
-  font-weight: 500;
-  font-size: 1.2em;
-  letter-spacing: 0.03em;
+  font-weight: inherit;
+  font-stretch: inherit;
+  letter-spacing: inherit;
   color: var(--lime);
 }
 .lk .hybrid-mark {
@@ -168,24 +165,17 @@ main,
   top: 0.15em;
   margin: 0 0.13em 0 0.15em;
 }
-.lk-corto em {
-  letter-spacing: 0;
-}
-/* desplazado: «hybrid» debajo, arrancando a mitad de GEN (pie y piezas grandes) */
+/* desplazado: «hybrid» debajo, arrancando a mitad de GEN (piezas grandes) */
 .lk-desplazado {
   display: inline-grid;
   grid-template-columns: auto auto;
-  padding-bottom: 0.45em;
-  margin-right: 2.2em;
 }
 .lk-desplazado .hybrid-mark {
   margin-right: 0;
 }
 .lk-desplazado em {
   grid-column: 1 / -1;
-  width: 0;
-  overflow: visible;
-  margin: -0.02em 0 0 1em;
+  margin: 0.04em 0 0 1em;
 }
 .logo {
   font-size: 20px;
@@ -1404,12 +1394,6 @@ main section:not(.hero) {
 }
 .site-footer .links a:hover {
   color: var(--lime);
-}
-.big-logo {
-  font-size: clamp(28px, 4.2vw, 56px);
-  margin-top: 56px;
-  padding-right: 0.6em;
-  display: flex;
 }
 
 /* ---------- Privacidad ---------- */

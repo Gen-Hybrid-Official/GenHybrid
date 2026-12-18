@@ -26,13 +26,6 @@ const boska = localFont({
   display: "swap",
 });
 
-// Lemon Tuesday (SIL OFL, licencia en ./fonts/LemonTuesday-OFL.txt): solo para «hybrid» en el logo
-const lemon = localFont({
-  src: [{ path: "./fonts/LemonTuesday.otf", weight: "500", style: "normal" }],
-  variable: "--font-lemon",
-  display: "block",
-});
-
 export const metadata: Metadata = {
   title: "Gen Hybrid · La app que te acompaña a tu siguiente carrera híbrida",
   description:
@@ -45,7 +38,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${archivo.variable} ${mono.variable} ${boska.variable} ${lemon.variable}`}>
+    <html lang="es" className={`${archivo.variable} ${mono.variable} ${boska.variable}`}>
       <body>{children}</body>
     </html>
   );

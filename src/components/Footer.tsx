@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Logo, LogoMark } from "./Logo";
+import { Logo } from "./Logo";
 
 export function Footer() {
   return (
@@ -16,9 +16,6 @@ export function Footer() {
             <a href="mailto:genhybrid.official@gmail.com">genhybrid.official@gmail.com</a>
             <Link href="/privacidad">Privacidad</Link>
           </div>
-        </div>
-        <div className="big-logo" aria-hidden="true">
-          <LogoMark variant="desplazado" />
         </div>
       </div>
     </footer>
