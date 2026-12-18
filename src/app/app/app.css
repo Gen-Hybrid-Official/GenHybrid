@@ -195,15 +195,21 @@ main.a-main section.a-head:not(.hero) {
   letter-spacing: -0.02em;
 }
 .a-h1 {
-  font-size: clamp(34px, 10vw, 80px);
+  font-size: clamp(30px, 8vw, 56px);
   line-height: 0.94;
 }
-.a-h1 em,
-.a-h2 em {
-  font-size: 1.08em;
+/* Acentos: Lemon Tuesday solo en el titular grande; en el resto, Archivo lima (ver em en globals.css) */
+.a-h1 em {
+  font-family: var(--font-lemon), "Brush Script MT", cursive;
+  font-weight: 500;
+  font-stretch: normal;
+  text-transform: none;
+  font-size: 1.3em;
+  line-height: 0.8;
+  letter-spacing: 0.02em;
 }
 .a-h2 {
-  font-size: clamp(22px, 5.6vw, 36px);
+  font-size: clamp(20px, 5vw, 30px);
   line-height: 1;
 }
 .a-h3 {
@@ -601,7 +607,7 @@ main.a-main section.a-head:not(.hero) {
 }
 .a-q .a-h2 {
   margin: 18px 0 22px;
-  font-size: clamp(26px, 7.4vw, 40px);
+  font-size: clamp(24px, 6.6vw, 34px);
   line-height: 1.02;
 }
 .a-q .gen {
@@ -822,7 +828,7 @@ main.a-main section.a-head:not(.hero) {
 .a-genhcount b {
   font-weight: 800;
   font-stretch: 125%;
-  font-size: 52px;
+  font-size: 44px;
   line-height: 1;
   color: var(--lime);
 }
@@ -1151,7 +1157,7 @@ select.a-input {
 .a-count b {
   font-weight: 800;
   font-stretch: 125%;
-  font-size: clamp(56px, 16vw, 96px);
+  font-size: clamp(48px, 13vw, 76px);
   line-height: 0.9;
   color: var(--lime);
 }
