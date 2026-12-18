@@ -153,12 +153,11 @@ main,
 }
 .logo {
   align-items: center;
-  gap: 10px;
+  gap: 7px;
 }
-.logo > span {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
+.logo .hybrid-mark {
+  width: 1.15em;
+  height: 1.15em;
 }
 .hybrid-mark {
   flex: none;
@@ -1373,8 +1372,8 @@ main section:not(.hero) {
   gap: 0.18em;
 }
 .big-logo .hybrid-mark {
-  width: 0.82em;
-  height: 0.82em;
+  width: 0.72em;
+  height: 0.72em;
 }
 
 /* ---------- Privacidad ---------- */

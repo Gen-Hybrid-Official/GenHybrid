@@ -19,8 +19,9 @@ export function Footer() {
           </div>
         </div>
         <div className="big-logo" aria-hidden="true">
+          GEN
           <HybridMark size={160} />
-          GEN <em>Hybrid</em>
+          <em>Hybrid</em>
         </div>
       </div>
     </footer>
