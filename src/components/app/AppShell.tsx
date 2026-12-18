@@ -1,0 +1,98 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Suspense, type ReactNode } from "react";
+import { LogoMark } from "@/components/Logo";
+import { useApp, useReady } from "@/lib/app/store";
+import { Icon, type IconName } from "./Icon";
+
+const TABS: { href: string; t: string; i: IconName }[] = [
+  { href: "/app", t: "Inicio", i: "inicio" },
+  { href: "/app/origen", t: "Origen", i: "origen" },
+  { href: "/app/forja", t: "Forja", i: "forja" },
+  { href: "/app/batalla", t: "Batalla", i: "batalla" },
+  { href: "/app/perfil", t: "Perfil", i: "perfil" },
+];
+
+function activa(path: string, href: string) {
+  if (href === "/app") return path === "/app";
+  if (href === "/app/perfil") return path.startsWith("/app/perfil") || path.startsWith("/app/proximamente");
+  return path.startsWith(href);
+}
+
+function Tabs({ className, label }: { className: string; label: string }) {
+  const path = usePathname();
+  const { resultado } = useApp();
+  return (
+    <nav className={className} aria-label={label}>
+      {TABS.map((t) => {
+        const on = activa(path, t.href);
+        // Con el test hecho, Origen lleva a tu resultado
+        const href = t.href === "/app/origen" && resultado ? "/app/origen/resultado" : t.href;
+        return (
+          <Link key={t.href} href={href} aria-current={on ? "page" : undefined}>
+            <Icon n={t.i} />
+            <span>{t.t}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** Mientras no hay navegador (prerender e hidratación), la ruta activa no se conoce: tabs sin marcar. */
+function TabsFallback({ className }: { className: string }) {
+  return (
+    <nav className={className} aria-label="Navegación principal">
+      {TABS.map((t) => (
+        <Link key={t.href} href={t.href}>
+          <Icon n={t.i} />
+          <span>{t.t}</span>
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** Las pantallas leen localStorage y la fecha: solo se pintan en el navegador. */
+function Gate({ children }: { children: ReactNode }) {
+  const ready = useReady();
+  if (!ready)
+    return (
+      <div className="a-loading" role="status">
+        <span className="mono">Encendiendo…</span>
+      </div>
+    );
+  return <>{children}</>;
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <div className="ax">
+      <a href="#contenido" className="a-skip">
+        Saltar al contenido
+      </a>
+      <header className="a-top">
+        <div className="a-top-in">
+          <Link href="/app" className="a-logo" aria-label="Gen Hybrid, inicio de la app">
+            <LogoMark variant="corto" />
+          </Link>
+          <Suspense fallback={<TabsFallback className="a-nav" />}>
+            <Tabs className="a-nav" label="Navegación principal" />
+          </Suspense>
+          <Link href="/app/proximamente" className="a-top-link">
+            <Icon n="rayo" size={18} />
+            <span>Próximamente</span>
+          </Link>
+        </div>
+      </header>
+      <main id="contenido" className="a-main">
+        <Gate>{children}</Gate>
+      </main>
+      <Suspense fallback={<TabsFallback className="a-tabs" />}>
+        <Tabs className="a-tabs" label="Navegación inferior" />
+      </Suspense>
+    </div>
+  );
+}
