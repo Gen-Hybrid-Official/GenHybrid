@@ -1503,3 +1503,55 @@ main section:not(.hero) {
     max-width: 560px;
   }
 }
+
+/* ---------- Secciones con cromo (manifiesto y meta): texto y cromo juntos, centrados ---------- */
+@media (min-width: 900px) {
+  .man-grid,
+  .goal {
+    grid-template-columns: minmax(0, 600px) 320px;
+    justify-content: center;
+    column-gap: clamp(56px, 7vw, 120px);
+  }
+  .man-grid .h2,
+  .goal .h2 {
+    font-size: clamp(36px, 4.4vw, 64px);
+  }
+}
+
+/* ---------- Problema: isotipos desenfocados que flotan ---------- */
+.problem {
+  position: relative;
+  overflow: hidden;
+}
+.problem .grid {
+  position: relative;
+}
+.problem-marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pm {
+  position: absolute;
+  opacity: 0.35;
+  filter: blur(6px);
+  animation: pmfloat 14s ease-in-out infinite alternate;
+}
+.pm svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pm0 { width: 120px; left: 6%; top: 12%; }
+.pm1 { width: 70px; left: 44%; top: 62%; filter: blur(3px); opacity: 0.4; animation-duration: 11s; animation-delay: -4s; }
+.pm2 { width: 160px; right: 4%; bottom: -6%; filter: blur(10px); opacity: 0.25; animation-duration: 17s; animation-delay: -8s; }
+.pm3 { width: 54px; right: 30%; top: 10%; filter: blur(2px); opacity: 0.3; animation-duration: 12s; animation-delay: -2s; }
+.pm4 { width: 90px; left: 22%; bottom: 4%; filter: blur(8px); opacity: 0.22; animation-duration: 15s; animation-delay: -6s; }
+@keyframes pmfloat {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(14px, -18px) rotate(12deg); }
+  100% { transform: translate(-10px, 10px) rotate(-8deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pm { animation: none; }
+}
