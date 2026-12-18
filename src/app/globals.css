@@ -706,9 +706,38 @@ main,
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.path small i {
-  font-style: normal;
-  color: var(--lime);
+.path small {
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+}
+/* Selector redondo: vacío si no hay camino elegido, relleno de lima en el elegido */
+.path .radio {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--lime);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 12px -4px var(--lime);
+}
+.path .radio::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lime);
+  transform: scale(0);
+  transition: transform 0.3s var(--ease);
+}
+.path:hover .radio::after {
+  transform: scale(0.5);
+}
+.path.sel .radio::after {
+  transform: scale(1);
 }
 .path.sel {
   background: color-mix(in srgb, var(--lime) 12%, var(--surface));

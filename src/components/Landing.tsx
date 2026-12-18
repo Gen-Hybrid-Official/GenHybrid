@@ -127,7 +127,7 @@ export function Landing({ camino }: { camino: Camino | null }) {
                     carrera
                   </b>
                   <small>
-                    Nunca he competido <i>→</i>
+                    Nunca he competido <i className="radio" aria-hidden="true" />
                   </small>
                 </Link>
                 <Link className={`path${camino === "siguiente" ? " sel" : ""}`} href="/siguiente#manifiesto">
@@ -137,7 +137,7 @@ export function Landing({ camino }: { camino: Camino | null }) {
                     carrera
                   </b>
                   <small>
-                    Ya he competido <i>→</i>
+                    Ya he competido <i className="radio" aria-hidden="true" />
                   </small>
                 </Link>
               </div>
