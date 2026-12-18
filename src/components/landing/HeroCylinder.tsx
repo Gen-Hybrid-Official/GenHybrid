@@ -38,11 +38,12 @@ export function HeroCylinder({ initial = 0 }: { initial?: number }) {
       d = (((d + N / 2) % N) + N) % N - N / 2; // distancia circular
       const a = -d * (ARC + GAP);
       p.style.transform = `rotateY(${a}deg)`;
+      const far = Math.abs(d) > 1.35; // solo el actual y sus vecinos: los lejanos se ven de canto y parpadean
       p.style.setProperty("--dim", Math.min(0.7, Math.abs(d) * 0.55).toFixed(3));
       // solo se ocultan las tiras que miran hacia atrás; sin fundidos tira a tira (se veía entrecortado)
       for (const el of p.children as HTMLCollectionOf<HTMLElement>) {
         const ga = Math.abs(a + Number(el.dataset.phi));
-        el.style.visibility = ga > 85 ? "hidden" : "visible";
+        el.style.visibility = far || ga > 70 ? "hidden" : "visible";
       }
     });
   }, []);
@@ -72,7 +73,8 @@ export function HeroCylinder({ initial = 0 }: { initial?: number }) {
       p?.querySelectorAll<HTMLElement>(".strip").forEach((el, k) => {
         el.style.width = `${sw + 2}px`;
         el.style.marginLeft = `${-(sw + 2) / 2}px`;
-        el.style.transform = `rotateY(${phi(k)}deg) translateZ(${-R}px)`;
+        // las tiras pares van 0,6 px por delante: el solape no se disputa la profundidad (evita el parpadeo en las uniones)
+        el.style.transform = `rotateY(${phi(k)}deg) translateZ(${-R + (k % 2) * 0.6}px)`;
         const face = el.firstElementChild as HTMLElement;
         face.style.width = `${fw}px`;
         face.style.left = `${-k * sw + 1}px`;

@@ -103,11 +103,10 @@ em {
 .shard .ico {
   width: 100%;
   height: 100%;
-  animation: turn 40s linear infinite;
 }
 .shard .ico .eg { stroke-width: 1.6; }
 .shard .ico .fc { opacity: 0.06; }
-.shard.blur { filter: blur(2px); opacity: 0.2; }
+.shard.blur { opacity: 0.18; }
 .s1 { left: 3%; top: 62%; width: 90px; height: 90px; }
 .s2 { right: 4%; top: 16%; width: 56px; height: 56px; }
 .s3 { right: 2%; top: 80%; width: 120px; height: 120px; }
@@ -287,7 +286,12 @@ main,
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    background: linear-gradient(90deg, rgba(10, 10, 10, 0.94) 0%, rgba(10, 10, 10, 0.86) 30%, rgba(10, 10, 10, 0.4) 46%, transparent 56%);
+    /* grano muy fino encima del degradado: rompe los escalones (bandas) del negro */
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      linear-gradient(90deg, rgba(10, 10, 10, 0.94) 0%, rgba(10, 10, 10, 0.88) 28%, rgba(10, 10, 10, 0.55) 42%, rgba(10, 10, 10, 0.2) 52%, transparent 60%);
+    -webkit-mask-image: linear-gradient(90deg, #000 50%, transparent 62%);
+    mask-image: linear-gradient(90deg, #000 50%, transparent 62%);
   }
   .hero-grid {
     position: relative;
@@ -370,14 +374,24 @@ main,
   position: absolute;
   inset: 0;
   background-size: cover;
-  filter: grayscale(1) contrast(1.15) brightness(0.8);
 }
 .face .tint {
   position: absolute;
   inset: 0;
   background: var(--g);
   mix-blend-mode: color;
-  opacity: 0.7;
+  opacity: 0.85;
+}
+/* Dentro del cilindro nada se anima ni lleva filtros: en 3D hacen que parpadee */
+.cyl *,
+.cyl *::before,
+.cyl *::after {
+  animation: none !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+}
+.cyl .chip.ghost {
+  background: rgba(10, 10, 10, 0.78);
 }
 .face .shade {
   position: absolute;
@@ -982,7 +996,6 @@ main section:not(.hero) {
   color: var(--bc, var(--ct));
   overflow: visible;
   display: block;
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--bc, var(--ct)) 60%, transparent));
 }
 .badge .r1 { fill: none; stroke: currentColor; stroke-width: 1.2; opacity: 0.85; }
 .badge .r2 {
@@ -992,10 +1005,9 @@ main section:not(.hero) {
   stroke-dasharray: 1.5 4.5;
   opacity: 0.7;
   transform-origin: 50px 50px;
-  animation: bspin 24s linear infinite;
 }
 .badge .core { fill: currentColor; opacity: 0.16; }
-.badge .solid { transform-origin: 50px 50px; animation: bfloat 4.5s ease-in-out infinite; }
+.badge .solid { transform-origin: 50px 50px; }
 .badge .fc { fill: currentColor; }
 .badge .eg {
   fill: none;
@@ -1010,6 +1022,9 @@ main section:not(.hero) {
 .badge .tick { stroke: currentColor; stroke-width: 1.5; opacity: 0.9; }
 .cromo[data-tilt]:hover .badge .eg {
   animation: redraw 1.4s var(--ease);
+}
+.cromo[data-tilt]:hover .badge .r2 {
+  animation: bspin 24s linear infinite;
 }
 @keyframes bspin { to { transform: rotate(360deg); } }
 @keyframes bfloat { 50% { transform: translateY(-2.5px) scale(1.03); } }
