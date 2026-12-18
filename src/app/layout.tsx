@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, JetBrains_Mono } from "next/font/google";
-import localFont from "next/font/local";
 import "./globals.css";
 
 // Archivo con eje de anchura: font-stretch 125% = Archivo Expanded
@@ -19,13 +18,6 @@ const mono = JetBrains_Mono({
   display: "swap",
 });
 
-// Lemon Tuesday (SIL OFL, licencia en ./fonts/LemonTuesday-OFL.txt): «hybrid» del logo y acentos de titulares grandes
-const lemon = localFont({
-  src: [{ path: "./fonts/LemonTuesday.otf", weight: "500", style: "normal" }],
-  variable: "--font-lemon",
-  display: "block",
-});
-
 export const metadata: Metadata = {
   title: "Gen Hybrid · La app que te acompaña a tu siguiente carrera híbrida",
   description:
@@ -38,7 +30,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${archivo.variable} ${mono.variable} ${lemon.variable}`}>
+    <html lang="es" className={`${archivo.variable} ${mono.variable}`}>
       <body>{children}</body>
     </html>
   );
