@@ -9,8 +9,12 @@ Los cuatro genes: Viento (carrera), Agua (cardio en máquina), Tierra (resistenc
 ## Marca
 - Nombre: siempre "Gen Hybrid". Claim: "Naciste de un elemento. Fórjate híbrido."
 - Tono épico pero cercano, frases cortas, tuteo, sin jerga de élite.
-- Colores: fondo #0A0A0A, texto #F5F5F2, lima #C8F03C. Viento #B8BEC6, Agua #2F7DE1, Tierra #C2582E, Fuego #E5322D.
-- Tipografías: Boska (titulares, clase `.d`) y Satoshi (texto), en `src/app/fonts`.
+- Colores: fondo #0A0A0A, texto #F5F5F2, lima #C8F03C, superficie #1C1E20, banda #121314. Viento #B8BEC6, Agua #4A90EA (texto #6AA6F0), Tierra #D06A3E (texto #E07A4E), Fuego #EF4A44 (texto #F26560).
+- Tipografías: Archivo Expanded (titulares y texto, `font-stretch: 125%`), JetBrains Mono para datos (`.mono`) y las palabras clave en lima (`<em>`): solo el titular del hero (`.h-claim`) lleva Martian Mono ancha (112,5 %) regular, a la altura de las mayúsculas; en el resto de titulares y textos (landing y webapp), la misma letra del texto (Archivo) en lima, para que se lea bien y no se corte. Se cargan en `src/app/layout.tsx`.
+- Cada gen tiene su cromo (`src/components/landing/Cromo.tsx`) y su símbolo como insignia: Viento = octaedro, Agua = icosaedro, Tierra = cubo, Fuego = tetraedro (`Badge.tsx`). El cromo se reutilizará en el perfil con la foto del usuario.
+- Logo (`src/components/Logo.tsx`): GEN en Archivo Expanded + isotipo cuboctaedro lima (`HybridMark.tsx`) + «HYBRID» en lima, Martian Mono ancha (112,5 %) regular, no cursiva, a .86em, con la misma altura de mayúscula que GEN. Icono 1em centrado en las mayúsculas, huecos de ~.15em. Versiones: en línea «GEN ⬡ HYBRID» (cabecera y pie, 20 px), desplazada con «hybrid» debajo (piezas grandes) y corta «G ⬡ H» (móvil, avatar). Favicon e icono de app: solo el cuboctaedro.
+- Botones: Archivo con la anchura de los textos (no expandida), semibold, 15 px; color según el botón.
+- Sin líneas de separación en la landing. Mobile first: la primera pantalla cabe en 390×844 sin scroll. Iconos en SVG de trazo, nunca emoji.
 
 ## Stack
 - Frontend: Next.js (App Router, carpeta `src/`), TypeScript, Tailwind

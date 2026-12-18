@@ -1,23 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
+import { Archivo, JetBrains_Mono, Martian_Mono } from "next/font/google";
 import "./globals.css";
+import { CromoPop } from "@/components/CromoPop";
 
-const boska = localFont({
-  src: [
-    { path: "./fonts/Boska-Medium.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/Boska-Italic.woff2", weight: "400", style: "italic" },
-  ],
-  variable: "--font-boska",
+// Archivo con eje de anchura: font-stretch 125% = Archivo Expanded
+const archivo = Archivo({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-archivo",
   display: "swap",
 });
 
-const satoshi = localFont({
-  src: [
-    { path: "./fonts/Satoshi-Regular.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/Satoshi-Medium.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/Satoshi-Bold.woff2", weight: "700", style: "normal" },
-  ],
-  variable: "--font-satoshi",
+// Mono para datos
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-mono",
+  display: "swap",
+});
+
+// Martian Mono ancha (eje wdth a 112,5 %): «HYBRID» del logo y acento del titular del hero
+const martian = Martian_Mono({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-martian",
   display: "swap",
 });
 
@@ -33,8 +39,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${boska.variable} ${satoshi.variable}`}>
-      <body>{children}</body>
+    <html lang="es" className={`${archivo.variable} ${mono.variable} ${martian.variable}`}>
+      <body>
+        <CromoPop />{children}</body>
     </html>
   );
 }
