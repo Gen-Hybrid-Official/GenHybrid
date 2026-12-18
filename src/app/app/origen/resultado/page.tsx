@@ -1,5 +1,6 @@
 "use client";
 
+import { Ready } from "@/components/app/AppShell";
 import Link from "next/link";
 import { useState } from "react";
 import { GEN } from "@/components/landing/data";
@@ -11,7 +12,7 @@ import { FGOAL, GEN_RESULT } from "@/lib/app/data";
 import { diasForjados, estadoForja, porQue, recomendar } from "@/lib/app/logic";
 import { useApp } from "@/lib/app/store";
 
-export default function Resultado() {
+function Resultado() {
   const s = useApp();
   const [share, setShare] = useState(false);
   const r = s.resultado;
@@ -107,5 +108,13 @@ export default function Resultado() {
         <StoryGen gen={r.dominante} />
       </ShareSheet>
     </>
+  );
+}
+
+export default function Page() {
+  return (
+    <Ready>
+      <Resultado />
+    </Ready>
   );
 }

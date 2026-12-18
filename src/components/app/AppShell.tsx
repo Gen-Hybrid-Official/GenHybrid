@@ -55,8 +55,11 @@ function TabsFallback({ className }: { className: string }) {
   );
 }
 
-/** Las pantallas leen localStorage y la fecha: solo se pintan en el navegador. */
-function Gate({ children }: { children: ReactNode }) {
+/**
+ * Las pantallas leen localStorage y la fecha: solo se pintan en el navegador.
+ * Va dentro de cada página (no en el layout) para que Next pueda validar la navegación instantánea.
+ */
+export function Ready({ children }: { children: ReactNode }) {
   const ready = useReady();
   if (!ready)
     return (
@@ -88,7 +91,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main id="contenido" className="a-main">
-        <Gate>{children}</Gate>
+        {children}
       </main>
       <Suspense fallback={<TabsFallback className="a-tabs" />}>
         <Tabs className="a-tabs" label="Navegación inferior" />

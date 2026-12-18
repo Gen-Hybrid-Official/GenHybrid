@@ -1,5 +1,6 @@
 "use client";
 
+import { Ready } from "@/components/app/AppShell";
 import Link from "next/link";
 import { Badge, GenIcon } from "@/components/landing/Badge";
 import { GEN, GENES } from "@/components/landing/data";
@@ -9,7 +10,7 @@ import { FGOAL, RACES } from "@/lib/app/data";
 import { diasForjados, diasHasta, estadoForja, hoy } from "@/lib/app/logic";
 import { useApp } from "@/lib/app/store";
 
-export default function Inicio() {
+function Inicio() {
   const s = useApp();
   const r = s.resultado;
   const hoyD = hoy();
@@ -151,5 +152,13 @@ export default function Inicio() {
         </div>
       </div>
     </>
+  );
+}
+
+export default function Page() {
+  return (
+    <Ready>
+      <Inicio />
+    </Ready>
   );
 }

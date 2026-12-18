@@ -1,11 +1,12 @@
 "use client";
 
+import { Ready } from "@/components/app/AppShell";
 import { Icon } from "@/components/app/Icon";
 import { Ejemplo, Pill } from "@/components/app/ui";
 import { FEATS } from "@/lib/app/data";
 import { acciones, useApp } from "@/lib/app/store";
 
-export default function Proximamente() {
+function Proximamente() {
   const s = useApp();
   return (
     <>
@@ -48,5 +49,13 @@ export default function Proximamente() {
       </div>
       <Ejemplo>Contadores de ejemplo</Ejemplo>
     </>
+  );
+}
+
+export default function Page() {
+  return (
+    <Ready>
+      <Proximamente />
+    </Ready>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Ready } from "@/components/app/AppShell";
 import Link from "next/link";
 import { useState, type ChangeEvent } from "react";
 import { GenIcon } from "@/components/landing/Badge";
@@ -33,7 +34,7 @@ function reducir(file: File): Promise<string> {
   });
 }
 
-export default function Perfil() {
+function Perfil() {
   const s = useApp();
   const p = s.perfil;
   const r = s.resultado;
@@ -239,5 +240,13 @@ export default function Perfil() {
         </div>
       </ShareSheet>
     </>
+  );
+}
+
+export default function Page() {
+  return (
+    <Ready>
+      <Perfil />
+    </Ready>
   );
 }

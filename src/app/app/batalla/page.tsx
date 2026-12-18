@@ -1,5 +1,6 @@
 "use client";
 
+import { Ready } from "@/components/app/AppShell";
 import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/app/Icon";
@@ -10,7 +11,7 @@ import { useApp } from "@/lib/app/store";
 
 const ESTADO = { voy: "Voy", gustaria: "Me gustaría", dudas: "Tengo dudas" } as const;
 
-export default function Batalla() {
+function Batalla() {
   const s = useApp();
   const [marca, setMarca] = useState<"Todas" | Marca>("Todas");
   const [ciudad, setCiudad] = useState("Todas");
@@ -95,5 +96,13 @@ export default function Batalla() {
         <Ejemplo>Fechas pendientes de verificar con cada organizador. Contadores de ejemplo.</Ejemplo>
       </section>
     </>
+  );
+}
+
+export default function Page() {
+  return (
+    <Ready>
+      <Batalla />
+    </Ready>
   );
 }

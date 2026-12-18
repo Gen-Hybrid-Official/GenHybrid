@@ -1,5 +1,6 @@
 "use client";
 
+import { Ready } from "@/components/app/AppShell";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { GenIcon } from "@/components/landing/Badge";
@@ -11,7 +12,7 @@ import { dkey, hoy, puntuar, type Respuestas } from "@/lib/app/logic";
 import { acciones } from "@/lib/app/store";
 
 /** Test de Origen: una pregunta por pantalla, sin registro. */
-export default function Origen() {
+function Origen() {
   const router = useRouter();
   const [i, setI] = useState(0);
   const [a, setA] = useState<Respuestas>({});
@@ -93,5 +94,13 @@ export default function Origen() {
         <p className="a-note">Orientación para elegir carrera, no una evaluación médica.</p>
       </div>
     </div>
+  );
+}
+
+export default function Page() {
+  return (
+    <Ready>
+      <Origen />
+    </Ready>
   );
 }

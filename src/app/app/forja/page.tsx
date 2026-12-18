@@ -1,5 +1,6 @@
 "use client";
 
+import { Ready } from "@/components/app/AppShell";
 import Link from "next/link";
 import { useState } from "react";
 import { HybridMark } from "@/components/HybridMark";
@@ -18,7 +19,7 @@ import { LogSheet } from "./LogSheet";
 
 const WK = ["L", "M", "X", "J", "V", "S", "D"];
 
-export default function Forja() {
+function Forja() {
   const s = useApp();
   const [log, setLog] = useState(false);
   const [share, setShare] = useState<null | string>(null);
@@ -326,5 +327,13 @@ export default function Forja() {
         <StoryForja dias={k} dia={f.idx + 1} gen={dom} rango={R.n} cuenta={cuenta} />
       </ShareSheet>
     </>
+  );
+}
+
+export default function Page() {
+  return (
+    <Ready>
+      <Forja />
+    </Ready>
   );
 }
