@@ -70,7 +70,7 @@ function Forja() {
           {forjado ? <HybridMark size={84} /> : <Badge k={dom} color={GEN[dom].texto} />}
           <div>
             <p className="mono a-kick">La Forja · Reto de Reyes</p>
-            <h1 id="h-forja" className="a-h1" style={{ fontSize: "clamp(28px, 7.4vw, 48px)" }}>
+            <h1 id="h-forja" className="a-h1">
               {forjado ? (
                 <>
                   Gen <em>H</em>

@@ -195,11 +195,30 @@ main.a-main section.a-head:not(.hero) {
   letter-spacing: -0.02em;
 }
 .a-h1 {
-  font-size: clamp(30px, 8vw, 56px);
+  font-size: clamp(26px, 6.4vw, 40px);
   line-height: 0.94;
 }
+/* Titular de Inicio: el único grande de la app */
+.a-h1.xl {
+  display: block;
+  font-size: clamp(30px, 8vw, 56px);
+  color: var(--lime);
+}
+#h-inicio {
+  margin: 0;
+}
+.a-sub {
+  display: block;
+  margin: 0 0 6px;
+  font-weight: 700;
+  font-stretch: 125%;
+  text-transform: uppercase;
+  font-size: clamp(15px, 3.6vw, 20px);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
 .a-h2 {
-  font-size: clamp(20px, 5vw, 30px);
+  font-size: clamp(18px, 4.4vw, 26px);
   line-height: 1;
 }
 .a-h3 {
@@ -611,7 +630,7 @@ main.a-main section.a-head:not(.hero) {
 }
 .a-q .a-h2 {
   margin: 18px 0 22px;
-  font-size: clamp(24px, 6.6vw, 34px);
+  font-size: clamp(22px, 5.6vw, 30px);
   line-height: 1.02;
 }
 .a-q .gen {
@@ -1162,7 +1181,7 @@ select.a-input {
 .a-count b {
   font-weight: 800;
   font-stretch: 125%;
-  font-size: clamp(48px, 13vw, 76px);
+  font-size: clamp(44px, 11vw, 64px);
   line-height: 0.9;
   color: var(--lime);
 }

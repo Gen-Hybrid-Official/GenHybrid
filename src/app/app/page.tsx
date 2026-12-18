@@ -53,8 +53,9 @@ function Inicio() {
         <section className="a-hero photo" aria-labelledby="h-inicio">
           <HeroFondo />
           <p className="mono a-kick">Gen Hybrid</p>
-          <h1 id="h-inicio" className="a-h1">
-            Naciste de un elemento. <em>Fórjate</em> híbrido.
+          <h1 id="h-inicio">
+            <span className="a-sub">Naciste de un elemento.</span>
+            <span className="a-h1 xl">Fórjate híbrido.</span>
           </h1>
           <p className="a-lead">2 minutos, 10 preguntas y sin registro. Descubre tu gen dominante y qué carrera encaja contigo.</p>
           <div className="a-home-genes" aria-hidden="true">
