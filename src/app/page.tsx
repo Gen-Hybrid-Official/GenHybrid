@@ -48,13 +48,13 @@ export default function Home() {
             </div>
           ))}
         </div>
-        <p className="d" style={{ fontSize: "clamp(22px, 3.1vw, 44px)", lineHeight: 1.12, maxWidth: 820 }}>
+        <p className="d" style={{ fontSize: "clamp(27px, 3.8vw, 54px)", lineHeight: 1.1, maxWidth: 900 }}>
           Un deportista híbrido es igual:
           <br />
           <span className="l">las cuatro fuerzas en un solo cuerpo.</span>
         </p>
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <p className="k" style={{ color: "var(--muted)" }}>¿Cuál es tu experiencia?</p>
+        <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 520 }}>
+          <p className="k" style={{ color: "var(--muted)", fontSize: 15, textAlign: "center" }}>¿Cuál es tu experiencia?</p>
           <div className="pick">
             <Link href="/primera">
               <span className="pt d">
