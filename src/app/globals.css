@@ -2,7 +2,7 @@
 
 /* ==========================================================================
    Gen Hybrid · sistema visual
-   Archivo Expanded (titulares y texto) · JetBrains Mono (datos) · palabras clave en lima (<em>): mono regular solo en el hero, Archivo en el resto
+   Archivo Expanded (titulares y texto) · JetBrains Mono (datos) · palabras clave en lima (<em>): Martian Mono ancha regular solo en el hero, Archivo en el resto
    Regla de marca: ninguna línea de separación; las secciones se separan con espacio y fondos.
    ========================================================================== */
 
@@ -48,19 +48,19 @@ a {
   text-transform: uppercase;
 }
 /* Palabra clave en lima. Por defecto con la letra de su texto (legible en tamaños pequeños);
-   en el titular del hero (.h-claim) pasa a la mono regular, ver más abajo. */
+   en el titular del hero (.h-claim) pasa a Martian Mono ancha, ver más abajo. */
 em {
   font-style: normal;
   color: var(--lime);
 }
-/* Mono regular solo en el titular del hero, a la altura de las mayúsculas de Archivo
-   (mayúscula de JetBrains Mono .73em frente a .70em de Archivo: .96em) */
+/* Martian Mono ancha y regular solo en el titular del hero, a la altura de las mayúsculas de Archivo
+   (su mayúscula es más alta que la de Archivo: .86em las iguala) */
 .h-claim em {
-  font-family: var(--mono);
+  font-family: var(--font-martian), var(--mono);
   font-weight: 400;
-  font-stretch: normal;
-  font-size: 0.96em;
-  letter-spacing: -0.02em;
+  font-stretch: 112.5%;
+  font-size: 0.86em;
+  letter-spacing: 0;
 }
 .wrap {
   width: min(1320px, 100% - 32px);
@@ -144,7 +144,7 @@ main,
 /* ---------- Logo (tres versiones de marca) ----------
    Medidas en unidades del tamaño de GEN; la mayúscula de Archivo mide .70em.
    Icono = 1em (1,4× la mayúscula), centrado en la altura de las mayúsculas.
-   «HYBRID» en JetBrains Mono regular a .96em: su mayúscula mide lo mismo que la de GEN.
+   «HYBRID» en Martian Mono ancha (112,5 %) regular a .86em: su mayúscula mide lo mismo que la de GEN.
    Huecos: GEN–icono .15em, icono–hybrid .13em. */
 .lk {
   display: inline-flex;
@@ -159,10 +159,11 @@ main,
   letter-spacing: -0.01em;
 }
 .lk em {
-  font-family: var(--mono);
+  font-family: var(--font-martian), var(--mono);
   font-style: normal;
   font-weight: 400;
-  font-size: 0.96em;
+  font-stretch: 112.5%;
+  font-size: 0.86em;
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--lime);
