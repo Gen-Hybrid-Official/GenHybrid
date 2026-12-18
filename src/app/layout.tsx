@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, JetBrains_Mono, Martian_Mono } from "next/font/google";
 import "./globals.css";
+import { CromoPop } from "@/components/CromoPop";
 
 // Archivo con eje de anchura: font-stretch 125% = Archivo Expanded
 const archivo = Archivo({
@@ -39,7 +40,8 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${archivo.variable} ${mono.variable} ${martian.variable}`}>
-      <body>{children}</body>
+      <body>
+        <CromoPop />{children}</body>
     </html>
   );
 }
