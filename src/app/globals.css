@@ -1660,8 +1660,8 @@ main section:not(.hero) {
   overflow: hidden;
 }
 /* Bloqueo del scroll también en iOS Safari (rebote incluido) */
-html:has(.is-gate),
-body:has(.is-gate) {
+html.gate-lock,
+html.gate-lock body {
   overflow: hidden;
   overscroll-behavior: none;
   height: 100%;

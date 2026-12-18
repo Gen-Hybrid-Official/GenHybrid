@@ -4,6 +4,7 @@ import { Cromo } from "./landing/Cromo";
 import { HybridMark } from "./HybridMark";
 import { GenesGrid } from "./landing/GenesGrid";
 import { HeroCylinder } from "./landing/HeroCylinder";
+import { GateLock } from "./landing/GateLock";
 import { Motion } from "./landing/Motion";
 import { COPY, GEN, GEN_CAMINO, GENES, type Camino } from "./landing/data";
 import { Logo } from "./Logo";
@@ -53,6 +54,7 @@ export function Landing({ camino }: { camino: Camino | null }) {
   return (
     <div className={portada ? "is-gate" : undefined}>
       <Motion />
+      {portada && <GateLock />}
       <div className="field" aria-hidden="true" />
       <div className="glow" aria-hidden="true" />
       <div className="shards" aria-hidden="true">
