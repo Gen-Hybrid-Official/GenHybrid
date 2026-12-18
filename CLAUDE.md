@@ -10,7 +10,7 @@ Los cuatro genes: Viento (carrera), Agua (cardio en máquina), Tierra (resistenc
 - Nombre: siempre "Gen Hybrid". Claim: "Naciste de un elemento. Fórjate híbrido."
 - Tono épico pero cercano, frases cortas, tuteo, sin jerga de élite.
 - Colores: fondo #0A0A0A, texto #F5F5F2, lima #C8F03C, superficie #1C1E20, banda #121314. Viento #B8BEC6, Agua #4A90EA (texto #6AA6F0), Tierra #D06A3E (texto #E07A4E), Fuego #EF4A44 (texto #F26560).
-- Tipografías: Archivo Expanded (titulares y texto, `font-stretch: 125%`), JetBrains Mono para datos (`.mono`) y Boska cursiva solo en palabras clave, en color (`<em>`). Se cargan en `src/app/layout.tsx`.
+- Tipografías: Archivo Expanded (titulares y texto, `font-stretch: 125%`), JetBrains Mono para datos (`.mono`) y las palabras clave en lima con la misma letra del titular (`<em>`, sin cursiva). Se cargan en `src/app/layout.tsx`.
 - Cada gen tiene su cromo (`src/components/landing/Cromo.tsx`) y su símbolo como insignia: Viento = octaedro, Agua = icosaedro, Tierra = cubo, Fuego = tetraedro (`Badge.tsx`). El cromo se reutilizará en el perfil con la foto del usuario.
 - Logo (`src/components/Logo.tsx`): GEN en Archivo Expanded + isotipo cuboctaedro lima (`HybridMark.tsx`) + «hybrid» en minúscula, lima, también en Archivo Expanded 800 (legible a 20 px; solo cambian color y caja). Icono 1em centrado en las mayúsculas, huecos de ~.15em. Versiones: en línea «GEN ⬡ hybrid» (cabecera y pie, 20 px), desplazada con «hybrid» debajo (piezas grandes) y corta «G ⬡ h» (móvil, avatar). Favicon e icono de app: solo el cuboctaedro.
 - Botones: Archivo con la anchura de los textos (no expandida), semibold, 15 px; color según el botón.

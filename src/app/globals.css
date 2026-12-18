@@ -2,7 +2,7 @@
 
 /* ==========================================================================
    Gen Hybrid · sistema visual
-   Archivo Expanded (titulares y texto) · JetBrains Mono (datos) · Boska cursiva (palabras clave en color)
+   Archivo Expanded (titulares y texto) · JetBrains Mono (datos) · palabras clave en lima con la misma letra del titular (<em>)
    Regla de marca: ninguna línea de separación; las secciones se separan con espacio y fondos.
    ========================================================================== */
 
@@ -24,7 +24,6 @@
   --fuego-t: #f26560;
   --display: var(--font-archivo), system-ui, sans-serif;
   --mono: var(--font-mono), ui-monospace, monospace;
-  --accent: var(--font-boska), Georgia, serif;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -48,14 +47,10 @@ a {
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
+/* Palabra clave: misma letra que su titular, en lima */
 em {
-  font-family: var(--accent);
-  font-style: italic;
-  font-weight: 400;
-  font-stretch: normal;
+  font-style: normal;
   color: var(--lime);
-  letter-spacing: -0.01em;
-  text-transform: none;
 }
 .wrap {
   width: min(1320px, 100% - 32px);
@@ -303,9 +298,6 @@ main,
   letter-spacing: -0.02em;
   text-transform: uppercase;
 }
-.h-claim em {
-  font-size: 1.12em;
-}
 .hero-meta {
   display: none;
   color: var(--dim);
@@ -489,7 +481,9 @@ main,
   margin-bottom: 3cqw;
 }
 .s-verb {
-  font-size: 8cqw;
+  font-weight: 700;
+  font-stretch: 125%;
+  font-size: 6.4cqw;
   line-height: 1.05;
   color: var(--gt);
 }
@@ -717,9 +711,6 @@ main section:not(.hero) {
   line-height: 0.95;
   letter-spacing: -0.025em;
 }
-.h2 em {
-  font-size: 1.1em;
-}
 .sub {
   margin: 18px 0 0;
   font-weight: 700;
@@ -783,7 +774,8 @@ main section:not(.hero) {
 .drift {
   position: absolute;
   width: clamp(90px, 11vw, 160px);
-  opacity: 0.4;
+  opacity: 0.35;
+  filter: blur(4px);
   will-change: transform;
 }
 .drift.d1 { left: 4%; top: 10%; }
@@ -1160,10 +1152,9 @@ main section:not(.hero) {
 }
 .gene h3 {
   margin: 0;
-  font-family: var(--accent);
-  font-style: italic;
-  font-weight: 400;
-  font-size: clamp(24px, 2.4vw, 34px);
+  font-weight: 700;
+  font-stretch: 125%;
+  font-size: clamp(20px, 2vw, 28px);
   color: var(--gt);
 }
 .gene p {
