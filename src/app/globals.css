@@ -136,48 +136,59 @@ main,
   gap: 16px;
   height: 44px;
 }
-/* ---------- Logo (tres versiones de marca) ---------- */
+/* ---------- Logo (tres versiones de marca) ----------
+   Medidas en unidades del tamaño de GEN; la mayúscula de Archivo mide .70em.
+   Icono = 1em (1,4× la mayúscula), centrado en la altura de las mayúsculas.
+   «hybrid» en Lemon Tuesday a 1,2em, sobre la línea base de GEN.
+   Huecos: GEN–icono .15em, icono–hybrid .13em. */
 .lk {
-  display: inline-grid;
+  display: inline-flex;
+  align-items: baseline;
   line-height: 1;
   color: var(--ink);
+  white-space: nowrap;
+}
+.lk-gen {
   font-weight: 800;
   font-stretch: 125%;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.01em;
 }
 .lk em {
+  font-family: var(--font-lemon), "Brush Script MT", cursive;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 1.2em;
+  letter-spacing: 0.03em;
   color: var(--lime);
 }
 .lk .hybrid-mark {
-  width: 0.95em;
-  height: 0.95em;
+  width: 1em;
+  height: 1em;
+  position: relative;
+  top: 0.15em;
+  margin: 0 0.13em 0 0.15em;
 }
-/* línea: GEN ⬡ Hybrid */
-.lk-linea,
-.lk-corto {
-  grid-auto-flow: column;
-  align-items: center;
-  gap: 0.3em;
-}
-.lk-linea em,
 .lk-corto em {
-  font-size: 1.24em;
+  letter-spacing: 0;
 }
-/* desplazado: Hybrid montado debajo, de mitad de GEN hasta pasado el icono */
+/* desplazado: «hybrid» debajo, arrancando a mitad de GEN (pie y piezas grandes) */
 .lk-desplazado {
+  display: inline-grid;
   grid-template-columns: auto auto;
-  align-items: center;
-  column-gap: 0.22em;
+  padding-bottom: 0.45em;
+  margin-right: 2.2em;
+}
+.lk-desplazado .hybrid-mark {
+  margin-right: 0;
 }
 .lk-desplazado em {
   grid-column: 1 / -1;
-  justify-self: end;
-  font-size: 1.32em;
-  margin-top: -0.3em;
-  margin-right: -0.5em;
+  width: 0;
+  overflow: visible;
+  margin: -0.02em 0 0 1em;
 }
 .logo {
-  font-size: 17px;
+  font-size: 20px;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
