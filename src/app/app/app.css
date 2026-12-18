@@ -30,7 +30,7 @@
   top: 10px;
 }
 /* globals.css da mucho aire a las secciones de la landing: aquí no */
-main.a-main section:not(.hero) {
+main.a-main section:not(.hero):not(.a-hero):not(.a-head) {
   padding-block: 0;
 }
 
@@ -871,10 +871,13 @@ main.a-main section:not(.hero) {
 .a-day.done {
   background: color-mix(in srgb, var(--kc) 30%, var(--surface));
 }
+.a-day.done .mono {
+  visibility: hidden;
+}
 .a-day.done .ico {
   position: absolute;
-  right: 5px;
-  top: 5px;
+  left: 6px;
+  bottom: 6px;
   width: 14px;
   height: 14px;
   color: var(--k);
