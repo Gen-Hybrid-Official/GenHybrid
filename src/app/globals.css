@@ -1571,3 +1571,50 @@ main section:not(.hero) {
 @media (prefers-reduced-motion: reduce) {
   .pm { animation: none; }
 }
+
+/* ==========================================================================
+   Portada (/) sin camino elegido: solo el hero, sin scroll.
+   El resto de la landing vive en /primera y /siguiente.
+   ========================================================================== */
+.is-gate .hero {
+  height: 100svh;
+  min-height: 0;
+  overflow: hidden;
+}
+@media (min-width: 900px) {
+  .is-gate .hero {
+    min-height: 640px;
+  }
+}
+.gate-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.choose-title {
+  margin: 0;
+  font-weight: 800;
+  font-stretch: 125%;
+  font-size: 20px;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+.gate-title .mono {
+  margin: 0;
+  color: var(--dim);
+}
+/* Botones de camino en mayúsculas */
+.path b {
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+/* «HÍBRIDA» con más fuerza: en su propia línea, más grande y con brillo lima */
+.h-claim em.h-hybrid {
+  display: inline-block;
+  margin-top: 0.14em;
+  font-size: 1.5em;
+  line-height: 0.95;
+  text-shadow: 0 0 28px color-mix(in srgb, var(--lime) 45%, transparent);
+}
