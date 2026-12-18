@@ -232,7 +232,7 @@ export function Landing({ camino }: { camino: Camino }) {
         </div>
       </div>
 
-      <section id="origen" className="wrap" style={{ paddingTop: "clamp(48px, 8vw, 112px)", paddingBottom: 40 }}>
+      <section id="origen" className="wrap" style={{ paddingTop: "clamp(48px, 8vw, 112px)" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 26, maxWidth: 760 }}>
           <h1 className="d" style={{ fontSize: "clamp(46px, 7.4vw, 92px)", lineHeight: 1.02 }}>{c.titulo}</h1>
           <Cromo camino={camino} />
@@ -246,7 +246,7 @@ export function Landing({ camino }: { camino: Camino }) {
         </div>
       </section>
 
-      <section id="genes" className="wrap" style={{ paddingTop: 72, paddingBottom: 40, display: "flex", flexDirection: "column", gap: 36 }}>
+      <section id="genes" className="wrap sec" style={{ display: "flex", flexDirection: "column", gap: 36 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <p className="k">Los cuatro genes</p>
           <h2 className="d" style={h2}>
@@ -273,8 +273,8 @@ export function Landing({ camino }: { camino: Camino }) {
         </div>
       </section>
 
-      <section className="wrap" style={{ paddingTop: 112, paddingBottom: 72 }}>
-        <div style={{ padding: "clamp(40px, 6vw, 72px) 0", display: "flex", flexDirection: "column", gap: 18, alignItems: "center", textAlign: "center" }}>
+      <section className="wrap sec">
+        <div style={{ display: "flex", flexDirection: "column", gap: 18, alignItems: "center", textAlign: "center" }}>
           <p className="k">La meta</p>
           <h2 className="d" style={{ fontSize: "clamp(40px, 6.4vw, 80px)", lineHeight: 1.02 }}>
             Enciende los cuatro
@@ -285,13 +285,13 @@ export function Landing({ camino }: { camino: Camino }) {
         </div>
       </section>
 
-      <section className="wrap" style={{ paddingTop: 112, paddingBottom: 40, display: "flex", flexDirection: "column", gap: 20 }}>
+      <section className="wrap sec" style={{ display: "flex", flexDirection: "column", gap: 20 }}>
         <p className="k">El problema</p>
         <h2 className="d" style={{ ...h2, maxWidth: 900 }}>{c.problemaTitulo}</h2>
         <p style={{ fontSize: 19, color: "var(--muted)", maxWidth: 825 }}>{c.problema}</p>
       </section>
 
-      <section id="como" className="wrap" style={{ paddingTop: 72, paddingBottom: 40, display: "flex", flexDirection: "column", gap: 36 }}>
+      <section id="como" className="wrap sec" style={{ display: "flex", flexDirection: "column", gap: 36 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <p className="k">Cómo funciona</p>
           <h2 className="d" style={h2}>
@@ -310,7 +310,7 @@ export function Landing({ camino }: { camino: Camino }) {
         </div>
       </section>
 
-      <section id="unete" className="wrap" style={{ paddingTop: 40, paddingBottom: 112 }}>
+      <section id="unete" className="wrap sec" style={{ paddingBottom: "var(--sec-gap)" }}>
         <div style={{ background: "var(--card)", borderRadius: 24, padding: "clamp(28px, 5vw, 64px)", display: "flex", flexDirection: "column", gap: 22 }}>
           <p className="k">Lista de espera</p>
           <h2 className="d" style={{ fontSize: "clamp(36px, 5vw, 64px)", lineHeight: 1.04 }}>

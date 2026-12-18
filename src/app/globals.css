@@ -12,6 +12,8 @@
   --agua: #4a90ea;
   --tierra: #d06a3e;
   --fuego: #ef4a44;
+  /* Espacio vertical único entre secciones de la landing */
+  --sec-gap: clamp(112px, 14vw, 160px);
 }
 
 html,
@@ -45,6 +47,9 @@ a:hover {
   margin: 0 auto;
   padding: 0 clamp(20px, 5vw, 64px);
   box-sizing: border-box;
+}
+.sec {
+  padding-top: var(--sec-gap);
 }
 .d {
   font-family: var(--font-boska), Georgia, serif;
