@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import { Badge, GenIcon } from "./Badge";
+import { GenHFotos } from "./GenHFotos";
 import { GENES, STATS, type Gen } from "./data";
 
 const LABELS = ["VIE", "AGU", "TIE", "FUE"];
@@ -31,7 +32,7 @@ export function Cromo({ gen, genH = false, tilt = true, sizes = "320px", classNa
           <b>Gen Hybrid</b>
         </div>
         {genH ? (
-          <div className="pic empty">Tu foto</div>
+          <GenHFotos />
         ) : (
           <div className="pic">
             <Image src={gen.img} alt="" fill sizes={sizes} style={{ objectPosition: gen.pos }} />
