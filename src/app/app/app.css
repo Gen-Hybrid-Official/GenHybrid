@@ -30,8 +30,19 @@
   top: 10px;
 }
 /* globals.css da mucho aire a las secciones de la landing: aquí no */
-main.a-main section:not(.hero):not(.a-hero):not(.a-head) {
+main.a-main section:not(.hero) {
   padding-block: 0;
+}
+main.a-main section.a-hero:not(.hero) {
+  padding-block: 24px;
+}
+main.a-main section.a-head:not(.hero) {
+  padding-block: 20px 8px;
+}
+@media (min-width: 900px) {
+  main.a-main section.a-hero:not(.hero) {
+    padding-block: 48px;
+  }
 }
 
 /* ---------- Cabecera y navegación ---------- */
@@ -1189,11 +1200,11 @@ select.a-input {
   text-transform: uppercase;
   font-size: 17px;
 }
-.a-person .sub {
+.a-person .ps {
   color: var(--dim);
   font-size: 13px;
 }
-.a-person .sub b {
+.a-person .ps b {
   color: var(--k);
   font-weight: 600;
 }
@@ -1412,4 +1423,22 @@ select.a-input {
     animation: none !important;
     transition: none !important;
   }
+}
+
+.a-plain {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--display);
+  text-align: left;
+  cursor: pointer;
+}
+.a-plain:hover {
+  color: var(--k, var(--lime));
+}
+.a-icon {
+  display: inline-block;
+  vertical-align: -0.2em;
+  flex: none;
 }
