@@ -842,6 +842,21 @@ main section:not(.hero) {
   transition: transform 0.6s var(--ease), box-shadow 0.6s;
   box-shadow: 0 30px 60px -30px color-mix(in srgb, var(--c) 60%, transparent);
 }
+/* Al pulsarlo: crece un poco y vuelve (escala aparte del giro de inclinación) */
+.cromo {
+  cursor: pointer;
+}
+.cromo.pop {
+  animation: cromo-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes cromo-pop {
+  0% { scale: 1; }
+  40% { scale: 1.06; }
+  100% { scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cromo.pop { animation: none; }
+}
 .cromo::before {
   content: "";
   position: absolute;
