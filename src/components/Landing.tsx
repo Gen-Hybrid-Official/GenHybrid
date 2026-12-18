@@ -100,8 +100,7 @@ export function Landing({ camino }: { camino: Camino | null }) {
                 <br />
                 no elige.
                 <br />
-                Es <br />
-                <em className="h-hybrid">híbrida.</em>
+                Es <em className="h-hybrid">híbrida.</em>
               </h1>
               <p className="hero-meta mono">
                 Lanzamiento · Dom 20.12
