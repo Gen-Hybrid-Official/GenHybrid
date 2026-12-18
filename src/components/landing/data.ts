@@ -15,14 +15,13 @@ export type Gen = {
   tag: string;
   desc: string;
   chip: string;
-  dato: string;
 };
 
 export const GENES: Gen[] = [
-  { k: "viento", nombre: "Viento", verbo: "Corre", color: "#B8BEC6", texto: "#B8BEC6", img: "/genes/viento.jpg", pos: "50% 45%", tag: "Velocidad y carrera", desc: "Tramos cortos a varios km.", chip: "Gen 01/04", dato: "8 × 1 km" },
-  { k: "agua", nombre: "Agua", verbo: "Fluye", color: "#4A90EA", texto: "#6AA6F0", img: "/genes/agua.jpg", pos: "72% 50%", tag: "Cardio en máquina", desc: "Ritmo, técnica y cabeza fría.", chip: "Gen 02/04", dato: "Remo · Ski" },
-  { k: "tierra", nombre: "Tierra", verbo: "Sostiene", color: "#D06A3E", texto: "#E07A4E", img: "/genes/tierra.jpg", pos: "50% 40%", tag: "Aguante y resistencia", desc: "Seguir cuando llega la fatiga.", chip: "Gen 03/04", dato: "Carries · Wall balls" },
-  { k: "fuego", nombre: "Fuego", verbo: "Arde", color: "#EF4A44", texto: "#F26560", img: "/genes/fuego.jpg", pos: "50% 28%", tag: "Potencia y fuerza", desc: "Empujar, arrastrar y cargar peso.", chip: "Gen 04/04", dato: "Trineo · Cuerda" },
+  { k: "viento", nombre: "Viento", verbo: "Corre", color: "#B8BEC6", texto: "#B8BEC6", img: "/genes/viento.jpg", pos: "50% 45%", tag: "Velocidad y carrera", desc: "Tramos cortos a varios km.", chip: "Gen 01/04" },
+  { k: "agua", nombre: "Agua", verbo: "Fluye", color: "#4A90EA", texto: "#6AA6F0", img: "/genes/agua.jpg", pos: "72% 50%", tag: "Cardio en máquina", desc: "Ritmo, técnica y cabeza fría.", chip: "Gen 02/04" },
+  { k: "tierra", nombre: "Tierra", verbo: "Sostiene", color: "#D06A3E", texto: "#E07A4E", img: "/genes/tierra.jpg", pos: "50% 40%", tag: "Aguante y resistencia", desc: "Seguir cuando llega la fatiga.", chip: "Gen 03/04" },
+  { k: "fuego", nombre: "Fuego", verbo: "Arde", color: "#EF4A44", texto: "#F26560", img: "/genes/fuego.jpg", pos: "50% 28%", tag: "Potencia y fuerza", desc: "Empujar, arrastrar y cargar peso.", chip: "Gen 04/04" },
 ];
 
 export const GEN = Object.fromEntries(GENES.map((g) => [g.k, g])) as Record<GenKey, Gen>;
