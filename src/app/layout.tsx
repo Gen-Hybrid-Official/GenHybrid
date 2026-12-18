@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, JetBrains_Mono } from "next/font/google";
+import { Archivo, JetBrains_Mono, Martian_Mono } from "next/font/google";
 import "./globals.css";
 
 // Archivo con eje de anchura: font-stretch 125% = Archivo Expanded
@@ -18,6 +18,14 @@ const mono = JetBrains_Mono({
   display: "swap",
 });
 
+// Martian Mono ancha (eje wdth a 112,5 %): «HYBRID» del logo y acento del titular del hero
+const martian = Martian_Mono({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-martian",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Gen Hybrid · La app que te acompaña a tu siguiente carrera híbrida",
   description:
@@ -30,7 +38,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${archivo.variable} ${mono.variable}`}>
+    <html lang="es" className={`${archivo.variable} ${mono.variable} ${martian.variable}`}>
       <body>{children}</body>
     </html>
   );

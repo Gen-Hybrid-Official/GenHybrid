@@ -3,7 +3,7 @@ import { HybridMark } from "./HybridMark";
 
 /**
  * Logo de Gen Hybrid en sus tres versiones de marca:
- * «HYBRID» va en la mono (JetBrains Mono) regular, a la altura de las mayúsculas de GEN.
+ * «HYBRID» va en Martian Mono ancha y regular, a la altura de las mayúsculas de GEN.
  * - linea: GEN ⬡ hybrid en una línea (cabecera).
  * - desplazado: GEN ⬡ arriba e hybrid debajo, arrancando a mitad de GEN (pie, piezas grandes).
  * - corto: G ⬡ h (espacios pequeños, móvil).
