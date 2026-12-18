@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
+import { HybridMark } from "./HybridMark";
 
 export function Footer() {
   return (
@@ -18,6 +19,7 @@ export function Footer() {
           </div>
         </div>
         <div className="big-logo" aria-hidden="true">
+          <HybridMark size={160} />
           GEN <em>Hybrid</em>
         </div>
       </div>

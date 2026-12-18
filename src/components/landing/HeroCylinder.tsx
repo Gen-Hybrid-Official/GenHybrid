@@ -38,12 +38,15 @@ export function HeroCylinder({ initial = 0 }: { initial?: number }) {
       d = (((d + N / 2) % N) + N) % N - N / 2; // distancia circular
       const a = -d * (ARC + GAP);
       p.style.transform = `rotateY(${a}deg)`;
-      const far = Math.abs(d) > 1.35; // solo el actual y sus vecinos: los lejanos se ven de canto y parpadean
-      p.style.setProperty("--dim", Math.min(0.7, Math.abs(d) * 0.55).toFixed(3));
-      // solo se ocultan las tiras que miran hacia atrás; sin fundidos tira a tira (se veía entrecortado)
+      // oscurecido continuo: 0 en el actual, 0,55 en los vecinos y negro del todo a 1,5.
+      // Así ningún panel aparece ni desaparece de golpe al avanzar.
+      const ad = Math.abs(d);
+      const dim = ad <= 1 ? ad * 0.55 : Math.min(1, 0.55 + (ad - 1) * 0.9);
+      const far = ad >= 1.5;
+      p.style.setProperty("--dim", dim.toFixed(3));
       for (const el of p.children as HTMLCollectionOf<HTMLElement>) {
         const ga = Math.abs(a + Number(el.dataset.phi));
-        el.style.visibility = far || ga > 70 ? "hidden" : "visible";
+        el.style.visibility = far || ga > 84 ? "hidden" : "visible";
       }
     });
   }, []);
@@ -153,8 +156,6 @@ export function HeroCylinder({ initial = 0 }: { initial?: number }) {
     const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
     s.yaw = s.yaw0 + (x - 0.5) * -6;
     s.pitch = 2 + (0.5 - y) * -4;
-    cylRef.current?.style.setProperty("--gx", `${x * 100}%`);
-    cylRef.current?.style.setProperty("--gy", `${y * 100}%`);
     if (!s.raf) render();
   };
   const onLeave = () => {
@@ -200,7 +201,6 @@ export function HeroCylinder({ initial = 0 }: { initial?: number }) {
                       <div className="ph" style={{ backgroundImage: `url(${gen.img})`, backgroundPosition: gen.pos }} />
                       <div className="tint" />
                       <div className="shade" />
-                      <div className="glare" />
                       <div className="s-data">
                         <span className="s-chips">
                           <span className="chip">{gen.chip}</span>
