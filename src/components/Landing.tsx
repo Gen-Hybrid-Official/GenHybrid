@@ -10,6 +10,16 @@ import { Logo } from "./Logo";
 import { Footer } from "./Footer";
 import { WaitlistForm } from "./WaitlistForm";
 
+/** Párrafos que deben partirse en líneas concretas (cada elemento empieza en línea nueva). */
+function Breaks({ lines }: { lines: readonly string[] }) {
+  return lines.map((l, i) => (
+    <span key={l}>
+      {i > 0 && <br />}
+      {l}
+    </span>
+  ));
+}
+
 /** Una línea de titular que sube al entrar en pantalla. Admite <em> para la palabra en cursiva. */
 function Lines({ lines }: { lines: readonly string[] }) {
   return (
@@ -184,7 +194,9 @@ export function Landing({ camino }: { camino: Camino | null }) {
                   <p className="sub rise">
                     Y tendrás el <em>Gen H.</em>
                   </p>
-                  <p className="lead rise">{c.meta}</p>
+                  <p className="lead rise">
+                    <Breaks lines={c.meta} />
+                  </p>
                 </div>
                 <div className="genh-wrap rise">
                   <Cromo gen={GEN.viento} genH />
@@ -209,7 +221,9 @@ export function Landing({ camino }: { camino: Camino | null }) {
                     <Lines lines={c.problemaTitulo} />
                   </h2>
                 </div>
-                <p className="lead rise">{c.problema}</p>
+                <p className="lead rise">
+                  <Breaks lines={c.problema} />
+                </p>
               </div>
             </section>
 
@@ -254,7 +268,7 @@ export function Landing({ camino }: { camino: Camino | null }) {
                       </h2>
                     </div>
                     <div className="join-form">
-                      <p className="lead">Lanzamos el domingo 20 de diciembre. Apúntate y te llega tu acceso gratis ese mismo día.</p>
+                      <p className="lead">Lanzamos el domingo 20 de diciembre. Apúntate y te llega tu acceso gratis ese mismo día, con una recompensa por ser de los primeros.</p>
                       <WaitlistForm camino={camino} id="unete" />
                       <p className="note">App gratis en el lanzamiento: domingo 20 de diciembre.</p>
                     </div>

@@ -8,14 +8,14 @@ const TEXTOS: Record<Camino, { asunto: string; titular: string; cuerpo: string }
     asunto: "Estás dentro: tu primera carrera híbrida empieza aquí",
     titular: "Tu primera carrera empieza aquí.",
     cuerpo:
-      "Ya estás en la lista de Gen Hybrid. El domingo 20 te escribimos con tu acceso. " +
+      "Ya estás en la lista de Gen Hybrid. El domingo 20 te escribimos con tu acceso y con una recompensa por ser de los primeros. " +
       "Harás el test de Origen, descubrirás tu gen dominante y empezarás La Forja para llegar a tu primera carrera híbrida sin ir a ciegas.",
   },
   siguiente: {
     asunto: "Estás dentro: a por tu siguiente carrera híbrida",
     titular: "A por tu siguiente carrera.",
     cuerpo:
-      "Ya estás en la lista de Gen Hybrid. El domingo 20 te escribimos con tu acceso. " +
+      "Ya estás en la lista de Gen Hybrid. El domingo 20 te escribimos con tu acceso y con una recompensa por ser de los primeros. " +
       "Harás el test de Origen, verás qué gen tienes más apagado y La Forja te ayudará a encenderlo antes de tu próxima batalla.",
   },
 };

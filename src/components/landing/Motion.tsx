@@ -56,6 +56,9 @@ export function Motion() {
     const shards = [...document.querySelectorAll<HTMLElement>(".shard")];
     const drifts = [...document.querySelectorAll<HTMLElement>(".drift")];
     const man = document.getElementById("manifiesto");
+    // En pantallas táctiles no hay ratón: el brillo holográfico de los cromos se mueve con el scroll
+    const touch = window.matchMedia("(hover: none)").matches;
+    const cromos = touch ? [...document.querySelectorAll<HTMLElement>(".cromo")] : [];
     let ticking = false;
     const update = () => {
       ticking = false;
@@ -65,6 +68,13 @@ export function Motion() {
       shards.forEach((s) => {
         const d = Number(s.dataset.d);
         s.style.transform = `translate3d(0,${-y * d}px,0) rotate(${y * d * 0.04}deg)`;
+      });
+      cromos.forEach((c) => {
+        const r = c.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight) return;
+        const p = Math.min(1, Math.max(0, (r.top + r.height / 2) / window.innerHeight));
+        c.style.setProperty("--hx", `${15 + p * 70}%`);
+        c.style.setProperty("--hy", `${p * 100}%`);
       });
       if (man) {
         const r = man.getBoundingClientRect();

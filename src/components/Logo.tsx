@@ -29,16 +29,11 @@ export function LogoMark({ variant = "linea" }: { variant?: LogoVariant }) {
   );
 }
 
-/** Logo de la cabecera: línea en pantallas anchas y versión corta en móvil. */
+/** Logo de la cabecera: siempre completo (GEN ⬡ HYBRID), también en móvil. */
 export function Logo({ className = "" }: { className?: string }) {
   return (
     <Link href="/" className={`logo ${className}`} aria-label="Gen Hybrid, inicio">
-      <span className="logo-wide">
-        <LogoMark variant="linea" />
-      </span>
-      <span className="logo-short">
-        <LogoMark variant="corto" />
-      </span>
+      <LogoMark variant="linea" />
     </Link>
   );
 }

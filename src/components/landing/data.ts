@@ -45,10 +45,14 @@ export const COPY = {
     hero: ["Fórjate", "<em>híbrido.</em>"],
     heroTexto:
       "Descubre tu gen dominante y enciende los cuatro en el reto La Forja: 10 pruebas cortas a tu ritmo. Llegarás a tu primera carrera híbrida sabiendo lo que haces.",
-    meta: "Naciste con un elemento. Te forjaste híbrido. Y lo llevas en tu cromo para enseñarlo antes de la carrera.",
+    /** Cada elemento va en su propia línea */
+    meta: ["Naciste con un elemento. Te forjaste híbrido.", "Y lo llevas en tu cromo para enseñarlo antes de la carrera."],
     problemaTitulo: ["¿Por dónde", "<em>empezar?</em>"],
-    problema:
-      "¿Quieres hacer tu primera carrera híbrida y no sabes por dónde empezar? Estaciones, kilómetros y un reloj que no perdona. Pero no todas las carreras piden lo mismo: unas premian correr, otras la fuerza. Los planes que hay están pensados para quien ya compite. Gen Hybrid te dice qué carrera encaja contigo y cómo llegar a la primera.",
+    /** Cada elemento empieza en una línea nueva */
+    problema: [
+      "¿Quieres hacer tu primera carrera híbrida y no sabes por dónde empezar? Estaciones, kilómetros y un reloj que no perdona. Pero no todas las carreras piden lo mismo:",
+      "unas premian correr, otras la fuerza. Los planes que hay están pensados para quien ya compite. Gen Hybrid te dice qué carrera encaja contigo y cómo llegar a la primera.",
+    ],
     pasos: [
       "Descubre tu gen dominante, qué te toca entrenar y qué carrera encaja contigo.",
       "10 retos cortos para encender tus otros genes. A tu ritmo, sin obligarte a entrenar cada día.",
@@ -61,10 +65,11 @@ export const COPY = {
     hero: ["Ahora fórjate", "<em>híbrido.</em>"],
     heroTexto:
       "Descubre tu gen dominante y el que te está costando tiempo en el reto La Forja: 10 sesiones para atacar tu punto débil. Llega a tu siguiente carrera a batir tu marca.",
-    meta: "Te forjaste híbrido. En la línea de salida ya no serás el mismo. Ahora tu marca tiene los días contados.",
+    meta: ["Te forjaste híbrido. En la línea de salida ya no serás el mismo. Ahora tu marca tiene los días contados."],
     problemaTitulo: ["¿Dónde pierdes", "<em>tiempo?</em>"],
-    problema:
+    problema: [
       "Ya has competido y sabes dónde se te escapó el tiempo. Esa estación en la que te vaciaste. Ese tramo en el que te adelantaron. Entrenar más no lo arregla: los planes genéricos no saben dónde pierdes tiempo. Gen Hybrid lo encuentra y te pone a atacarlo.",
+    ],
     pasos: [
       "Descubre tu gen dominante, el que te frena y dónde pierdes tiempo.",
       "10 retos para atacar tu punto débil. Sin excusas, hasta que deje de serlo.",
