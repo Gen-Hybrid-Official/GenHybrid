@@ -63,9 +63,8 @@ export function Landing({ camino }: { camino: Camino | null }) {
           {!portada && (
             <>
               <nav className="menu mono" aria-label="Secciones">
-                <a href="#como">Cómo funciona</a>
                 <a href="#genes">Los genes</a>
-                <a href="#unete">Únete</a>
+                <a href="#como">Cómo funciona</a>
               </nav>
               <a className="pill" href="#unete">
                 Únete <Arrow />
@@ -253,7 +252,9 @@ export function Landing({ camino }: { camino: Camino | null }) {
                         de los primeros.
                       </p>
                       <WaitlistForm camino={camino} id="unete" />
-                      <p className="note">App gratis en el lanzamiento: domingo 20 de diciembre.</p>
+                      <p className="note">
+                        App gratis en el lanzamiento: <span className="note-date">domingo 20 de diciembre.</span>
+                      </p>
                     </div>
                   </div>
                 </div>

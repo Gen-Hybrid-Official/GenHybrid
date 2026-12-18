@@ -787,10 +787,17 @@ main section:not(.hero) {
   margin: 24px 0 0;
 }
 .note {
-  color: var(--dim);
+  color: color-mix(in srgb, var(--ink) 88%, transparent);
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.5;
   margin: 0;
+}
+/* Móvil: la fecha completa en su propia línea */
+@media (max-width: 599px) {
+  .note-date {
+    display: block;
+  }
 }
 .line {
   display: block;
