@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Badge, GenIcon } from "@/components/landing/Badge";
 import { GEN, GENES } from "@/components/landing/data";
-import { LogoMark } from "@/components/Logo";
+import { HybridMark } from "@/components/HybridMark";
 import { FGOAL, type Carrera, type GenKey } from "@/lib/app/data";
 import { Icon } from "./Icon";
 import { Sheet, genStyle } from "./ui";
@@ -14,7 +14,7 @@ export function Story({ gen, kicker, children, foot }: { gen: GenKey | "h"; kick
   return (
     <div className={`a-story ${gen === "h" ? "genh" : ""}`} style={style}>
       <div className="a-story-top">
-        <LogoMark variant="corto" />
+        <HybridMark size={24} />
         <span className="mono">{kicker}</span>
       </div>
       <div className="a-story-mid">{children}</div>

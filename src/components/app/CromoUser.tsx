@@ -13,11 +13,15 @@ const LABELS = ["VIE", "AGU", "TIE", "FUE"];
  * con su foto, su alias y sus niveles reales. Con genH muestra el cromo del Gen H.
  */
 export function CromoUser({
-  gen, niveles, foto, alias, genH = false, etiqueta, className = "",
+  gen, niveles, foto, fotoPos, ejemplo = false, alias, genH = false, etiqueta, className = "",
 }: {
   gen: GenKey;
   niveles?: Niveles | null;
   foto?: string;
+  /** object-position de la foto */
+  fotoPos?: string;
+  /** La foto es de ejemplo: lo dice en el cromo */
+  ejemplo?: boolean;
   alias?: string;
   genH?: boolean;
   etiqueta?: string;
@@ -43,8 +47,9 @@ export function CromoUser({
             <>
               {/* Foto local en data URL: next/image no aporta nada aquí */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={foto} alt="" />
+              <img src={foto} alt="" style={fotoPos ? { objectPosition: fotoPos } : undefined} />
               {!genH && <div className="tt" />}
+              {ejemplo && <span className="a-cromo-ej">Foto de ejemplo</span>}
             </>
           ) : (
             <span className="a-cromo-empty">

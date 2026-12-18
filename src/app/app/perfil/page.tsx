@@ -9,7 +9,7 @@ import { CromoUser } from "@/components/app/CromoUser";
 import { Icon } from "@/components/app/Icon";
 import { ShareSheet } from "@/components/app/Share";
 import { Ejemplo, GenBars, Pill, genStyle } from "@/components/app/ui";
-import { FGOAL, RACES, RECIBIDAS } from "@/lib/app/data";
+import { FGOAL, FOTO_EJEMPLO, RACES, RECIBIDAS } from "@/lib/app/data";
 import { diasForjados, estadoForja } from "@/lib/app/logic";
 import { acciones, useApp, type Perfil as PerfilT } from "@/lib/app/store";
 
@@ -76,7 +76,7 @@ function Perfil() {
       <div className="a-two side">
         <section className="a-sec a-stick" style={{ marginTop: 8 }} aria-label="Tu cromo">
           <div className="a-perfil-cromo">
-            <CromoUser gen={gen} niveles={r?.niveles} foto={p.foto} alias={p.alias} genH={forjado} etiqueta={forjado ? undefined : r ? "Gen dominante" : "Sin test aún"} />
+            <CromoUser gen={gen} niveles={r?.niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado} etiqueta={forjado ? undefined : r ? "Gen dominante" : "Sin test aún"} />
           </div>
           <div className="a-row">
             <label className="a-file">
@@ -236,7 +236,7 @@ function Perfil() {
         texto={`${p.alias || "Soy"} · ${forjado ? "Gen H" : GEN[gen].nombre} en Gen Hybrid. Naciste de un elemento: ¿cuál es el tuyo?`}
       >
         <div className="a-perfil-cromo" style={{ width: "min(280px, 70vw)" }}>
-          <CromoUser gen={gen} niveles={r?.niveles} foto={p.foto} alias={p.alias} genH={forjado} />
+          <CromoUser gen={gen} niveles={r?.niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado} />
         </div>
       </ShareSheet>
     </>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
-import { LogoMark } from "@/components/Logo";
+import { HybridMark } from "@/components/HybridMark";
 import { useApp, useReady } from "@/lib/app/store";
 import { Icon, type IconName } from "./Icon";
 
@@ -79,7 +79,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="a-top">
         <div className="a-top-in">
           <Link href="/app" className="a-logo" aria-label="Gen Hybrid, inicio de la app">
-            <LogoMark variant="corto" />
+            <HybridMark size={28} />
           </Link>
           <Suspense fallback={<TabsFallback className="a-nav" />}>
             <Tabs className="a-nav" label="Navegación principal" />

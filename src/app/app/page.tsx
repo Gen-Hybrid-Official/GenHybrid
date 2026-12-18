@@ -4,6 +4,7 @@ import { Ready } from "@/components/app/AppShell";
 import Link from "next/link";
 import { Badge, GenIcon } from "@/components/landing/Badge";
 import { GEN, GENES } from "@/components/landing/data";
+import { HeroFondo } from "@/components/app/HeroFondo";
 import { Icon } from "@/components/app/Icon";
 import { GenBars, RaceRow, genStyle } from "@/components/app/ui";
 import { FGOAL, RACES } from "@/lib/app/data";
@@ -22,7 +23,8 @@ function Inicio() {
   return (
     <>
       {r ? (
-        <section className="a-hero" style={genStyle(r.dominante)} aria-labelledby="h-inicio">
+        <section className="a-hero photo" style={genStyle(r.dominante)} aria-labelledby="h-inicio">
+          <HeroFondo gen={r.dominante} />
           <div className="a-forja-top">
             <Badge k={r.dominante} color={GEN[r.dominante].texto} />
             <div>
@@ -48,7 +50,8 @@ function Inicio() {
           </div>
         </section>
       ) : (
-        <section className="a-hero" aria-labelledby="h-inicio">
+        <section className="a-hero photo" aria-labelledby="h-inicio">
+          <HeroFondo />
           <p className="mono a-kick">Gen Hybrid</p>
           <h1 id="h-inicio" className="a-h1">
             Naciste de un elemento. <em>Fórjate</em> híbrido.

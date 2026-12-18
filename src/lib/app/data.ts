@@ -97,6 +97,9 @@ export const GEN_RESULT: Record<GenKey, { rol: string; desc: string; enciende: s
   },
 };
 
+/** Foto de stock de ejemplo para el cromo del perfil mientras no subes la tuya (Unsplash, ver public/genes/CREDITOS.md). */
+export const FOTO_EJEMPLO = { src: "/genes/tierra.jpg", pos: "50% 28%" };
+
 /* ---------- Sala ---------- */
 export type Busca = "Pareja" | "Relevo" | "Compañía de viaje" | "Alojamiento";
 export const SEEKS: Busca[] = ["Pareja", "Relevo", "Compañía de viaje", "Alojamiento"];
