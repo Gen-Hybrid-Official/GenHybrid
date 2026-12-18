@@ -739,7 +739,7 @@ main section:not(.hero) {
   font-weight: 800;
   font-stretch: 125%;
   text-transform: uppercase;
-  font-size: clamp(26px, 4.4vw, 60px);
+  font-size: clamp(24px, 3.2vw, 44px);
   line-height: 0.95;
   letter-spacing: -0.025em;
 }
@@ -748,7 +748,7 @@ main section:not(.hero) {
   font-weight: 700;
   font-stretch: 125%;
   text-transform: uppercase;
-  font-size: clamp(17px, 2vw, 26px);
+  font-size: clamp(16px, 1.6vw, 22px);
   line-height: 1;
 }
 .sub.sub-top {
@@ -1277,7 +1277,7 @@ main section:not(.hero) {
 .step .n {
   font-weight: 900;
   font-stretch: 125%;
-  font-size: 84px;
+  font-size: 72px;
   line-height: 0.8;
   color: transparent;
   -webkit-text-stroke: 1.5px rgba(245, 245, 242, 0.18);
@@ -1366,6 +1366,19 @@ main section:not(.hero) {
 .field-row .pill {
   height: 56px;
   flex: none;
+}
+/* Móvil y tablet: el selector de camino ocupa todo el ancho, con las dos opciones a partes iguales */
+@media (max-width: 899px) {
+  .wl-camino {
+    display: flex;
+    width: 100%;
+  }
+  .wl-camino label {
+    flex: 1 1 0;
+    justify-content: center;
+    height: 48px;
+    padding: 0 10px;
+  }
 }
 .check {
   display: flex;
