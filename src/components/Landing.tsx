@@ -135,6 +135,7 @@ export function Landing({ camino }: { camino: Camino | null }) {
           <div className="wrap man-grid reveal">
             <div>
               <span className="kick mono">00 — Tu camino: {c.etiqueta}</span>
+              <p className="sub sub-top">{c.antes}</p>
               <h2 className="h2">
                 <Lines lines={c.hero} />
               </h2>

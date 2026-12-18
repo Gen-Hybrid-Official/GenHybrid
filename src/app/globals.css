@@ -684,6 +684,10 @@ main section:not(.hero) {
   font-size: clamp(20px, 2.6vw, 36px);
   line-height: 1;
 }
+.sub.sub-top {
+  margin: 0 0 14px;
+  color: var(--muted);
+}
 .lead {
   color: var(--muted);
   font-size: clamp(16px, 1.5vw, 19px);

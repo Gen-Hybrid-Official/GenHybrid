@@ -41,7 +41,8 @@ export const GEN_CAMINO: Record<Camino, GenKey> = { primera: "viento", siguiente
 export const COPY = {
   primera: {
     etiqueta: "primera carrera",
-    hero: ["Naciste de un", "elemento. Fórjate", "<em>híbrido.</em>"],
+    antes: "Naciste de un elemento.",
+    hero: ["Fórjate", "<em>híbrido.</em>"],
     heroTexto:
       "Descubre tu gen dominante y enciende los cuatro en el reto La Forja: 10 pruebas cortas a tu ritmo. Llegarás a tu primera carrera híbrida sabiendo lo que haces.",
     meta: "Naciste con un elemento. Te forjaste híbrido. Y lo llevas en tu cromo para enseñarlo antes de la carrera.",
@@ -56,7 +57,8 @@ export const COPY = {
   },
   siguiente: {
     etiqueta: "siguiente carrera",
-    hero: ["Ya sabes cruzar", "la meta. Ahora", "fórjate <em>híbrido.</em>"],
+    antes: "Ya sabes cruzar la meta.",
+    hero: ["Ahora fórjate", "<em>híbrido.</em>"],
     heroTexto:
       "Descubre tu gen dominante y el que te está costando tiempo en el reto La Forja: 10 sesiones para atacar tu punto débil. Llega a tu siguiente carrera a batir tu marca.",
     meta: "Te forjaste híbrido. En la línea de salida ya no serás el mismo. Ahora tu marca tiene los días contados.",
