@@ -19,11 +19,11 @@ const mono = JetBrains_Mono({
   display: "swap",
 });
 
-// Boska cursiva: solo palabras clave, en color
-const boska = localFont({
-  src: [{ path: "./fonts/Boska-Italic.woff2", weight: "400", style: "italic" }],
-  variable: "--font-boska",
-  display: "swap",
+// Lemon Tuesday (SIL OFL, licencia en ./fonts/LemonTuesday-OFL.txt): «hybrid» del logo y acentos de titulares grandes
+const lemon = localFont({
+  src: [{ path: "./fonts/LemonTuesday.otf", weight: "500", style: "normal" }],
+  variable: "--font-lemon",
+  display: "block",
 });
 
 export const metadata: Metadata = {
@@ -38,7 +38,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${archivo.variable} ${mono.variable} ${boska.variable}`}>
+    <html lang="es" className={`${archivo.variable} ${mono.variable} ${lemon.variable}`}>
       <body>{children}</body>
     </html>
   );

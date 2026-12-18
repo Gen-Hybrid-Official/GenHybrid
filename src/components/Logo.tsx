@@ -3,9 +3,10 @@ import { HybridMark } from "./HybridMark";
 
 /**
  * Logo de Gen Hybrid en sus tres versiones de marca:
- * - linea: GEN ⬡ Hybrid en una línea (cabecera).
- * - desplazado: GEN ⬡ arriba e Hybrid montado debajo, desplazado hacia la derecha (pie, piezas grandes).
- * - corto: G ⬡ H (espacios pequeños, móvil).
+ * «hybrid» va en Lemon Tuesday y en minúsculas.
+ * - linea: GEN ⬡ hybrid en una línea (cabecera).
+ * - desplazado: GEN ⬡ arriba e hybrid debajo, arrancando a mitad de GEN (pie, piezas grandes).
+ * - corto: G ⬡ h (espacios pequeños, móvil).
  */
 export type LogoVariant = "linea" | "desplazado" | "corto";
 
@@ -15,7 +16,7 @@ export function LogoMark({ variant = "linea" }: { variant?: LogoVariant }) {
       <span className="lk lk-corto">
         <span className="lk-gen">G</span>
         <HybridMark />
-        <em>H</em>
+        <em>h</em>
       </span>
     );
   }
@@ -23,7 +24,7 @@ export function LogoMark({ variant = "linea" }: { variant?: LogoVariant }) {
     <span className={`lk lk-${variant}`}>
       <span className="lk-gen">GEN</span>
       <HybridMark />
-      <em>Hybrid</em>
+      <em>hybrid</em>
     </span>
   );
 }
