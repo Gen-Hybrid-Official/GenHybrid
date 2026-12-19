@@ -13,6 +13,36 @@ Preguntas cerradas por Sergio y validadas con David (experto en HYROX). Objetivo
 
 Cada respuesta puntuable vale **0, 1, 2 o 3** (primera opción = 0, última = 3).
 
+**Estructura de los dos formatos:** 8 preguntas que puntúan, **2 por gen** (Viento, Agua, Tierra y Fuego), más unas preguntas sin puntuar:
+- A · Mi primera carrera: 1 extra (días de entreno). Total: 9.
+- B · Mi siguiente carrera: 4 extra (días de entreno, última carrera, tiempo y dónde se te escapó el tiempo). Total: 12.
+
+---
+
+## Cómo se muestra el test (pantallas)
+
+Regla general: **la segunda pregunta aparece debajo de la primera, en la misma pantalla, en cuanto se responde la primera**. La primera no desaparece. Al responder la segunda, se pasa a la pantalla siguiente.
+
+**Pantallas de los genes:** cada gen tiene su pantalla **tematizada**: su símbolo (Viento = octaedro, Agua = icosaedro, Tierra = cubo, Fuego = tetraedro) y su color de marca. Orden: Viento → Agua → Tierra → Fuego.
+
+### Formato A · Mi primera carrera
+1. Días que entrenas a la semana
+2. **Viento**: pregunta 1 → al responder, aparece debajo la 2 → al responder, siguiente pantalla
+3. **Agua**: igual (1, luego 2)
+4. **Tierra**: igual
+5. **Fuego**: igual → resultado
+
+### Formato B · Mi siguiente carrera
+1. ¿Cuál fue tu última carrera? → al responder, aparece debajo ¿Qué tiempo hiciste? → siguiente pantalla
+2. ¿Dónde se te escapó el tiempo? (pantalla propia)
+3. **Viento**, **Agua**, **Tierra** y **Fuego**: igual que en el formato A, cada gen en su pantalla con la 1 y luego la 2
+4. Días que entrenas a la semana (última pantalla) → resultado
+
+**Decidido (Sergio, 19 dic):** «Días que entrenas a la semana» va en una pantalla propia: es la **primera** pregunta en el formato A y la **última** en el formato B.
+
+### Duda abierta (para decidir al maquetar)
+1. **«¿Dónde se te escapó el tiempo?»** (formato B) va en una pantalla propia porque probablemente no cabe en el móvil junto a «¿Cuál fue tu última carrera?» y «¿Qué tiempo hiciste?». **Si las tres caben en 390×844 sin scroll, van juntas en una sola pantalla**, apareciendo una debajo de otra igual que el resto.
+
 ---
 
 ## Formato A · Mi primera carrera
@@ -40,11 +70,10 @@ Cada respuesta puntuable vale **0, 1, 2 o 3** (primera opción = 0, última = 3)
 
 ## Formato B · Mi siguiente carrera
 
-**Sin puntuar**
-1. Días que entrenas a la semana · 1–2 / 3 / 4–5 / 6 o más
-2. ¿Cuál fue tu última carrera? · HYROX / DEKA / HYATLON / ATHX / Otra
-3. ¿Qué tiempo hiciste? (opcional, hh:mm)
-4. ¿Dónde se te escapó el tiempo? (máx. 2) · Corriendo (Viento) / En los ergómetros (Agua) / En wall balls y zancadas (Tierra) / En los trineos (Fuego)
+**Sin puntuar (al principio)**
+1. ¿Cuál fue tu última carrera? · HYROX / DEKA / HYATLON / ATHX / Otra
+2. ¿Qué tiempo hiciste? (opcional, hh:mm)
+3. ¿Dónde se te escapó el tiempo? (máx. 2) · Corriendo (Viento) / En los ergómetros (Agua) / En wall balls y zancadas (Tierra) / En los trineos (Fuego)
 
 **Viento**
 1. ¿Cuántos km corres en un entrenamiento? · Menos de 5 km / 5–10 / 10–20 / Más de 20
@@ -62,13 +91,16 @@ Cada respuesta puntuable vale **0, 1, 2 o 3** (primera opción = 0, última = 3)
 1. ¿En el Sled Push? · Casi muero / Paré dos veces cada recta / Paré una vez por recta / No paré nunca
 2. ¿Y en el Sled Pull? · Me adelantó medio mundo / Me adelantaron algunos / Mantuve mi posición / Adelanté yo
 
+**Sin puntuar (al final)**
+4. Días que entrenas a la semana · 1–2 / 3 / 4–5 / 6 o más
+
 ---
 
 ## Algoritmo
 
 ### 1. Puntos de cada gen
 - `puntos = (respuesta1 + respuesta2) / 2` → de 0 a 3.
-- Solo en B: si el gen está marcado en la pregunta 4, `puntos = puntos − 0,75` (mínimo 0).
+- Solo en B: si el gen está marcado en «¿Dónde se te escapó el tiempo?», `puntos = puntos − 0,75` (mínimo 0).
 - `porcentaje = round(puntos / 3 × 100)`. Es lo que se ve en el cromo.
 
 ### 2. Estado de cada gen
