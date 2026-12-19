@@ -1598,6 +1598,11 @@ select.a-input {
 .a-land .a-lead {
   margin: 0;
 }
+/* Frase de entrada en dos partes: primero los 2 minutos y debajo lo que descubres, sin que «contigo» se quede solo */
+.a-lead-2 span {
+  display: block;
+  text-wrap: balance;
+}
 @media (min-width: 900px) {
   .a-land.hero {
     height: calc(100svh - 72px);
@@ -1618,7 +1623,7 @@ select.a-input {
   }
   .a-land .choose {
     gap: 24px;
-    max-width: 440px;
+    max-width: 640px;
     align-items: flex-start;
   }
 }
