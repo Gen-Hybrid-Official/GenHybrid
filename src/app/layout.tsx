@@ -30,7 +30,7 @@ const martian = Martian_Mono({
 export const metadata: Metadata = {
   title: "Gen Hybrid · La app que te acompaña a tu siguiente carrera híbrida",
   description:
-    "Descubre tu gen dominante, enciende los cuatro en La Forja y llega preparado a tu carrera híbrida. Lanzamiento el domingo 20 de diciembre, acceso gratis.",
+    "Descubre tu gen dominante, enciende los cuatro en La Forja y llega preparado a tu carrera híbrida. Lanzamiento el domingo 20 de diciembre a las 16:00, acceso gratis.",
 };
 
 export const viewport: Viewport = {
