@@ -8,8 +8,9 @@ export function Footer() {
         <div className="grid">
           <Logo />
           <p>
-            Gen Hybrid es un proyecto independiente y no está afiliado a HYROX, DEKA, ATHX ni HYATLON. Las marcas citadas
-            pertenecen a sus dueños.
+            Gen Hybrid es un proyecto independiente y no está afiliado a
+            <br />
+            HYROX, DEKA, ATHX ni HYATLON. Las marcas citadas pertenecen a sus dueños.
           </p>
           <div className="links">
             <a href="https://instagram.com/genhybrid.official">Instagram</a>

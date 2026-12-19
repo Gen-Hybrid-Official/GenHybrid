@@ -200,15 +200,9 @@ main,
   display: inline-flex;
   align-items: center;
 }
-.logo-short {
-  display: none;
-}
-@media (max-width: 599px) {
-  .logo-wide {
-    display: none;
-  }
-  .logo-short {
-    display: inline-flex;
+@media (max-width: 380px) {
+  .logo {
+    font-size: 17px;
   }
 }
 .hybrid-mark {
@@ -712,9 +706,38 @@ main,
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.path small i {
-  font-style: normal;
-  color: var(--lime);
+.path small {
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+}
+/* Selector redondo: vacío si no hay camino elegido, relleno de lima en el elegido */
+.path .radio {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--lime);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 12px -4px var(--lime);
+}
+.path .radio::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lime);
+  transform: scale(0);
+  transition: transform 0.3s var(--ease);
+}
+.path:hover .radio::after {
+  transform: scale(0.5);
+}
+.path.sel .radio::after {
+  transform: scale(1);
 }
 .path.sel {
   background: color-mix(in srgb, var(--lime) 12%, var(--surface));
@@ -764,10 +787,17 @@ main section:not(.hero) {
   margin: 24px 0 0;
 }
 .note {
-  color: var(--dim);
+  color: color-mix(in srgb, var(--ink) 88%, transparent);
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.5;
   margin: 0;
+}
+/* Móvil: la fecha completa en su propia línea */
+@media (max-width: 599px) {
+  .note-date {
+    display: block;
+  }
 }
 .line {
   display: block;
@@ -1006,17 +1036,51 @@ main section:not(.hero) {
   width: var(--v);
   background: var(--sc);
 }
+/* Holográfico: rejilla de hexágonos + franja de brillo con el color del gen dominante
+   (arcoíris de los 4 genes en el Gen H). Se mueve con el ratón y, en móvil, con el scroll
+   (Motion.tsx pone --hx / --hy). */
 .cromo .holo {
+  --h1: color-mix(in srgb, var(--c) 70%, transparent);
+  --h2: color-mix(in srgb, var(--c) 35%, #fff 25%);
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  overflow: hidden;
   pointer-events: none;
   mix-blend-mode: color-dodge;
-  opacity: 0;
-  transition: opacity 0.4s;
-  background: linear-gradient(115deg, transparent 30%, rgba(200, 240, 60, 0.35) 42%, rgba(74, 144, 234, 0.35) 50%, rgba(239, 74, 68, 0.3) 58%, transparent 70%);
-  background-size: 250% 250%;
-  background-position: var(--hx, 50%) var(--hy, 50%);
+  opacity: 0.6;
+  background: linear-gradient(115deg, transparent 22%, var(--h1) 38%, var(--h2) 50%, var(--h1) 62%, transparent 78%);
+  background-size: 260% 260%;
+  background-position: var(--hx, 30%) var(--hy, 30%);
+  transition: opacity 0.4s, background-position 0.25s linear;
+}
+.cromo .holo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='41.57' viewBox='0 0 24 41.57'%3E%3Cpath d='M12 0l12 6.93v13.86L12 27.71 0 20.79V6.93zM0 34.64l12 6.93M24 34.64l-12 6.93M12 27.71v13.86' fill='none' stroke='%23ffffff' stroke-width='.8'/%3E%3C/svg%3E");
+  background-size: 18px 31.2px;
+  -webkit-mask-image: radial-gradient(95% 75% at var(--hx, 30%) var(--hy, 30%), #000 20%, transparent 85%);
+  mask-image: radial-gradient(95% 75% at var(--hx, 30%) var(--hy, 30%), #000 20%, transparent 85%);
+}
+.cromo.genh .holo {
+  background: linear-gradient(
+    115deg,
+    transparent 15%,
+    color-mix(in srgb, var(--viento) 70%, transparent) 30%,
+    color-mix(in srgb, var(--agua) 75%, transparent) 42%,
+    color-mix(in srgb, var(--tierra) 75%, transparent) 56%,
+    color-mix(in srgb, var(--fuego) 75%, transparent) 70%,
+    transparent 85%
+  );
+  background-size: 200% 200%;
+  background-position: var(--hx, 30%) var(--hy, 30%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cromo .holo {
+    transition: none;
+  }
 }
 .cromo .shine {
   position: absolute;
@@ -1033,6 +1097,9 @@ main section:not(.hero) {
 .cromo[data-tilt]:hover .holo,
 .cromo[data-tilt]:hover .shine {
   opacity: 1;
+}
+.cromo[data-tilt]:hover .holo {
+  transition: opacity 0.4s;
 }
 .cromo[data-tilt]:hover .pic img {
   transform: scale(1.06);
@@ -1191,6 +1258,24 @@ main section:not(.hero) {
 /* ---------- Genes ---------- */
 #genes .seg {
   margin-top: 36px;
+}
+/* Móvil: los cuatro genes caben a la vez, icono encima del nombre, sin scroll lateral */
+@media (max-width: 599px) {
+  #genes .genes-seg {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    border-radius: 18px;
+  }
+  #genes .genes-seg button {
+    flex-direction: column;
+    justify-content: center;
+    height: 58px;
+    padding: 6px 2px;
+    gap: 4px;
+    font-size: 13px;
+    border-radius: 14px;
+  }
 }
 .genes-grid {
   display: grid;
@@ -1570,4 +1655,75 @@ main section:not(.hero) {
 }
 @media (prefers-reduced-motion: reduce) {
   .pm { animation: none; }
+}
+
+/* ==========================================================================
+   Portada (/) sin camino elegido: solo el hero, sin scroll.
+   El resto de la landing vive en /primera y /siguiente.
+   ========================================================================== */
+.is-gate .hero {
+  height: 100svh;
+  min-height: 0;
+  overflow: hidden;
+}
+/* Bloqueo del scroll también en iOS Safari (rebote incluido) */
+html.gate-lock,
+html.gate-lock body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  height: 100%;
+}
+/* Móvil: el cilindro usa el alto que sobra, así las tarjetas salen enteras en cualquier pantalla */
+@media (max-width: 899px) {
+  .hero {
+    height: 100svh;
+    min-height: 560px;
+  }
+  .stage {
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto;
+  }
+}
+@media (min-width: 900px) {
+  .is-gate .hero {
+    min-height: 640px;
+  }
+}
+.gate-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.choose-title {
+  margin: 0;
+  font-weight: 800;
+  font-stretch: 125%;
+  font-size: 20px;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+.gate-title .mono {
+  margin: 0;
+  color: var(--dim);
+}
+/* Botones de camino en mayúsculas */
+.path b {
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+/* «HÍBRIDA» con más fuerza: en la misma línea que «ES», más grande y con brillo lima */
+.h-claim em.h-hybrid {
+  font-size: 1.3em;
+  line-height: 0.8;
+  text-shadow: 0 0 28px color-mix(in srgb, var(--lime) 45%, transparent);
+}
+
+/* Móvil: el reflejo del cromo se ve siempre (no hay hover) y acompaña al giro */
+@media (hover: none) {
+  .cromo[data-tilt] .shine {
+    opacity: 0.8;
+  }
 }

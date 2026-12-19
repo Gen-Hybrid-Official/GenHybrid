@@ -206,7 +206,6 @@ export function HeroCylinder({ initial = 0 }: { initial?: number }) {
                           <span className="chip">{gen.chip}</span>
                           <span className="chip ghost">{gen.tag}</span>
                         </span>
-                        <span className="chip ghost">{gen.dato}</span>
                       </div>
                       <div className="s-copy">
                         <Badge k={gen.k} />

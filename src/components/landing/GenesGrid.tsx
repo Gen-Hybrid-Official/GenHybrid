@@ -5,15 +5,13 @@ import { GenIcon } from "./Badge";
 import { Cromo } from "./Cromo";
 import { GENES, type GenKey } from "./data";
 
-/** Las cuatro cartas de genes con un selector en píldora para resaltar una. */
+/** Las cuatro cartas de genes. Por defecto se ven todas; al tocar un gen se resalta y se apagan los demás.
+ *  Tocar el gen ya elegido lo quita y vuelven a verse todos. */
 export function GenesGrid() {
   const [hot, setHot] = useState<GenKey | null>(null);
   return (
     <>
-      <div className="seg" role="group" aria-label="Resaltar gen">
-        <button type="button" className={hot === null ? "on" : ""} aria-pressed={hot === null} onClick={() => setHot(null)}>
-          Todos
-        </button>
+      <div className="seg genes-seg" role="group" aria-label="Resaltar gen">
         {GENES.map((g) => (
           <button
             key={g.k}
@@ -21,7 +19,7 @@ export function GenesGrid() {
             className={hot === g.k ? "on" : ""}
             aria-pressed={hot === g.k}
             style={{ "--k": g.texto } as CSSProperties}
-            onClick={() => setHot(g.k)}
+            onClick={() => setHot((h) => (h === g.k ? null : g.k))}
           >
             <GenIcon k={g.k} />
             {g.nombre}

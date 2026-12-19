@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { sendWelcomeEmail } from "@/lib/email/welcome";
 
 export type WaitlistState = { status: "idle" | "ok" | "error"; message?: string };
 
@@ -35,6 +36,15 @@ export async function joinWaitlist(
   if (error && error.code !== "23505") {
     console.error("waitlist insert failed", error.code, error.message);
     return { status: "error", message: "No hemos podido apuntarte. Prueba otra vez en un momento." };
+  }
+
+  // Bienvenida solo en altas nuevas. Si el email falla, el alta ya está guardada.
+  if (!error) {
+    try {
+      await sendWelcomeEmail(email, camino as "primera" | "siguiente");
+    } catch (e) {
+      console.error("welcome email error", e);
+    }
   }
   return { status: "ok" };
 }

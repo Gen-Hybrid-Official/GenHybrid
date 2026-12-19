@@ -1,8 +1,6 @@
 # Fotos de los genes
 
-- `viento.jpg` (landing «mi primera carrera», cromo Viento) y `fuego.jpg` (landing «mi siguiente carrera», cromo Fuego): fotos propias del equipo.
-- `agua.jpg`: Unsplash, https://images.unsplash.com/photo-1519505907962-0a6cb0167c73 (licencia Unsplash, uso gratuito). Provisional hasta tener foto propia.
-- `tierra.jpg`: Unsplash, https://images.unsplash.com/photo-1782849206257-c1bf78721837 (licencia Unsplash, uso gratuito). Provisional hasta tener foto propia.
+- `viento.jpg`, `agua.jpg` (SkiErg), `tierra.jpg` (farmers carry, recortada para que no destaquen marcas de competiciones) y `fuego.jpg`: fotos del atleta que ha cedido su imagen a Gen Hybrid.
 
 ## Retratos del cromo Gen H (`src/components/landing/GenHFotos.tsx`)
 
