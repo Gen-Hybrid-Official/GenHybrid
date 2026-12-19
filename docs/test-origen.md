@@ -38,7 +38,9 @@ Regla general: **la segunda pregunta aparece debajo de la primera, en la misma p
 3. ¿Dónde se te escapó el tiempo? (pantalla propia)
 4. **Viento**, **Agua**, **Tierra** y **Fuego**: igual que en el formato A, cada gen en su pantalla con la 1 y luego la 2 → resultado
 
-Pendiente de confirmar con Sergio: en qué pantalla va «Días que entrenas» (aquí, al principio) y si «¿Dónde se te escapó el tiempo?» va antes de los genes (aquí) o al final.
+### Dudas abiertas (para decidir al maquetar)
+1. **«Días que entrenas a la semana»** va en una pantalla propia, pero aún no está decidido si es la **primera o la última** pregunta del test (en los dos formatos).
+2. **«¿Dónde se te escapó el tiempo?»** (formato B) va en una pantalla propia porque probablemente no cabe en el móvil junto a «¿Cuál fue tu última carrera?» y «¿Qué tiempo hiciste?». **Si las tres caben en 390×844 sin scroll, van juntas en una sola pantalla**, apareciendo una debajo de otra igual que el resto.
 
 ---
 
