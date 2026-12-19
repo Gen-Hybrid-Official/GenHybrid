@@ -80,12 +80,13 @@ export function Landing({ camino }: { camino: Camino | null }) {
         <section className="hero">
           <HeroCylinder initial={inicio} />
           <div className="wrap hero-grid">
-            <p className="hero-meta mono">
-              Lanzamiento · Dom 20.12
+            <div className="hero-meta">
+              <p className="mono">
+                <span>Lanzamiento</span> <span className="punto">·</span> <span>Dom 20.12</span>
+              </p>
               <CuentaAtras />
-              <br />
-              Acceso gratis · Lista de espera
-            </p>
+              <p className="mono acceso">Acceso gratis · Lista de espera</p>
+            </div>
             <div className="hero-top">
               <h1 className="h-claim">
                 La naturaleza
@@ -136,6 +137,11 @@ export function Landing({ camino }: { camino: Camino | null }) {
           <>
             {/* ================= MANIFIESTO + CROMO DEL CAMINO ================= */}
             <section className="manifesto" id="manifiesto">
+              {GENES.filter((g) => g.k !== genPrincipal.k).map((g, i) => (
+                <div key={g.k} className={`drift d${i + 1}`} data-depth={[1.4, 0.8, 1.1][i]} aria-hidden="true">
+                  <Cromo gen={g} tilt={false} sizes="170px" />
+                </div>
+              ))}
               <div className="wrap man-grid reveal">
                 <div>
                   <span className="kick mono">00 — Tu camino: {c.etiqueta}</span>
