@@ -28,7 +28,7 @@ export function CromoUser({
   className?: string;
 }) {
   const g = GEN[gen];
-  const stats = genH ? [100, 100, 100, 100] : GEN_ORDER.map((k) => Math.round(((niveles?.[k] ?? 0) / 3) * 100));
+  const stats = genH && !niveles ? [100, 100, 100, 100] : GEN_ORDER.map((k) => Math.round(((niveles?.[k] ?? 0) / 3) * 100));
   const style = { "--c": g.color, "--ct": g.texto } as CSSProperties;
   return (
     <div

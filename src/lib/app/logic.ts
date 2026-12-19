@@ -3,8 +3,8 @@
  * Nada aquí lee la fecha por su cuenta: quien llama pasa `hoy` (solo en el navegador).
  */
 import {
-  FDAYS, FGOAL, FSTART, FTEMPLE, GEN_ORDER, MONTHS, NEAR, PUNTOS, QS, RACES, TIPO_GEN,
-  type Carrera, type GenKey, type RangoKey, type TipoEntreno,
+  FDAYS, FGOAL, FSTART, FTEMPLE, FUGAS, GEN_ORDER, MONTHS, PRUEBAS, RACES, TEST, TIPO_GEN, ULTIMAS,
+  type Carrera, type Formato, type GenKey, type Prueba, type RangoKey, type TipoEntreno,
 } from "./data";
 import type { Entreno, Niveles, Resultado } from "./store";
 
@@ -22,96 +22,74 @@ export const dkey = (d: Date) =>
 export const diasHasta = (s: string, desde: Date) => Math.max(0, Math.round((parseD(s).getTime() - desde.getTime()) / 864e5));
 export const corta = (d: Date) => `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`;
 
-/* ---------- Test de Origen ---------- */
-export type Respuestas = Partial<Record<(typeof QS)[number]["id"], number | number[]>>;
+/* ---------- Test de Origen (docs/test-origen.md) ---------- */
+/** Índice elegido, índices elegidos (varias) o minutos (tiempo). */
+export type Respuestas = Record<string, number | number[] | undefined>;
 
-export function puntuar(a: Respuestas, fecha: string): Resultado {
-  const n = (k: keyof Respuestas) => (typeof a[k] === "number" ? (a[k] as number) : 0);
-  const niveles: Niveles = {
-    viento: n("run"),
-    agua: n("erg"),
-    tierra: n("mus"),
-    fuego: (n("sled") + n("wb")) / 2,
-  };
-  // Gana el gen más alto; si hay empate, el primero en el orden Viento, Agua, Tierra, Fuego.
-  const max = Math.max(...GEN_ORDER.map((g) => niveles[g]));
-  const dominante = GEN_ORDER.find((g) => niveles[g] === max) ?? "viento";
-  const media = GEN_ORDER.reduce((x, g) => x + niveles[g], 0) / 4;
+/** Nivel máximo de un gen (los niveles van de 0 a 3). */
+export const NIVEL_MAX = 3;
+/** Nivel de 0 a 100, como se ve en el cromo. */
+export const enCien = (v: number) => Math.round((v / NIVEL_MAX) * 100);
+const PENALIZACION = 0.75;
+
+export function puntuar(formato: Formato, a: Respuestas, fecha: string): Resultado {
+  const n = (k: string) => (typeof a[k] === "number" ? a[k] : 0);
+  const fugas = formato === "siguiente" && Array.isArray(a.fugas) ? a.fugas.map((i) => FUGAS[i]) : [];
+  const niveles = { viento: 0, agua: 0, tierra: 0, fuego: 0 };
+  GEN_ORDER.forEach((g) => {
+    const ids = TEST[formato].filter((q) => q.tipo === "opciones" && q.gen === g).map((q) => q.id);
+    const media = ids.reduce((x, id) => x + n(id), 0) / ids.length;
+    niveles[g] = Math.max(0, media - (fugas.includes(g) ? PENALIZACION : 0));
+  });
+  // Empates, orden Viento > Agua > Tierra > Fuego: dominante, el primero; débil, el último.
+  const valores = GEN_ORDER.map((g) => niveles[g]);
   return {
+    formato,
     niveles,
-    dominante,
-    nivel: media < 1.5 ? "principiante" : "medio",
-    ciudad: QS[8].o[n("city")],
-    presupuesto: n("budget"),
-    intencion: n("intent"),
+    dominante: GEN_ORDER[valores.indexOf(Math.max(...valores))],
+    debil: GEN_ORDER[valores.lastIndexOf(Math.min(...valores))],
+    ritmo: [2, 3, 4, 4][n("dias")],
+    ...(formato === "siguiente" && {
+      ultima: ULTIMAS[n("ultima")],
+      tiempo: typeof a.tiempo === "number" && a.tiempo > 0 ? a.tiempo : undefined,
+    }),
     fecha,
   };
 }
 
-/** Nivel de un gen: apagado, chispa o encendido. */
+/** Estado de un gen: apagado (0–32 %), chispa (33–74 %) o encendido (75–100 %). */
 export function estadoGen(v: number): { k: "apagado" | "chispa" | "encendido"; t: string; d: string } {
-  if (v < 1) return { k: "apagado", t: "Apagado", d: "Por encender" };
-  if (v < 2.25) return { k: "chispa", t: "Chispa", d: "En camino" };
+  const p = enCien(v);
+  if (p < 33) return { k: "apagado", t: "Apagado", d: "Por encender" };
+  if (p < 75) return { k: "chispa", t: "Chispa", d: "En camino" };
   return { k: "encendido", t: "Encendido", d: "Listo" };
 }
 
-/** Nivel máximo de un gen (los niveles van de 0 a 3). */
-export const NIVEL_MAX = 3;
+/** Gen H: los cuatro genes encendidos. */
+export const esGenH = (n: Niveles) => GEN_ORDER.every((g) => estadoGen(n[g]).k === "encendido");
 
-/** Lo que suma un entreno a su gen, según su duración. La sensación no cuenta: no premiamos pasarse. */
-export const puntosEntreno = (duracion: string) => PUNTOS[duracion] ?? 0;
+/* ---------- Carrera que encaja ---------- */
+export type Recomendacion = { prueba: Prueba; nombre: string; carreras: Carrera[] };
 
-/**
- * Nivel actual de cada gen: lo que dijo el test más lo que suman tus entrenos, con tope.
- * El test no se toca: tu gen de origen es siempre el mismo.
- */
-export function nivelesActuales(base: Niveles | null, e: Entreno[]): Niveles {
-  const n: Niveles = { viento: 0, agua: 0, tierra: 0, fuego: 0, ...base };
-  e.forEach((x) => (n[x.gen] += puntosEntreno(x.duracion)));
-  GEN_ORDER.forEach((g) => (n[g] = Math.min(NIVEL_MAX, n[g])));
-  return n;
-}
-
-/** Nivel de 0 a 100, como se ve en el cromo. */
-export const enCien = (v: number) => Math.round((v / NIVEL_MAX) * 100);
-
-/** Gen más bajo ahora mismo. Si hay empate, el que menos entrenos lleva. */
-export function genMasBajo(actuales: Niveles, conteo: Record<GenKey, number>): GenKey {
-  return [...GEN_ORDER].sort((a, b) => actuales[a] - actuales[b] || conteo[a] - conteo[b])[0];
-}
-
-export function genDeEntreno(tipo: TipoEntreno, actuales: Niveles, conteo: Record<GenKey, number>): GenKey {
-  return TIPO_GEN[tipo] ?? genMasBajo(actuales, conteo);
-}
-
-/* ---------- Recomendación de carreras ---------- */
-function encaje(r: Carrera, res: Resultado) {
-  const near = NEAR[res.ciudad] ?? [];
-  if (r.ciudad === res.ciudad) return 3;
-  if (near.includes(r.ciudad)) return res.presupuesto >= 1 ? 2 : 1;
-  return res.presupuesto === 2 ? 1 : 0;
-}
-
-export function recomendar(res: Resultado): Carrera[] {
-  const plan: [string, number][] =
-    res.nivel === "principiante" ? [["DEKA", 2], ["HYATLON", 1], ["HYROX", 1]] : [["HYROX", 2], ["DEKA", 1], ["HYATLON", 1]];
-  return plan.flatMap(([m, n]) =>
-    RACES.filter((r) => r.marca === m)
-      .sort((x, y) => encaje(y, res) - encaje(x, res) || x.inicio.localeCompare(y.inicio))
-      .slice(0, n),
+/** Pruebas ordenadas de más a menos encaje. Con `siguiente`, primero la que ya hizo, para batir su marca. */
+export function recomendar(r: Resultado): Recomendacion[] {
+  const encaje = (p: Prueba) => GEN_ORDER.reduce((x, g) => x + p.pesos[g] * r.niveles[g], 0);
+  const media = GEN_ORDER.reduce((x, g) => x + r.niveles[g], 0) / 4;
+  const empieza = r.formato === "primera" && media < 1.5;
+  const orden = PRUEBAS.filter((p) => (r.formato === "primera" ? p.marca !== "ATHX" && (!empieza || p.entrada) : true)).sort(
+    (a, b) => Number(b.marca === r.ultima) - Number(a.marca === r.ultima) || encaje(b) - encaje(a),
   );
+  return orden.map((prueba) => ({
+    prueba,
+    nombre: empieza && prueba.id === "hyrox" ? "HYROX en dobles" : prueba.nombre,
+    carreras: RACES.filter((c) => c.marca === prueba.marca).sort((a, b) => a.inicio.localeCompare(b.inicio)),
+  }));
 }
 
-export function porQue(r: Carrera, res: Resultado): { t: string; aviso?: boolean }[] {
-  const t: { t: string; aviso?: boolean }[] = [];
-  const near = NEAR[res.ciudad] ?? [];
-  if (r.ciudad === res.ciudad) t.push({ t: "En tu ciudad" });
-  else if (near.includes(r.ciudad)) t.push({ t: "Cerca de ti" });
-  if (res.nivel === "principiante" && r.marca !== "HYROX") t.push({ t: "Buena para empezar" });
-  if (r.aviso) t.push({ t: "Suele agotarse", aviso: true });
-  if (r.provisional) t.push({ t: "Fecha provisional", aviso: true });
-  return t;
-}
+/** Minutos a «1 h 24 min». */
+export const enHoras = (m: number) => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min`;
+/** Objetivo para la siguiente: su tiempo menos un 5 %. */
+export const objetivo = (min: number) => Math.round(min * 0.95);
 
 /* ---------- La Forja ---------- */
 export const fdia = (i: number) => {
@@ -127,29 +105,75 @@ export function forjaAhora(simulado: number | null, hoyD: Date) {
   return { idx, previa: !sim && raw < 0, sim, acabado: !sim && raw >= FDAYS };
 }
 
-/** Días distintos con entreno: es lo que cuenta para el reto (un entreno al día). */
-export const diasForjados = (e: Pick<Entreno, "dia">[]) => new Set(e.map((x) => x.dia)).size;
-
-/** Genes que aún no tienen ningún entreno. */
-export function genesSinEntrenar(e: Pick<Entreno, "gen">[]): GenKey[] {
-  const c = conteoGenes(e);
-  return GEN_ORDER.filter((g) => !c[g]);
+/**
+ * Reparto de los 10 retos: más para el gen al que más le falta (método del mayor resto).
+ * El dominante tiene siempre al menos uno.
+ */
+export function repartir(r: Pick<Resultado, "niveles" | "dominante">): Record<GenKey, number> {
+  const falta = GEN_ORDER.map((g) => 100 - enCien(r.niveles[g]));
+  const suma = falta.reduce((a, b) => a + b, 0);
+  if (suma === 0) return { viento: 3, agua: 3, tierra: 2, fuego: 2 };
+  const cuota = falta.map((f) => (f / suma) * FGOAL);
+  const retos = cuota.map(Math.floor);
+  const resto = cuota.map((c, i) => ({ i, d: c - retos[i] })).sort((a, b) => b.d - a.d || a.i - b.i);
+  for (let k = 0, quedan = FGOAL - retos.reduce((a, b) => a + b, 0); k < quedan; k++) retos[resto[k].i]++;
+  const dom = GEN_ORDER.indexOf(r.dominante);
+  if (retos[dom] === 0) {
+    retos[retos.indexOf(Math.max(...retos))]--;
+    retos[dom] = 1;
+  }
+  return { viento: retos[0], agua: retos[1], tierra: retos[2], fuego: retos[3] };
 }
 
-/** Gen H: 10 días de entreno y, al menos, un entreno de cada gen. */
-export const esGenH = (e: Pick<Entreno, "dia" | "gen">[]) => diasForjados(e) >= FGOAL && genesSinEntrenar(e).length === 0;
+type Hecho = Pick<Entreno, "dia" | "gen">;
+export type Progreso = {
+  /** Retos que tocan y retos hechos de cada gen */
+  retos: Record<GenKey, number>;
+  hechos: Record<GenKey, number>;
+  /** Retos hechos en total, de 0 a 10 */
+  total: number;
+  /** Nivel actual de cada gen: el del test más lo forjado */
+  niveles: Niveles;
+  genH: boolean;
+  forjado: boolean;
+  estado: "En forja" | "Templado" | "Forjado";
+};
 
-export function estadoForja(e: Entreno[]): string {
-  const k = diasForjados(e);
-  if (esGenH(e)) return "Forjado";
-  if (k >= FGOAL) return "Casi forjado";
-  return k >= FTEMPLE ? "Templado" : "En forja";
+const CERO = { viento: 0, agua: 0, tierra: 0, fuego: 0 };
+
+/**
+ * Cómo va La Forja. Cuenta un reto al día, y solo si a ese gen le quedan retos.
+ * Cada reto suma a su gen lo que le falta entre sus retos: al hacerlos todos llega al 100 %.
+ */
+export function progreso(r: Resultado | null, entrenos: Hecho[]): Progreso {
+  if (!r) return { retos: { ...CERO }, hechos: { ...CERO }, total: 0, niveles: { ...CERO }, genH: false, forjado: false, estado: "En forja" };
+  const retos = repartir(r);
+  const hechos = { ...CERO };
+  const dias = new Set<string>();
+  [...entrenos]
+    .sort((a, b) => a.dia.localeCompare(b.dia))
+    .forEach((e) => {
+      if (dias.has(e.dia) || hechos[e.gen] >= retos[e.gen]) return;
+      dias.add(e.dia);
+      hechos[e.gen]++;
+    });
+  const niveles = { ...r.niveles };
+  GEN_ORDER.forEach((g) => {
+    if (retos[g]) niveles[g] += ((NIVEL_MAX - r.niveles[g]) * hechos[g]) / retos[g];
+  });
+  const total = dias.size;
+  return {
+    retos, hechos, total, niveles,
+    genH: esGenH(niveles),
+    forjado: total >= FGOAL,
+    estado: total >= FGOAL ? "Forjado" : total >= FTEMPLE ? "Templado" : "En forja",
+  };
 }
 
-export function conteoGenes(e: Pick<Entreno, "gen">[]): Record<GenKey, number> {
-  const c = { viento: 0, agua: 0, tierra: 0, fuego: 0 };
-  e.forEach((x) => c[x.gen]++);
-  return c;
+/** Gen de un entreno. El reto del día va al gen con más retos por hacer. */
+export function genDeEntreno(tipo: TipoEntreno, p: Progreso): GenKey {
+  const quedan = (g: GenKey) => p.retos[g] - p.hechos[g];
+  return TIPO_GEN[tipo] ?? [...GEN_ORDER].sort((a, b) => quedan(b) - quedan(a) || p.niveles[a] - p.niveles[b])[0];
 }
 
 /** Media de días entrenados de la Gen H a día `idx` (ejemplo). */

@@ -12,7 +12,7 @@ import { ShareSheet, StoryForja } from "@/components/app/Share";
 import { Ejemplo, genStyle } from "@/components/app/ui";
 import { FDAYS, FGOAL, FTEMPLE, GENH_N, RANKS, SPECIAL, type GenKey, type RangoKey } from "@/lib/app/data";
 import {
-  conteoGenes, corta, diasForjados, dkey, enCien, esGenH, estadoForja, genesSinEntrenar, fdia, forjaAhora, hoy, mediaGenH, nivelesActuales, parseD, rango,
+  corta, dkey, enCien, fdia, forjaAhora, hoy, mediaGenH, parseD, progreso, rango,
 } from "@/lib/app/logic";
 import { acciones, useApp, type Entreno } from "@/lib/app/store";
 import { LogSheet } from "./LogSheet";
@@ -25,8 +25,9 @@ function Forja() {
   const [share, setShare] = useState<null | string>(null);
 
   const f = forjaAhora(s.diaSimulado, hoy());
-  const k = diasForjados(s.entrenos);
-  const estado = estadoForja(s.entrenos);
+  const r = s.resultado;
+  const p = progreso(r, s.entrenos);
+  const { total: k, estado, forjado, genH, niveles } = p;
   const rk = rango(k, f.idx);
   const R = RANKS[rk];
   const cur = fdia(f.idx);
@@ -34,11 +35,7 @@ function Forja() {
   const sp = SPECIAL[ck];
   const nextSp = Object.keys(SPECIAL).find((d) => d > ck);
   const hoyHecho = s.entrenos.some((e) => e.dia === ck);
-  const cuenta = conteoGenes(s.entrenos);
   const dom: GenKey = s.resultado?.dominante ?? "viento";
-  const forjado = esGenH(s.entrenos);
-  const faltan = genesSinEntrenar(s.entrenos);
-  const niveles = nivelesActuales(s.resultado?.niveles ?? null, s.entrenos);
   const mins = s.entrenos.reduce((a, e) => a + (parseInt(e.duracion) || 0), 0);
   const totalGenH = Math.round(GENH_N * mediaGenH(f.idx)) + s.entrenos.length;
   const dist: Record<RangoKey, number> = { incandescente: 23, yunque: 56, rescoldo: 34 };
@@ -51,9 +48,25 @@ function Forja() {
 
   const guardado = (nuevos: Pick<Entreno, "dia" | "gen">[]) => {
     setLog(false);
-    if (!forjado && esGenH(nuevos)) setShare("¡Forjado!");
-    else if (k < FTEMPLE && diasForjados(nuevos) === FTEMPLE) setShare("¡Templado!");
+    const n = progreso(r, nuevos);
+    if (!forjado && n.forjado) setShare("¡Forjado!");
+    else if (!genH && n.genH) setShare("¡Ya eres Gen H!");
+    else if (k < FTEMPLE && n.total === FTEMPLE) setShare("¡Templado!");
+    else if (n.hechos[dom] > p.hechos[dom]) setShare("Este es tu terreno. Lúcete.");
   };
+
+  if (!r)
+    return (
+      <section className="a-head">
+        <h1 className="a-h1">
+          Primero, tu <em>origen</em>
+        </h1>
+        <p className="a-lead">Haz el test: con tu resultado repartimos los {FGOAL} retos entre tus cuatro genes.</p>
+        <Link href="/app/origen" className="a-btn" style={{ marginTop: 20 }}>
+          Hacer el test <Icon n="flecha" size={18} />
+        </Link>
+      </section>
+    );
 
   return (
     <>
@@ -68,13 +81,13 @@ function Forja() {
         </p>
       )}
 
-      <section className="a-hero" style={genStyle(forjado ? "viento" : dom)} aria-labelledby="h-forja">
+      <section className="a-hero" style={genStyle(genH ? "viento" : dom)} aria-labelledby="h-forja">
         <div className="a-forja-top">
-          {forjado ? <HybridMark size={84} /> : <Badge k={dom} color={GEN[dom].texto} />}
+          {genH ? <HybridMark size={84} /> : <Badge k={dom} color={GEN[dom].texto} />}
           <div>
             <p className="mono a-kick">La Forja · Reto de Reyes</p>
             <h1 id="h-forja" className="a-h1">
-              {forjado ? (
+              {genH ? (
                 <>
                   Gen <em>H</em>
                 </>
@@ -86,7 +99,7 @@ function Forja() {
             </h1>
           </div>
         </div>
-        <div className="a-seg10" role="img" aria-label={`${Math.min(k, FGOAL)} de ${FGOAL} entrenos`}>
+        <div className="a-seg10" role="img" aria-label={`${Math.min(k, FGOAL)} de ${FGOAL} retos`}>
           {Array.from({ length: FGOAL }, (_, i) => (
             <i key={i} className={i < k ? "on" : ""} style={segs[i] ? genStyle(segs[i]) : undefined} />
           ))}
@@ -96,23 +109,22 @@ function Forja() {
             <b>
               {Math.min(k, FGOAL)}/{FGOAL}
             </b>{" "}
-            entrenos
+            retos
           </span>
           <span className="st">{estado}</span>
         </div>
         <p className="a-note">
-          Del 21 de diciembre al 6 de enero. Cuenta un entreno al día. Con {FTEMPLE} quedas templado; con {FGOAL} y los
-          cuatro genes tocados, forjado y con tu cromo del Gen H.
-          {!forjado && k >= FGOAL && ` Te falta un entreno de ${faltan.map((g) => GEN[g].nombre).join(" y otro de ")}.`}
+          Del 21 de diciembre al 6 de enero. Cuenta un reto al día; tu ritmo, {r?.ritmo ?? 3} por semana. Hay más para el gen que más lo
+          necesita, y {GEN[dom].nombre} es para lucirte. Con {FTEMPLE} quedas templado; con {FGOAL}, forjado.
         </p>
-        <div className="a-genct" aria-label="Nivel de cada gen y entrenos">
+        <div className="a-genct" aria-label="Nivel de cada gen y retos">
           {GENES.map((g) => (
-            <div key={g.k} className={cuenta[g.k] ? "on" : ""} style={genStyle(g.k)}>
+            <div key={g.k} className={p.hechos[g.k] ? "on" : ""} style={genStyle(g.k)}>
               <GenIcon k={g.k} />
               <b>{enCien(niveles[g.k])}</b>
               {g.nombre}
               <span className="mono">
-                {cuenta[g.k]} {cuenta[g.k] === 1 ? "entreno" : "entrenos"}
+                {p.hechos[g.k]}/{p.retos[g.k]} {p.retos[g.k] === 1 ? "reto" : "retos"}
               </span>
             </div>
           ))}
@@ -129,13 +141,13 @@ function Forja() {
 
       {forjado && (
         <section className="a-sec a-res" aria-labelledby="h-genh">
-          <CromoUser gen={dom} genH foto={s.perfil.foto} alias={s.perfil.alias} />
+          <CromoUser gen={dom} genH={genH} niveles={niveles} foto={s.perfil.foto} alias={s.perfil.alias} />
           <div>
             <p className="mono a-kick">Meta alcanzada</p>
             <h2 id="h-genh" className="a-h1">
               Te has <em>forjado</em>
             </h2>
-            <p className="a-lead">Naciste de un elemento y has encendido los cuatro. Ya eres Gen H: este cromo es tuyo.</p>
+            <p className="a-lead">{genH ? "Naciste de un elemento y has encendido los cuatro. Ya eres Gen H: este cromo es tuyo." : "Has hecho los 10 retos. Mira cuánto ha crecido tu cromo."}</p>
           </div>
         </section>
       )}
@@ -152,16 +164,16 @@ function Forja() {
                 <p className="a-lead" style={{ marginTop: 0 }}>
                   {sp[1]}
                 </p>
-                <p className="a-note">Cuenta como entreno y enciende tu gen más bajo.</p>
+                <p className="a-note">Cuenta como reto del gen que más lo necesita.</p>
               </div>
             ) : (
               <div className="a-card">
                 <p className="mono a-kick">Hoy · {corta(cur)}</p>
                 <h2 id="h-reto" className="a-h2">
-                  Cualquier entreno <em>cuenta</em>
+                  Elige tu <em>reto</em>
                 </h2>
                 <p className="a-lead" style={{ marginTop: 6 }}>
-                  20 minutos de lo que sea. Próximo día especial:{" "}
+                  Haz un entreno de uno de los genes que te quedan. Próximo día especial:{" "}
                   {nextSp ? `${corta(parseD(nextSp))}, «${SPECIAL[nextSp][0]}».` : "ya los has visto todos."}
                 </p>
               </div>
@@ -178,7 +190,7 @@ function Forja() {
                 {R.d}
               </p>
               <p className="a-note">
-                Llevas {k} {k === 1 ? "día entrenado" : "días entrenados"}. La media de la Gen H va por{" "}
+                Llevas {k} {k === 1 ? "reto" : "retos"}. La media de la Gen H va por{" "}
                 {mediaGenH(f.idx).toFixed(1).replace(".", ",")}.
               </p>
               <div className="a-ladder">
@@ -316,11 +328,6 @@ function Forja() {
           <button type="button" className="a-btn ghost" onClick={() => acciones.borrarEntrenos()}>
             Borrar mis entrenos
           </button>
-          {!s.resultado && (
-            <Link href="/app/origen" className="a-btn ghost">
-              Hacer el test de Origen
-            </Link>
-          )}
         </div>
       </div>
 
@@ -328,10 +335,10 @@ function Forja() {
       <ShareSheet
         open={share !== null}
         onClose={() => setShare(null)}
-        texto={`Día ${f.idx + 1} de La Forja: llevo ${Math.min(k, FGOAL)} de ${FGOAL} entrenos. ${estado}. Gen Hybrid.`}
+        texto={`Día ${f.idx + 1} de La Forja: llevo ${Math.min(k, FGOAL)} de ${FGOAL} retos. ${estado}. Gen Hybrid.`}
       >
         {share && <p className="a-h2" style={{ color: "var(--lime)", textAlign: "center" }}>{share}</p>}
-        <StoryForja forjado={forjado} dias={k} dia={f.idx + 1} gen={dom} rango={R.n} cuenta={cuenta} />
+        <StoryForja forjado={genH} dias={k} dia={f.idx + 1} gen={dom} rango={R.n} cuenta={p.hechos} />
       </ShareSheet>
     </>
   );

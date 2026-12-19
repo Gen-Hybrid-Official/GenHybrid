@@ -11,7 +11,7 @@ import { ShareSheet } from "@/components/app/Share";
 import { Ejemplo, GenBars, Pill, genStyle } from "@/components/app/ui";
 import { salir, useSesion } from "@/lib/app/auth";
 import { FGOAL, FOTO_EJEMPLO, RACES, RECIBIDAS } from "@/lib/app/data";
-import { diasForjados, esGenH, estadoForja, nivelesActuales } from "@/lib/app/logic";
+import { progreso } from "@/lib/app/logic";
 import { acciones, useApp, type Perfil as PerfilT } from "@/lib/app/store";
 
 const MODOS: NonNullable<PerfilT["modalidad"]>[] = ["Individual", "Parejas", "Relevos"];
@@ -47,9 +47,10 @@ function Perfil() {
   const [msg, setMsg] = useState("");
   const [share, setShare] = useState(false);
 
-  const dias = diasForjados(s.entrenos);
-  const forjado = esGenH(s.entrenos);
-  const niveles = r ? nivelesActuales(r.niveles, s.entrenos) : null;
+  const f = progreso(r, s.entrenos);
+  const dias = f.total;
+  const forjado = f.genH;
+  const niveles = r ? f.niveles : null;
   const gen = r?.dominante ?? "viento";
   const mias = RACES.filter((x) => s.estados[x.id] === "voy" || s.estados[x.id] === "gustaria");
 
@@ -103,7 +104,7 @@ function Perfil() {
             </h2>
             {r ? (
               <div className="a-card">
-                <GenBars niveles={nivelesActuales(r.niveles, s.entrenos)} base={r.niveles} />
+                <GenBars niveles={f.niveles} base={r.niveles} />
                 <Link href="/app/origen" className="a-link" style={{ marginTop: 10 }}>
                   Repetir el test <Icon n="flecha" size={18} />
                 </Link>
@@ -119,7 +120,7 @@ function Perfil() {
             <Link href="/app/forja" className="a-card link a-special">
               <p className="mono a-kick">La Forja</p>
               <h2 id="h-pf" className="a-h2">
-                {Math.min(dias, FGOAL)}/{FGOAL} · {estadoForja(s.entrenos)}
+                {Math.min(dias, FGOAL)}/{FGOAL} · {f.estado}
               </h2>
               <p className="a-link">
                 Ver mi reto de Reyes <Icon n="flecha" size={18} />

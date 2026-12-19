@@ -61,7 +61,7 @@ export function StoryForja({ forjado, dias, dia, gen, rango, cuenta }: { forjado
       <p className="a-story-big">
         {Math.min(dias, FGOAL)}/{FGOAL}
       </p>
-      <p className="mono">entrenos · {rango}</p>
+      <p className="mono">retos · {rango}</p>
       <div className="a-story-genes">
         {GENES.map((g) => (
           <span key={g.k} style={genStyle(g.k)} className={cuenta[g.k] ? "on" : ""}>

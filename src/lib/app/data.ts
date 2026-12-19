@@ -38,39 +38,62 @@ export const RACES: Carrera[] = [
 ];
 export const MARCAS: Marca[] = ["HYROX", "DEKA", "HYATLON"];
 
-export const NEAR: Record<string, string[]> = {
-  Madrid: ["Toledo"],
-  Toledo: ["Madrid"],
-  Sevilla: ["Málaga", "Torremolinos"],
-  Málaga: ["Torremolinos", "Sevilla"],
-  Torremolinos: ["Málaga", "Sevilla"],
-  Barcelona: [],
-  Bilbao: [],
-  Valencia: [],
-  Otra: [],
+/* ---------- Test de Origen (docs/test-origen.md) ---------- */
+export type Formato = "primera" | "siguiente";
+export type Marcas = Marca | "ATHX" | "Otra";
+
+type Base = { id: string; q: string };
+/** `gen`: la respuesta puntúa en ese gen (primera opción = 0, última = 3). */
+export type PreguntaOpciones = Base & { tipo: "opciones"; gen?: GenKey; o: readonly string[] };
+export type PreguntaVarias = Base & { tipo: "varias"; max: number; o: readonly string[] };
+export type PreguntaTiempo = Base & { tipo: "tiempo" };
+export type Pregunta = PreguntaOpciones | PreguntaVarias | PreguntaTiempo;
+
+const DIAS: Pregunta = { id: "dias", tipo: "opciones", q: "¿Cuántos días entrenas a la semana?", o: ["1–2", "3", "4–5", "6 o más"] };
+const op = (id: string, gen: GenKey, q: string, o: string[]): Pregunta => ({ id, tipo: "opciones", gen, q, o });
+
+export const ULTIMAS: readonly Marcas[] = ["HYROX", "DEKA", "HYATLON", "ATHX", "Otra"];
+/** Gen de cada opción de «¿Dónde se te escapó el tiempo?», en el mismo orden. */
+export const FUGAS: readonly GenKey[] = ["viento", "agua", "tierra", "fuego"];
+
+export const TEST: Record<Formato, readonly Pregunta[]> = {
+  primera: [
+    DIAS,
+    op("viento1", "viento", "¿Cuántos km corres en un entrenamiento?", ["Menos de 2 km", "2–5 km", "5–10 km", "Más de 10 km"]),
+    op("viento2", "viento", "¿Y a qué ritmo?", ["Ni idea", "Más de 7:00 min/km", "5:00–7:00 min/km", "Menos de 5:00 min/km"]),
+    op("agua1", "agua", "¿Usas el remo, el SkiErg o la airbike?", ["Nunca", "Una vez por semana", "En casi todos mis entrenos", "Siempre"]),
+    op("agua2", "agua", "¿Cuánto aguantas en una de esas máquinas a ritmo constante?", ["Menos de 2 min", "5 min", "10 min", "Más de 10 min"]),
+    op("tierra1", "tierra", "¿Cuántas wall balls seguidas aguantas?", ["Menos de 10", "10–25", "25–50", "Más de 50"]),
+    op("tierra2", "tierra", "¿Con cuánto peso entrenas las zancadas?", ["Sin peso", "5 kg", "10 kg", "20 kg"]),
+    op("fuego1", "fuego", "¿Has entrenado los trineos?", ["Nunca", "Lo he probado", "A menudo", "Siempre"]),
+    op("fuego2", "fuego", "¿Con qué peso sueles entrenar?", ["Sin peso", "Hasta 50 kg", "Entre 50 y 75 kg", "Más de 75 kg"]),
+  ],
+  siguiente: [
+    DIAS,
+    { id: "ultima", tipo: "opciones", q: "¿Cuál fue tu última carrera?", o: ULTIMAS },
+    { id: "tiempo", tipo: "tiempo", q: "¿Qué tiempo hiciste?" },
+    { id: "fugas", tipo: "varias", max: 2, q: "¿Dónde se te escapó el tiempo?", o: ["Corriendo", "En los ergómetros", "En wall balls y zancadas", "En los trineos"] },
+    op("viento1", "viento", "¿Cuántos km corres en un entrenamiento?", ["Menos de 5 km", "5–10 km", "10–20 km", "Más de 20 km"]),
+    op("viento2", "viento", "¿Y a qué ritmo?", ["Más de 6:00 min/km", "6:00–5:00 min/km", "5:00–4:00 min/km", "Menos de 4:00 min/km"]),
+    op("agua1", "agua", "¿Cuál es tu ritmo en el SkiErg? (por 500 m)", ["Más de 2:25", "2:25–2:00", "2:00–1:50", "Menos de 1:50"]),
+    op("agua2", "agua", "¿Y el de remo? (por 500 m)", ["Más de 2:25", "2:25–2:00", "2:00–1:45", "Menos de 1:45"]),
+    op("tierra1", "tierra", "¿Cuántas wall balls seguidas aguantas?", ["Menos de 25", "25–50", "50–75", "Las 100 unbroken"]),
+    op("tierra2", "tierra", "¿Con cuánto peso entrenas las zancadas?", ["10 kg", "20 kg", "30 kg", "Más de 30 kg"]),
+    op("fuego1", "fuego", "¿En el Sled Push?", ["Casi muero", "Paré dos veces cada recta", "Paré una vez por recta", "No paré nunca"]),
+    op("fuego2", "fuego", "¿Y en el Sled Pull?", ["Me adelantó medio mundo", "Me adelantaron algunos", "Mantuve mi posición", "Adelanté yo"]),
+  ],
 };
 
-/* ---------- Test de Origen ---------- */
-export type Pregunta = {
-  id: "intent" | "run" | "sled" | "wb" | "erg" | "mus" | "days" | "gear" | "city" | "budget";
-  /** Gen que mide la pregunta */
-  gen?: GenKey;
-  q: string;
-  o: string[];
-  multi?: boolean;
-};
-
-export const QS: Pregunta[] = [
-  { id: "intent", q: "¿Qué te trae por aquí?", o: ["Solo quiero entrenar", "Me da curiosidad competir", "Ya tengo una carrera en mente", "Quiero vivirlo desde dentro (voluntariado)"] },
-  { id: "run", gen: "viento", q: "¿Cuánto corres sin parar?", o: ["Menos de 2 km", "2–5 km", "5–10 km", "Más de 10 km"] },
-  { id: "sled", gen: "fuego", q: "¿Empujar o arrastrar peso, como un trineo?", o: ["Nunca lo he hecho", "Lo he probado", "Lo hago a menudo", "Es lo mío"] },
-  { id: "wb", gen: "fuego", q: "¿Cuántas wall balls seguidas aguantas?", o: ["Menos de 10", "10–25", "25–50", "Más de 50"] },
-  { id: "erg", gen: "agua", q: "¿Qué tal con el remo o el SkiErg?", o: ["Nunca los he usado", "Alguna vez", "1 km sin parar", "2 km y con ganas de más"] },
-  { id: "mus", gen: "tierra", q: "¿Cuánto aguantas un circuito de burpees y zancadas?", o: ["2 minutos y pido auxilio", "Unos 5 minutos", "Unos 10 minutos", "20 minutos o más"] },
-  { id: "days", q: "¿Cuántos días entrenas a la semana?", o: ["1–2", "3", "4–5", "6 o más"] },
-  { id: "gear", multi: true, q: "¿Qué tienes ya?", o: ["Reloj deportivo", "Cuenta de Strava", "Entreno en un box", "Entreno en un gimnasio", "Nada de esto, aún"] },
-  { id: "city", q: "¿Desde dónde sales?", o: ["Madrid", "Barcelona", "Bilbao", "Sevilla", "Málaga", "Valencia", "Toledo", "Otra"] },
-  { id: "budget", q: "¿Qué presupuesto tienes para tu carrera, viaje incluido?", o: ["Ajustado: cerca de casa", "Medio: un viaje corto", "Sin problema: donde haga falta"] },
+/* ---------- Carrera que encaja: cuánto pesa cada gen ---------- */
+export type Prueba = { id: string; nombre: string; marca: Marca | "ATHX"; pesos: Record<GenKey, number>; /** Buena para empezar */ entrada?: boolean };
+export const PRUEBAS: readonly Prueba[] = [
+  { id: "hyrox", nombre: "HYROX", marca: "HYROX", pesos: { viento: 0.4, agua: 0.15, tierra: 0.3, fuego: 0.15 }, entrada: true },
+  { id: "hyatlon-h6", nombre: "HYATLON H6", marca: "HYATLON", pesos: { viento: 0.4, agua: 0.2, tierra: 0.3, fuego: 0.1 }, entrada: true },
+  { id: "hyatlon-h8", nombre: "HYATLON H8", marca: "HYATLON", pesos: { viento: 0.4, agua: 0.15, tierra: 0.3, fuego: 0.15 } },
+  { id: "deka-fit", nombre: "DEKA FIT", marca: "DEKA", pesos: { viento: 0.2, agua: 0.3, tierra: 0.4, fuego: 0.1 } },
+  { id: "deka-mile", nombre: "DEKA MILE", marca: "DEKA", pesos: { viento: 0.1, agua: 0.35, tierra: 0.45, fuego: 0.1 }, entrada: true },
+  { id: "deka-strong", nombre: "DEKA STRONG", marca: "DEKA", pesos: { viento: 0, agua: 0.35, tierra: 0.5, fuego: 0.15 } },
+  { id: "athx", nombre: "ATHX", marca: "ATHX", pesos: { viento: 0.15, agua: 0.3, tierra: 0.55, fuego: 0 } },
 ];
 
 /** Qué dice el resultado de cada gen dominante. */
@@ -87,12 +110,12 @@ export const GEN_RESULT: Record<GenKey, { rol: string; desc: string; enciende: s
   },
   tierra: {
     rol: "Aguante",
-    desc: "Sigues cuando llega la fatiga. Burpees y zancadas no te asustan.",
+    desc: "Sigues cuando llega la fatiga. Wall balls, burpees y zancadas no te asustan.",
     enciende: "Tu reto es sumar velocidad sin perder ese aguante.",
   },
   fuego: {
     rol: "Fuerza",
-    desc: "Trineos, cargas y wall balls son tu terreno. Donde otros frenan, tú empujas.",
+    desc: "Los trineos son tu terreno. Donde otros frenan, tú empujas.",
     enciende: "Tu reto es que los kilómetros no te apaguen.",
   },
 };
@@ -144,7 +167,7 @@ export const FTEMPLE = 5;
 export const GENH_N = 113;
 
 export const SPECIAL: Record<string, [string, string]> = {
-  "2026-12-21": ["Enciende la forja", "Tu primer entreno del reto, el que sea. Hoy empieza todo."],
+  "2026-12-21": ["Enciende la forja", "Tu primer reto, el que sea. Hoy empieza todo."],
   "2026-12-24": ["Gánate la cena", "20 burpees antes de ducharte para la cena de Nochebuena."],
   "2026-12-25": ["Quema el turrón", "100 sentadillas nada más levantarte. Repartidas como quieras, pero antes del café."],
   "2026-12-28": ["Esto no es una inocentada", "30 minutos de lo que más te cueste. Sí, eso."],
@@ -161,19 +184,22 @@ export const RANKS: Record<RangoKey, { n: string; d: string }> = {
   rescoldo: { n: "Rescoldo", d: "Queda brasa. Sopla un poco y vuelve a prender." },
 };
 
-export const LTYPES = ["Carrera", "Ergómetro", "Caminata", "WOD largo", "Fuerza", "Reto del día", "Otro"] as const;
+export const LTYPES = ["Carrera", "Ergómetros", "Resistencia", "Trineos", "Reto del día"] as const;
 export type TipoEntreno = (typeof LTYPES)[number];
-/** Qué gen enciende cada tipo de entreno; null = el gen más bajo. */
+/** Gen de cada tipo de entreno; null = el gen al que más le falta. */
 export const TIPO_GEN: Record<TipoEntreno, GenKey | null> = {
   Carrera: "viento",
-  Ergómetro: "agua",
-  Caminata: "tierra",
-  "WOD largo": "tierra",
-  Fuerza: "fuego",
+  Ergómetros: "agua",
+  Resistencia: "tierra",
+  Trineos: "fuego",
   "Reto del día": null,
-  Otro: null,
+};
+/** Qué entra en cada gen. */
+export const GEN_EJERCICIOS: Record<GenKey, string> = {
+  viento: "Correr",
+  agua: "SkiErg, remo o airbike",
+  tierra: "Wall balls, zancadas, burpees, farmer carry o sentadillas",
+  fuego: "Trineo: empujar o arrastrar",
 };
 export const LDUR = ["20 min", "30 min", "45 min", "60+ min"] as const;
-/** Cuánto sube un gen (escala 0–3) según la duración del entreno. */
-export const PUNTOS: Record<string, number> = { "20 min": 0.2, "30 min": 0.3, "45 min": 0.4, "60+ min": 0.5 };
 export const LFEEL = ["Suave", "Bien", "Duro"] as const;

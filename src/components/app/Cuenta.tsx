@@ -197,8 +197,8 @@ function NuevaPassword() {
 
 const VACIO = {
   perfil: { t: <>Tu cromo está <em>sin estrenar</em></>, d: "Regístrate para comenzar: descubre tu gen, ponle tu cara al cromo y guarda cada entreno." },
-  origen: { t: <>¿De qué <em>elemento</em> naciste?</>, d: "Regístrate y responde 10 preguntas. En 2 minutos sabrás tu gen dominante y qué carrera encaja contigo." },
-  forja: { t: <>La Forja <em>te espera</em></>, d: "Regístrate para entrar en el reto: 10 entrenos en 17 días para encender tus cuatro genes." },
+  origen: { t: <>¿De qué <em>elemento</em> naciste?</>, d: "Regístrate y haz el test. En 2 minutos sabrás tu gen dominante y qué carrera encaja contigo." },
+  forja: { t: <>La Forja <em>te espera</em></>, d: "Regístrate para entrar en el reto: 10 retos en 17 días para encender tus cuatro genes." },
 } as const;
 
 /** Pantalla para quien aún no tiene cuenta: abanico de cromos por abrir y registro. */

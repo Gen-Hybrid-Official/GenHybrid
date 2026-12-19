@@ -2136,3 +2136,32 @@ select.a-input {
   text-transform: none;
   color: var(--dim);
 }
+
+/* ---------- Test: formato y tiempo ---------- */
+.a-opt b {
+  display: block;
+  font-weight: 700;
+}
+.a-opt .det {
+  display: block;
+  margin-top: 4px;
+  color: var(--dim);
+  font-size: 14px;
+  font-weight: 400;
+}
+.a-opt:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.a-tiempo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.a-tiempo .a-input {
+  min-height: 64px;
+  font-size: 26px;
+}
+.a-sep {
+  margin-top: 40px;
+}

@@ -3,13 +3,14 @@
 import { Ready } from "@/components/app/AppShell";
 import Link from "next/link";
 import { useState } from "react";
-import { GEN } from "@/components/landing/data";
+import { GenIcon } from "@/components/landing/Badge";
+import { GEN, GENES } from "@/components/landing/data";
 import { CromoUser } from "@/components/app/CromoUser";
 import { Icon } from "@/components/app/Icon";
 import { ShareSheet, StoryGen } from "@/components/app/Share";
 import { GenBars, Pill, genStyle } from "@/components/app/ui";
 import { FGOAL, GEN_RESULT } from "@/lib/app/data";
-import { diasForjados, estadoForja, porQue, recomendar } from "@/lib/app/logic";
+import { enHoras, objetivo, progreso, recomendar } from "@/lib/app/logic";
 import { acciones, useApp } from "@/lib/app/store";
 
 function Resultado() {
@@ -23,7 +24,7 @@ function Resultado() {
         <h1 className="a-h1">
           Aún no tienes <em>gen</em>
         </h1>
-        <p className="a-lead">Haz el test de Origen: 10 preguntas y menos de dos minutos.</p>
+        <p className="a-lead">Haz el test de Origen: son 2 minutos.</p>
         <Link href="/app/origen" className="a-btn" style={{ marginTop: 20 }}>
           Empezar el test <Icon n="flecha" size={18} />
         </Link>
@@ -32,8 +33,9 @@ function Resultado() {
 
   const g = GEN[r.dominante];
   const info = GEN_RESULT[r.dominante];
-  const recs = recomendar(r);
-  const dias = diasForjados(s.entrenos);
+  const p = progreso(r, s.entrenos);
+  const [mejor, ...otras] = recomendar(r);
+  const alternativas = otras.filter((x) => x.prueba.marca !== mejor.prueba.marca).filter((x, i, l) => l.findIndex((y) => y.prueba.marca === x.prueba.marca) === i);
 
   return (
     <>
@@ -47,7 +49,7 @@ function Resultado() {
           <p className="mono rol">{info.rol}</p>
           <p className="a-lead">{info.desc}</p>
           <p className="a-lead">
-            {info.enciende} Enciende los cuatro y serás <em>Gen H</em>: {FGOAL} entrenos en La Forja, con los cuatro tocados, antes de Reyes.
+            {info.enciende} Enciende los cuatro y serás <em>Gen H</em>: {FGOAL} retos en La Forja, antes de Reyes.
           </p>
           <div className="a-row">
             {s.intro !== null && (
@@ -56,7 +58,7 @@ function Resultado() {
               </Link>
             )}
             <Link href="/app/forja" className={`a-btn ${s.intro !== null ? "ghost" : ""}`} onClick={() => acciones.entrarForja()}>
-              {dias ? `La Forja · ${estadoForja(s.entrenos)}` : "Entrar en La Forja"} <Icon n="flecha" size={18} />
+              {p.total ? `La Forja · ${p.estado}` : "Empezar La Forja"} <Icon n="flecha" size={18} />
             </Link>
             <button type="button" className="a-btn ghost" onClick={() => setShare(true)}>
               <Icon n="compartir" size={18} /> Compartir mi gen
@@ -73,33 +75,58 @@ function Resultado() {
           <div className="a-card">
             <GenBars niveles={r.niveles} />
           </div>
-          <p className="a-note">Así saliste del test. Cada entreno de La Forja hace crecer un gen: lo verás en Inicio y en tu cromo.</p>
+          <p className="a-note">Así saliste del test. Cada reto de La Forja hace crecer un gen: lo verás en Inicio y en tu cromo.</p>
           <p className="a-note">Es una orientación para elegir carrera, no una evaluación médica. Si tienes dudas sobre tu salud, consulta a un profesional.</p>
         </section>
 
-        <section className="a-sec" aria-labelledby="h-recs">
-          <h2 id="h-recs" className="a-h2">
-            Batallas <em>para ti</em>
+        <section className="a-sec" aria-labelledby="h-reparto">
+          <h2 id="h-reparto" className="a-h2">
+            Tu plan en <em>La Forja</em>
           </h2>
           <p className="a-lead" style={{ marginTop: 0, marginBottom: 14 }}>
-            {r.nivel === "principiante"
-              ? "Para empezar, sobre todo DEKA y HYATLON. Y una HYROX para cuando te veas."
-              : "Tienes base: HYROX, y alguna DEKA y HYATLON para variar."}
+            {FGOAL} retos: más para <b>{GEN[r.debil].nombre}</b>, que es donde más tienes que ganar. Ritmo para ti: {r.ritmo} por semana.
+          </p>
+          <div className="a-genct">
+            {GENES.map((x) => (
+              <div key={x.k} className={p.retos[x.k] ? "on" : ""} style={genStyle(x.k)}>
+                <GenIcon k={x.k} />
+                <b>{p.retos[x.k]}</b>
+                {x.nombre}
+                <span className="mono">{p.retos[x.k] === 1 ? "reto" : "retos"}</span>
+              </div>
+            ))}
+          </div>
+          <p className="a-note">
+            {GEN[r.dominante].nombre} es tu terreno: ese reto es para lucirte y compartirlo.
+          </p>
+
+          <h2 id="h-recs" className="a-h2 a-sep">
+            {r.formato === "siguiente" && mejor.prueba.marca === r.ultima ? (
+              <>
+                A batir <em>tu marca</em>
+              </>
+            ) : (
+              <>
+                Tu <em>batalla</em>
+              </>
+            )}
+          </h2>
+          <p className="a-lead" style={{ marginTop: 0, marginBottom: 14 }}>
+            {mejor.prueba.marca === r.ultima ? "Repite formato y bate tu marca en" : "La que mejor encaja con tus genes es"} <em>{mejor.nombre}</em>.
+            {r.tiempo && mejor.prueba.marca === r.ultima && ` Hiciste ${enHoras(r.tiempo)}: ve a por ${enHoras(objetivo(r.tiempo))}.`}
+            {!mejor.carreras.length && " Aún no tenemos sus fechas en el calendario."}
           </p>
           <div className="a-grid">
-            {recs.map((x) => (
+            {[...mejor.carreras.slice(0, 2).map((x) => ({ x, n: mejor.nombre })), ...alternativas.flatMap((o) => o.carreras.slice(0, 1).map((x) => ({ x, n: o.nombre })))].map(({ x, n }) => (
               <Link key={x.id} href={`/app/batalla/${x.id}`} className="a-card link a-rec">
                 <span className="top">
                   <span className="a-h3">{x.nombre}</span>
-                  <span className="mono dim">{x.marca}</span>
+                  <span className="mono dim">{x.fechas}</span>
                 </span>
-                <span className="mono dim">{x.fechas}</span>
                 <span className="meta">
-                  {porQue(x, r).map((t) => (
-                    <Pill key={t.t} tone={t.aviso ? "aviso" : "lima"}>
-                      {t.t}
-                    </Pill>
-                  ))}
+                  <Pill tone={n === mejor.nombre ? "lima" : undefined}>{n === mejor.nombre ? `Para ti: ${n}` : n}</Pill>
+                  {x.aviso && <Pill tone="aviso">Suele agotarse</Pill>}
+                  {x.provisional && <Pill tone="aviso">Fecha provisional</Pill>}
                 </span>
               </Link>
             ))}

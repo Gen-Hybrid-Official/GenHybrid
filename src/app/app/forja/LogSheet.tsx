@@ -4,11 +4,11 @@ import { useState } from "react";
 import { GEN } from "@/components/landing/data";
 import { Icon } from "@/components/app/Icon";
 import { Chips, Sheet, genStyle } from "@/components/app/ui";
-import { LDUR, LFEEL, LTYPES, SPECIAL, TIPO_GEN, type TipoEntreno } from "@/lib/app/data";
-import { conteoGenes, NIVEL_MAX, corta, dkey, fdia, enCien, genDeEntreno, nivelesActuales, puntosEntreno } from "@/lib/app/logic";
+import { GEN_EJERCICIOS, LDUR, LFEEL, LTYPES, SPECIAL, TIPO_GEN, type TipoEntreno } from "@/lib/app/data";
+import { corta, dkey, enCien, fdia, genDeEntreno, progreso } from "@/lib/app/logic";
 import { acciones, useApp, type Entreno } from "@/lib/app/store";
 
-/** Hoja de registro de un entreno: día, tipo (enciende un gen), duración y sensación. */
+/** Hoja de registro de un entreno: día, tipo (es un reto de su gen), duración y sensación. */
 export function LogSheet({ open, onClose, idx, onSaved }: { open: boolean; onClose: () => void; idx: number; onSaved: (entrenos: Pick<Entreno, "dia" | "gen">[]) => void }) {
   return (
     <Sheet open={open} onClose={onClose} title="Registrar entreno">
@@ -26,11 +26,11 @@ function LogForm({ idx, onClose, onSaved }: { idx: number; onClose: () => void; 
   const [foto, setFoto] = useState(false);
   const sp = SPECIAL[dia];
   const tipos = LTYPES.filter((t) => t !== "Reto del día" || sp);
-  const niveles = nivelesActuales(s.resultado?.niveles ?? null, s.entrenos);
-  const gen = tipo ? genDeEntreno(tipo, niveles, conteoGenes(s.entrenos)) : null;
-  // Cuánto sube el gen con este entreno, en la escala del cromo (0–100)
-  const antes = gen ? enCien(niveles[gen]) : 0;
-  const despues = gen && dur ? enCien(Math.min(NIVEL_MAX, niveles[gen] + puntosEntreno(dur))) : antes;
+  const antes = progreso(s.resultado, s.entrenos);
+  const gen = tipo ? genDeEntreno(tipo, antes) : null;
+  // Cómo quedaría La Forja con este entreno
+  const luego = gen ? progreso(s.resultado, [...s.entrenos, { dia, gen }]) : antes;
+  const cuenta = luego.total > antes.total;
   const ok = tipo && dur && sens && gen;
 
   const guardar = () => {
@@ -77,9 +77,19 @@ function LogForm({ idx, onClose, onSaved }: { idx: number; onClose: () => void; 
       <Chips label="Qué has hecho" options={tipos} value={tipo} onChange={setTipo} gen={(t) => TIPO_GEN[t] ?? undefined} />
       {gen && (
         <p className="a-note" style={genStyle(gen)} aria-live="polite">
-          Enciende <b style={{ color: "var(--k)" }}>{GEN[gen].nombre}</b>
-          {TIPO_GEN[tipo!] ? "." : ", tu gen más bajo."}
-          {dur && (despues > antes ? ` Sube de ${antes} a ${despues}.` : " Ya lo tienes al máximo.")}
+          {TIPO_GEN[tipo!] ? `${GEN_EJERCICIOS[gen]}. ` : "Va para el gen que más lo necesita. "}
+          {cuenta ? (
+            <>
+              Reto {luego.hechos[gen]} de {luego.retos[gen]} de <b style={{ color: "var(--k)" }}>{GEN[gen].nombre}</b>
+              {luego.niveles[gen] > antes.niveles[gen] && `: sube de ${enCien(antes.niveles[gen])} a ${enCien(luego.niveles[gen])}`}.
+            </>
+          ) : antes.hechos[gen] >= antes.retos[gen] ? (
+            <>
+              Ya has hecho tus retos de <b style={{ color: "var(--k)" }}>{GEN[gen].nombre}</b>. Lo guardamos, pero para avanzar toca otro gen.
+            </>
+          ) : (
+            "Ese día ya cuenta un reto. Lo guardamos, pero suma uno al día."
+          )}
         </p>
       )}
 

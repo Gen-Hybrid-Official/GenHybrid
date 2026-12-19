@@ -128,7 +128,7 @@ export function CarreraView({ id }: { id: string }) {
                 {s.frenos[id] === "Compañía" && <p className="a-note">Mira la sala: hay gente buscando pareja y compañía de viaje.</p>}
                 {s.frenos[id] === "Preparación" && (
                   <p className="a-note">
-                    Para eso está <Link href="/app/forja">La Forja</Link>: 10 entrenos y llegas con los cuatro genes encendidos.
+                    Para eso está <Link href="/app/forja">La Forja</Link>: 10 retos y llegas con los cuatro genes encendidos.
                   </p>
                 )}
               </div>

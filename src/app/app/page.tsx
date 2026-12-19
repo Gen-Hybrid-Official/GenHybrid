@@ -11,7 +11,7 @@ import { GenLeyenda, GenRing } from "@/components/app/GenRing";
 import { Icon } from "@/components/app/Icon";
 import { RaceRow, genStyle } from "@/components/app/ui";
 import { FGOAL, RACES } from "@/lib/app/data";
-import { diasForjados, diasHasta, esGenH, estadoForja, forjaAhora, hoy, nivelesActuales } from "@/lib/app/logic";
+import { diasHasta, forjaAhora, hoy, progreso } from "@/lib/app/logic";
 import { useSesion } from "@/lib/app/auth";
 import { acciones, useApp } from "@/lib/app/store";
 
@@ -22,10 +22,9 @@ function Inicio() {
   const hoyD = hoy();
   const proximas = [...RACES].sort((a, b) => a.inicio.localeCompare(b.inicio)).slice(0, 3);
   const mia = RACES.filter((x) => s.estados[x.id] === "voy").sort((a, b) => a.inicio.localeCompare(b.inicio))[0];
-  const dias = diasForjados(s.entrenos);
-  const enForja = s.enForja || dias > 0;
-  const forjado = esGenH(s.entrenos);
-  const niveles = nivelesActuales(r?.niveles ?? null, s.entrenos);
+  const p = progreso(r, s.entrenos);
+  const dias = p.total;
+  const enForja = s.enForja || s.entrenos.length > 0;
   const previa = forjaAhora(s.diaSimulado, hoyD).previa;
   const van = (id: string, n: number) => n + (s.estados[id] === "voy" ? 1 : 0);
 
@@ -40,30 +39,30 @@ function Inicio() {
           <div className="a-dash-top">
             <CromoUser
               gen={r.dominante}
-              niveles={niveles}
+              niveles={p.niveles}
               foto={s.perfil.foto ?? GEN[r.dominante].img}
               fotoPos={s.perfil.foto ? undefined : GEN[r.dominante].pos}
               ejemplo={!s.perfil.foto}
               alias={s.perfil.alias}
-              genH={forjado}
+              genH={p.genH}
             />
-            <GenRing niveles={niveles} />
+            <GenRing niveles={p.niveles} />
           </div>
-          <GenLeyenda niveles={niveles} base={r.niveles} />
+          <GenLeyenda niveles={p.niveles} base={r.niveles} />
           <div className="a-dash-forja">
             {enForja ? (
               <>
-                <p className="mono a-kick">Tus entrenos en La Forja</p>
+                <p className="mono a-kick">Tus retos en La Forja</p>
                 <div className="a-fstate">
                   <span>
                     <b>
                       {Math.min(dias, FGOAL)}/{FGOAL}
                     </b>{" "}
-                    días
+                    retos
                   </span>
-                  <span className="st">{estadoForja(s.entrenos)}</span>
+                  <span className="st">{p.estado}</span>
                 </div>
-                <div className="a-seg10" role="img" aria-label={`${Math.min(dias, FGOAL)} de ${FGOAL} días de entreno en La Forja`}>
+                <div className="a-seg10" role="img" aria-label={`${Math.min(dias, FGOAL)} de ${FGOAL} retos en La Forja`}>
                   {Array.from({ length: FGOAL }, (_, i) => (
                     <i key={i} className={i < dias ? "on" : ""} />
                   ))}
@@ -72,7 +71,7 @@ function Inicio() {
               </>
             ) : (
               <p className="a-lead">
-                Naciste de un elemento. Enciende los otros tres en <em>La Forja</em>: {FGOAL} entrenos, del 21 de diciembre al 6 de enero.
+                Naciste de un elemento. Enciende los otros tres en <em>La Forja</em>: {FGOAL} retos, del 21 de diciembre al 6 de enero.
               </p>
             )}
             <div className="a-row">
@@ -100,7 +99,7 @@ function Inicio() {
               </h1>
             </div>
             <div className="choose">
-              <p className="a-lead">2 minutos y 10 preguntas. Descubre tu gen dominante y qué carrera encaja contigo.</p>
+              <p className="a-lead">En 2 minutos descubre tu gen dominante y qué carrera encaja contigo.</p>
               <LinkCuenta motivo="origen" href="/app/origen" className="a-btn">
                 Descubre tu gen <Icon n="flecha" size={18} />
               </LinkCuenta>
@@ -119,10 +118,10 @@ function Inicio() {
                 La Forja
               </h2>
               <p className="a-lead" style={{ marginTop: 6 }}>
-                10 entrenos en 17 días para encender tus cuatro genes. Sin parar en seco y sin renunciar al turrón.
+                10 retos en 17 días para encender tus cuatro genes. Sin parar en seco y sin renunciar al turrón.
               </p>
               <p className="a-link" style={{ marginTop: 8 }}>
-                {dias ? `${Math.min(dias, FGOAL)}/${FGOAL} · ${estadoForja(s.entrenos)}` : "Entrar en La Forja"} <Icon n="flecha" size={18} />
+                {dias ? `${Math.min(dias, FGOAL)}/${FGOAL} · ${p.estado}` : "Entrar en La Forja"} <Icon n="flecha" size={18} />
               </p>
             </LinkCuenta>
           </section>
@@ -166,8 +165,8 @@ function Inicio() {
           <ol className="a-steps">
             {(
               [
-                ["origen", "Origen", "10 preguntas, 2 minutos. Sale tu gen dominante y cómo están los otros tres."],
-                ["forja", "La Forja", "Del 21 de diciembre a Reyes: 10 entrenos para encender los cuatro genes."],
+                ["origen", "Origen", "2 minutos. Sale tu gen dominante y cómo están los otros tres."],
+                ["forja", "La Forja", "Del 21 de diciembre a Reyes: 10 retos para encender los cuatro genes."],
                 ["batalla", "Batalla", "HYROX, DEKA y HYATLON en un calendario, con gente que va a tu misma prueba."],
               ] as const
             ).map(([i, t, d]) => (

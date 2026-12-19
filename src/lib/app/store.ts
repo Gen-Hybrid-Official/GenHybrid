@@ -9,19 +9,21 @@
  * estado_carrera, solicitudes, votos) sin tocar las pantallas.
  */
 import { useSyncExternalStore } from "react";
-import type { Freno, GenKey, TipoEntreno } from "./data";
+import type { Formato, Freno, GenKey, Marcas, TipoEntreno } from "./data";
 
 export type Niveles = Record<GenKey, number>;
 
 export type Resultado = {
-  /** Nivel de cada gen de 0 a 3 */
+  formato: Formato;
+  /** Puntos de cada gen en el test, de 0 a 3 */
   niveles: Niveles;
   dominante: GenKey;
-  nivel: "principiante" | "medio";
-  ciudad: string;
-  /** 0 ajustado · 1 medio · 2 sin problema */
-  presupuesto: number;
-  intencion: number;
+  debil: GenKey;
+  /** Retos por semana que le sugerimos según los días que entrena */
+  ritmo: number;
+  /** Solo en «siguiente»: última carrera y su tiempo en minutos */
+  ultima?: Marcas;
+  tiempo?: number;
   fecha: string;
 };
 
@@ -103,7 +105,9 @@ export const localRepo: Repo = {
           localStorage.removeItem(KEY_VIEJA);
         }
       }
-      return raw ? { ...INITIAL, ...(JSON.parse(raw) as Partial<AppState>) } : INITIAL;
+      const s: AppState = raw ? { ...INITIAL, ...(JSON.parse(raw) as Partial<AppState>) } : INITIAL;
+      // Resultados del test anterior al del 19 dic 2026: no valen para repartir La Forja
+      return s.resultado && !s.resultado.formato ? { ...s, resultado: null } : s;
     } catch {
       return INITIAL;
     }
@@ -173,7 +177,7 @@ const nuevoId = () => `${Date.now().toString(36)}-${(seq++).toString(36)}`;
 /* ---------- Acciones ---------- */
 export const acciones = {
   guardarResultado(r: Resultado) {
-    set((s) => ({ ...s, resultado: r, perfil: { ...s.perfil, ciudad: s.perfil.ciudad || r.ciudad } }));
+    set((s) => ({ ...s, resultado: r }));
   },
   borrarResultado() {
     set((s) => ({ ...s, resultado: null }));

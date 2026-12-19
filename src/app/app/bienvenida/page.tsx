@@ -30,7 +30,7 @@ const PASOS: Paso[] = [
   {
     fondo: foto("fuego", "50% 20%"),
     t: <>Descubre tu <em>origen</em></>,
-    d: "Naciste de un elemento: es lo que mejor se te da. 10 preguntas, 2 minutos, y sabrás cuál es el tuyo y qué carrera encaja contigo.",
+    d: "Naciste de un elemento: es lo que mejor se te da. En 2 minutos sabrás cuál es el tuyo y qué carrera encaja contigo.",
     extra: (
       <ul className="a-intro-genes">
         {GENES.map((g) => (
@@ -48,7 +48,7 @@ const PASOS: Paso[] = [
   {
     fondo: <FotoStock foto="forja" />,
     t: <>Enciende el resto en <em>La Forja</em></>,
-    d: "10 entrenos en 17 días, del 21 de diciembre a Reyes. Cada uno hace crecer un gen. Toca los cuatro y serás Gen H.",
+    d: "10 retos en 17 días, del 21 de diciembre a Reyes, con más para el gen que más lo necesita. Enciende los cuatro y serás Gen H.",
     si: "Siguiente",
   },
   {
