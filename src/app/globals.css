@@ -345,7 +345,6 @@ main,
   height: 50px;
   border-radius: 12px;
   background: color-mix(in srgb, var(--lime) 13%, var(--bg));
-  box-shadow: 0 0 22px -8px var(--lime);
 }
 .cuenta b,
 .hero-meta .cuenta-hoy {
