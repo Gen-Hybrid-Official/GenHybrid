@@ -4,7 +4,7 @@
 La app que te acompaña a tu siguiente carrera híbrida.
 Para gente que entrena (gimnasio, box, running) y quiere hacer su primera carrera híbrida en España (HYROX, DEKA, HYATLON, ATHX), y en segundo lugar para quien ya ha competido y quiere mejorar.
 Tres pasos: Origen (test de 2 minutos que descubre tu gen dominante), La Forja (10 retos cortos para encender los otros genes) y Batalla (eliges tu carrera y llegas preparado, con gente que va a la misma prueba).
-Los cuatro genes: Viento (carrera), Agua (cardio en máquina), Tierra (resistencia), Fuego (fuerza). Encenderlos todos = Gen H.
+Los cuatro genes: Viento (carrera), Agua (ergómetros: SkiErg, remo, airbike), Tierra (resistencia: wall balls, zancadas, burpees, farmer carry), Fuego (trineos: push y pull). Encenderlos todos = Gen H.
 
 ## Marca
 - Nombre: siempre "Gen Hybrid". Claim: "Naciste de un elemento. Fórjate híbrido."
@@ -41,6 +41,7 @@ Al cambiar el diseño de la landing, cambia estilos y textos con libertad, pero 
 
 ## Dónde está cada cosa
 - plan.md: tareas y decisiones
+- docs/test-origen.md: preguntas del test de Origen (primera y siguiente carrera) y algoritmo (genes, La Forja, carrera que encaja)
 - src/app: landing (`/`, `/primera`, `/siguiente`, `/privacidad`) y la acción de la lista de espera (`actions.ts`, guarda en Supabase y envía la bienvenida con `src/lib/email/welcome.ts`)
 - supabase/migrations: cambios de base de datos
 - .env.example: variables de entorno necesarias (sin valores)
