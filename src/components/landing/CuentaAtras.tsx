@@ -1,12 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-
-/**
- * Momento del lanzamiento: domingo 20 de diciembre a las 00:00 en España.
- * Para lanzar a otra hora basta con cambiar esta línea.
- */
-const LANZAMIENTO = Date.parse("2026-12-20T00:00:00+01:00");
+import { LANZAMIENTO } from "@/lib/lanzamiento";
 const DIA = 86_400;
 
 /** Segundos que faltan (negativo si ya ha pasado). */

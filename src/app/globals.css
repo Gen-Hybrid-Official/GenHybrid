@@ -1810,3 +1810,26 @@ html.gate-lock body {
     opacity: 0.8;
   }
 }
+
+/* La lista de espera justo debajo de «Cómo funciona»: en ordenador se ven las dos en una pantalla */
+main section#como {
+  padding-bottom: 28px;
+}
+main section#unete {
+  padding-top: 0;
+}
+@media (min-width: 900px) {
+  #como .steps {
+    margin-top: 36px;
+  }
+  #como .step {
+    min-height: 180px;
+    padding: 24px;
+  }
+  #como .races {
+    margin-top: 18px;
+  }
+  #unete .join {
+    padding: 36px 56px;
+  }
+}

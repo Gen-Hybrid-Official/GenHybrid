@@ -82,7 +82,7 @@ export function Landing({ camino }: { camino: Camino | null }) {
           <div className="wrap hero-grid">
             <div className="hero-meta">
               <p className="mono">
-                <span>Lanzamiento</span> <span className="punto">·</span> <span>Dom 20.12</span>
+                <span>Lanzamiento</span> <span className="punto">·</span> <span>Dom 20.12 · 16:00</span>
               </p>
               <CuentaAtras />
               <p className="mono acceso">Acceso gratis · Lista de espera</p>
@@ -256,12 +256,12 @@ export function Landing({ camino }: { camino: Camino | null }) {
                     </div>
                     <div className="join-form">
                       <p className="lead">
-                        Lanzamos el domingo 20 de diciembre. Apúntate y te llega tu acceso gratis ese mismo día, con una recompensa por ser
+                        Lanzamos el domingo 20 de diciembre a las 16:00. Apúntate y te llega tu acceso gratis ese mismo día, con una recompensa por ser
                         de los primeros.
                       </p>
                       <WaitlistForm camino={camino} id="unete" />
                       <p className="note">
-                        App gratis en el lanzamiento: <span className="note-date">domingo 20 de diciembre.</span>
+                        App gratis en el lanzamiento: <span className="note-date">domingo 20 de diciembre, 16:00.</span>
                       </p>
                     </div>
                   </div>
