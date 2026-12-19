@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import Image from "next/image";
-import { Badge, GenIcon } from "./Badge";
+import { Badge } from "./Badge";
 import { GENES } from "./data";
 
 /**
@@ -23,6 +22,7 @@ export function HeroCylinder({ initial = 0 }: { initial?: number }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const cylRef = useRef<HTMLDivElement>(null);
   const pnlRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const barRef = useRef<HTMLDivElement>(null);
   const st = useRef({ R: 1000, pos: initial, target: initial, yaw0: -3, yaw: -3, pitch: 2, raf: 0, reduce: false });
   const [cur, setCur] = useState(initial);
   const curRef = useRef(initial);
@@ -84,6 +84,22 @@ export function HeroCylinder({ initial = 0 }: { initial?: number }) {
       }),
     );
     render();
+    // línea de carga justo debajo de la tarjeta grande y de su mismo ancho: se mide la tarjeta ya curvada
+    const bar = barRef.current, front = pnlRefs.current[curRef.current];
+    if (bar && front) {
+      const sr = stage.getBoundingClientRect();
+      let l = Infinity, r = -Infinity, b = -Infinity;
+      front.querySelectorAll<HTMLElement>(".strip").forEach((el) => {
+        const q = el.getBoundingClientRect();
+        l = Math.min(l, q.left);
+        r = Math.max(r, q.right);
+        b = Math.max(b, q.bottom);
+      });
+      const pad = (r - l) * 0.06;
+      bar.style.left = `${Math.round(l - sr.left + pad)}px`;
+      bar.style.width = `${Math.round(r - l - 2 * pad)}px`;
+      bar.style.top = `${Math.round(Math.min(b - sr.top + 12, H - 6))}px`;
+    }
   }, [render]);
 
   const tickRef = useRef<() => void>(() => {});
@@ -142,12 +158,8 @@ export function HeroCylinder({ initial = 0 }: { initial?: number }) {
     };
   }, [layout]);
 
-  // avance automático
-  useEffect(() => {
-    if (st.current.reduce) return;
-    const t = window.setTimeout(() => go(cur + 1), AUTOPLAY_MS);
-    return () => window.clearTimeout(t);
-  }, [cur, go]);
+  // El avance automático lo marca la línea de carga: al llenarse (onAnimationEnd) pasa a la siguiente.
+  // Con «reducir movimiento» la línea no se anima y no hay avance automático.
 
   const onMove = (e: PointerEvent) => {
     const s = st.current;
@@ -165,6 +177,7 @@ export function HeroCylinder({ initial = 0 }: { initial?: number }) {
     if (!s.raf) render();
   };
   const touchX = useRef<number | null>(null);
+  const mouseX = useRef<number | null>(null);
 
   const g = GENES[cur];
   return (
@@ -173,7 +186,24 @@ export function HeroCylinder({ initial = 0 }: { initial?: number }) {
         className="stage"
         ref={stageRef}
         onPointerMove={onMove}
-        onPointerLeave={onLeave}
+        onPointerLeave={(e) => {
+          onLeave();
+          if (e.pointerType === "mouse") mouseX.current = null;
+        }}
+        onPointerDown={(e) => {
+          if (e.pointerType === "mouse") mouseX.current = e.clientX;
+        }}
+        onPointerUp={(e) => {
+          if (e.pointerType !== "mouse" || mouseX.current === null) return;
+          const d = e.clientX - mouseX.current;
+          if (Math.abs(d) > 40) go(cur + (d < 0 ? 1 : -1));
+          mouseX.current = null;
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") go(cur + 1);
+          else if (e.key === "ArrowLeft") go(cur - 1);
+        }}
+        tabIndex={0}
         onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
         onTouchEnd={(e) => {
           if (touchX.current === null) return;
@@ -222,41 +252,19 @@ export function HeroCylinder({ initial = 0 }: { initial?: number }) {
             ))}
           </div>
         </div>
+        <div
+          className="cyl-bar"
+          ref={barRef}
+          style={{ "--g": g.color, "--gt": g.texto, "--dur": `${AUTOPLAY_MS}ms` } as CSSProperties}
+          aria-hidden="true"
+        >
+          <i key={cur} onAnimationEnd={() => go(cur + 1)} />
+        </div>
         <p className="sr-only" aria-live="polite">
           {g.nombre}: {g.verbo}. {g.tag}. {g.desc}
         </p>
       </div>
 
-      <div className="controls">
-        <div className="thumbs" role="tablist" aria-label="Elegir elemento">
-          {GENES.map((gen, i) => (
-            <button
-              key={gen.k}
-              type="button"
-              role="tab"
-              aria-selected={i === cur}
-              aria-label={gen.nombre}
-              className={`thumb${i === cur ? " on" : ""}`}
-              style={{ "--tc": gen.color, "--tc2": gen.texto } as CSSProperties}
-              onClick={() => go(i)}
-            >
-              <Image src={gen.img} alt="" fill sizes="132px" style={{ objectPosition: gen.pos }} />
-              <span className="tt" />
-              <GenIcon k={gen.k} />
-              <span className="mono">{gen.nombre}</span>
-              <i className="prog" />
-            </button>
-          ))}
-        </div>
-        <div className="arrows">
-          <button type="button" className="arrow ring" aria-label="Elemento anterior" onClick={() => go(cur - 1)}>
-            ←
-          </button>
-          <button type="button" className="arrow ring" aria-label="Elemento siguiente" onClick={() => go(cur + 1)}>
-            →
-          </button>
-        </div>
-      </div>
     </>
   );
 }
