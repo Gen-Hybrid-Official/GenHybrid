@@ -26,6 +26,10 @@ export default function Privacidad() {
           vendemos ni los cedemos a terceros. Se guardan en Supabase, nuestro proveedor de base de datos.
         </p>
         <p>
+          Si creas una cuenta en la app, guardamos en Supabase tu email y tu contraseña cifrada, para que puedas entrar. Tu
+          test, tus entrenos, tu perfil y tu foto se quedan, por ahora, en tu navegador.
+        </p>
+        <p>
           Puedes pedir que borremos tus datos o darte de baja cuando quieras escribiendo a{" "}
           <a href="mailto:genhybrid.official@gmail.com">genhybrid.official@gmail.com</a>.
         </p>

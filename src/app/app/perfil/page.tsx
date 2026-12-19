@@ -1,0 +1,262 @@
+"use client";
+
+import { Ready } from "@/components/app/AppShell";
+import Link from "next/link";
+import { useState, type ChangeEvent } from "react";
+import { GenIcon } from "@/components/landing/Badge";
+import { GEN } from "@/components/landing/data";
+import { CromoUser } from "@/components/app/CromoUser";
+import { Icon } from "@/components/app/Icon";
+import { ShareSheet } from "@/components/app/Share";
+import { Ejemplo, GenBars, Pill, genStyle } from "@/components/app/ui";
+import { salir, useSesion } from "@/lib/app/auth";
+import { FGOAL, FOTO_EJEMPLO, RACES, RECIBIDAS } from "@/lib/app/data";
+import { progreso } from "@/lib/app/logic";
+import { acciones, useApp, type Perfil as PerfilT } from "@/lib/app/store";
+
+const MODOS: NonNullable<PerfilT["modalidad"]>[] = ["Individual", "Parejas", "Relevos"];
+
+/** Reduce la foto a 720 px de ancho como mucho para que quepa en localStorage. */
+function reducir(file: File): Promise<string> {
+  return new Promise((ok, ko) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 720 / img.width);
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      c.getContext("2d")?.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      ok(c.toDataURL("image/jpeg", 0.8));
+    };
+    img.onerror = ko;
+    img.src = url;
+  });
+}
+
+function Perfil() {
+  const s = useApp();
+  const { email } = useSesion();
+  const p = s.perfil;
+  const r = s.resultado;
+  const [alias, setAlias] = useState(p.alias ?? "");
+  const [ciudad, setCiudad] = useState(p.ciudad ?? "");
+  const [ig, setIg] = useState(p.instagram ?? "");
+  const [modo, setModo] = useState<PerfilT["modalidad"]>(p.modalidad ?? "Individual");
+  const [msg, setMsg] = useState("");
+  const [share, setShare] = useState(false);
+
+  const f = progreso(r, s.entrenos);
+  const dias = f.total;
+  const forjado = f.genH;
+  const niveles = r ? f.niveles : null;
+  const gen = r?.dominante ?? "viento";
+  const mias = RACES.filter((x) => s.estados[x.id] === "voy" || s.estados[x.id] === "gustaria");
+
+  const onFoto = async (e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    try {
+      acciones.guardarPerfil({ foto: await reducir(f) });
+      setMsg("Foto guardada en tu cromo.");
+    } catch {
+      setMsg("No hemos podido leer esa foto. Prueba con otra.");
+    }
+  };
+
+  const guardar = () => {
+    acciones.guardarPerfil({ alias: alias.trim(), ciudad: ciudad.trim(), instagram: ig.trim(), modalidad: modo });
+    setMsg("Perfil guardado en este navegador.");
+  };
+
+  return (
+    <>
+      {!r && (
+        <p className="a-banner">
+          <Icon n="origen" size={18} /> Haz el test de Origen y tu cromo llevará tu gen dominante.
+        </p>
+      )}
+      <div className="a-two side">
+        <section className="a-sec a-stick" style={{ marginTop: 8 }} aria-label="Tu cromo">
+          <div className="a-perfil-cromo">
+            <CromoUser gen={gen} niveles={niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado} etiqueta={forjado ? undefined : r ? "Gen dominante" : "Sin test aún"} />
+          </div>
+          <div className="a-row">
+            <label className="a-file">
+              <Icon n="camara" size={18} />
+              {p.foto ? "Cambiar foto" : "Poner mi foto"}
+              <input type="file" accept="image/*" onChange={onFoto} />
+            </label>
+            <button type="button" className="a-btn" onClick={() => setShare(true)}>
+              <Icon n="compartir" size={18} /> Compartir mi cromo
+            </button>
+          </div>
+          <p className="a-note" role="status">
+            {msg}
+          </p>
+        </section>
+
+        <div>
+          <section className="a-sec" aria-labelledby="h-genes">
+            <h2 id="h-genes" className="a-h2">
+              Mis <em>genes</em>
+            </h2>
+            {r ? (
+              <div className="a-card">
+                <GenBars niveles={f.niveles} base={r.niveles} />
+                <Link href="/app/origen" className="a-link" style={{ marginTop: 10 }}>
+                  Repetir el test <Icon n="flecha" size={18} />
+                </Link>
+              </div>
+            ) : (
+              <Link href="/app/origen" className="a-btn full">
+                Hacer el test de Origen
+              </Link>
+            )}
+          </section>
+
+          <section className="a-sec" aria-labelledby="h-pf">
+            <Link href="/app/forja" className="a-card link a-special">
+              <p className="mono a-kick">La Forja</p>
+              <h2 id="h-pf" className="a-h2">
+                {Math.min(dias, FGOAL)}/{FGOAL} · {f.estado}
+              </h2>
+              <p className="a-link">
+                Ver mi reto de Reyes <Icon n="flecha" size={18} />
+              </p>
+            </Link>
+          </section>
+
+          <section className="a-sec" aria-labelledby="h-mias">
+            <h2 id="h-mias" className="a-h2">
+              Mis <em>carreras</em>
+            </h2>
+            {mias.length ? (
+              <div className="a-grid">
+                {mias.map((x) => (
+                  <Link key={x.id} href={`/app/batalla/${x.id}`} className="a-card link a-rec">
+                    <span className="top">
+                      <span className="a-h3">{x.nombre}</span>
+                      <Pill tone={s.estados[x.id] === "voy" ? "lima" : undefined}>{s.estados[x.id] === "voy" ? "Voy" : "Me gustaría"}</Pill>
+                    </span>
+                    <span className="mono dim">{x.fechas}</span>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <p className="a-lead" style={{ marginTop: 0 }}>
+                Aún no has marcado ninguna. Entra en una <Link href="/app/batalla">carrera</Link> y pulsa «Voy».
+              </p>
+            )}
+          </section>
+
+          <section className="a-sec" aria-labelledby="h-sol">
+            <h2 id="h-sol" className="a-h2">
+              Solicitudes <em>recibidas</em>
+            </h2>
+            <div className="a-grid">
+              {RECIBIDAS.map((q) => {
+                const st = s.recibidas[q.id];
+                return (
+                  <div key={q.id} className="a-card a-req" style={genStyle(q.gen)}>
+                    <div className="who">
+                      <GenIcon k={q.gen} />
+                      <div>
+                        <b>{q.alias}</b>
+                        <p className="a-note" style={{ margin: 0 }}>
+                          {GEN[q.gen].nombre} · {q.carrera} · busca {q.busca.toLowerCase()}
+                        </p>
+                      </div>
+                    </div>
+                    {st ? (
+                      <Pill tone={st === "ok" ? "lima" : undefined}>{st === "ok" ? "Aceptada: ya veis vuestro contacto" : "Rechazada"}</Pill>
+                    ) : (
+                      <div className="a-row" style={{ marginTop: 0 }}>
+                        <button type="button" className="a-btn ghost" onClick={() => acciones.responder(q.id, "no")}>
+                          Rechazar
+                        </button>
+                        <button type="button" className="a-btn" onClick={() => acciones.responder(q.id, "ok")}>
+                          Aceptar
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            <Ejemplo>Solicitudes de ejemplo</Ejemplo>
+          </section>
+
+          <section className="a-sec" aria-labelledby="h-edit">
+            <h2 id="h-edit" className="a-h2">
+              Editar <em>perfil</em>
+            </h2>
+            <form
+              className="a-card"
+              onSubmit={(e) => {
+                e.preventDefault();
+                guardar();
+              }}
+            >
+              <label className="a-field" style={{ marginTop: 0 }}>
+                <span>Alias</span>
+                <input className="a-input" value={alias} onChange={(e) => setAlias(e.target.value)} placeholder="Cómo te verá la Gen H" maxLength={24} />
+              </label>
+              <label className="a-field">
+                <span>Ciudad</span>
+                <input className="a-input" value={ciudad} onChange={(e) => setCiudad(e.target.value)} placeholder="Desde dónde sales" />
+              </label>
+              <label className="a-field">
+                <span>Instagram</span>
+                <input className="a-input" value={ig} onChange={(e) => setIg(e.target.value)} placeholder="@tuusuario (solo si los dos aceptáis)" />
+              </label>
+              <label className="a-field">
+                <span>Modalidad preferida</span>
+                <select className="a-input" value={modo} onChange={(e) => setModo(e.target.value as PerfilT["modalidad"])}>
+                  {MODOS.map((m) => (
+                    <option key={m}>{m}</option>
+                  ))}
+                </select>
+              </label>
+              <button type="submit" className="a-btn full" style={{ marginTop: 20 }}>
+                Guardar
+              </button>
+              <p className="a-note">Por ahora tu perfil, tu test y tus entrenos viven en este navegador. Muy pronto, en tu cuenta.</p>
+            </form>
+          </section>
+
+          <section className="a-sec">
+            <Link href="/app/proximamente" className="a-btn ghost full">
+              <Icon n="rayo" size={18} /> Votar lo próximo
+            </Link>
+            <div className="a-sesion">
+              <span className="a-note">Has entrado como {email}</span>
+              <button type="button" className="a-link" onClick={() => salir()}>
+                Cerrar sesión
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <ShareSheet
+        open={share}
+        onClose={() => setShare(false)}
+        texto={`${p.alias || "Soy"} · ${forjado ? "Gen H" : GEN[gen].nombre} en Gen Hybrid. Naciste de un elemento: ¿cuál es el tuyo?`}
+      >
+        <div className="a-perfil-cromo" style={{ width: "min(280px, 70vw)" }}>
+          <CromoUser gen={gen} niveles={niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado} />
+        </div>
+      </ShareSheet>
+    </>
+  );
+}
+
+export default function Page() {
+  return (
+    <Ready cuenta="perfil">
+      <Perfil />
+    </Ready>
+  );
+}

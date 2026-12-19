@@ -2,7 +2,7 @@
 
 /* ==========================================================================
    Gen Hybrid · sistema visual
-   Archivo Expanded (titulares y texto) · JetBrains Mono (datos) · palabras clave en lima (<em>): Martian Mono ancha regular solo en el hero, Archivo en el resto
+   Archivo Expanded (titulares y texto) · JetBrains Mono (datos) · palabras clave en lima (<em>), también en Archivo · Martian Mono ancha solo en «HYBRID» del logo
    Regla de marca: ninguna línea de separación; las secciones se separan con espacio y fondos.
    ========================================================================== */
 
@@ -47,20 +47,10 @@ a {
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
-/* Palabra clave en lima. Por defecto con la letra de su texto (legible en tamaños pequeños);
-   en el titular del hero (.h-claim) pasa a Martian Mono ancha, ver más abajo. */
+/* Palabra clave en lima, siempre con la letra de su texto (Archivo en todos los titulares) */
 em {
   font-style: normal;
   color: var(--lime);
-}
-/* Martian Mono ancha y regular solo en el titular del hero, a la altura de las mayúsculas de Archivo
-   (su mayúscula es más alta que la de Archivo: .86em las iguala) */
-.h-claim em {
-  font-family: var(--font-martian), var(--mono);
-  font-weight: 400;
-  font-stretch: 112.5%;
-  font-size: 0.86em;
-  letter-spacing: 0;
 }
 .wrap {
   width: min(1320px, 100% - 32px);
@@ -324,12 +314,69 @@ main,
   line-height: 0.95;
   letter-spacing: -0.02em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
+/* Lanzamiento, justo debajo del logo: fecha y cuenta atrás.
+   Móvil: fecha a la izquierda y contador a la derecha. Escritorio: uno debajo del otro. */
 .hero-meta {
-  display: none;
-  color: var(--dim);
-  line-height: 1.9;
+  order: 0;
+  width: min(1320px, 100% - 32px);
+  margin: -6px auto 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hero-meta p {
   margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.cuenta {
+  display: flex;
+  gap: 6px;
+}
+.cuenta > span {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--lime) 13%, var(--bg));
+}
+.cuenta b,
+.hero-meta .cuenta-hoy {
+  font-family: var(--display);
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--lime);
+}
+.cuenta b {
+  font-size: 22px;
+}
+.cuenta small {
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+.hero-meta .cuenta-hoy {
+  font-size: 34px;
+  text-transform: uppercase;
+}
+@media (max-width: 599px) {
+  .hero-meta p span {
+    display: block;
+  }
+  .hero-meta .punto,
+  .hero-meta .acceso {
+    display: none;
+  }
 }
 
 @media (min-width: 900px) {
@@ -363,12 +410,13 @@ main,
   .hero-grid {
     position: relative;
     z-index: 2;
-    display: grid;
-    grid-template-rows: 1fr auto;
-    align-items: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 32px;
     height: 100%;
-    padding-top: 112px;
-    padding-bottom: 32px;
+    padding-top: 168px;
+    padding-bottom: 40px;
     pointer-events: none;
   }
   .hero-grid > * {
@@ -387,7 +435,29 @@ main,
     font-size: clamp(34px, 3.6vw, 58px);
   }
   .hero-meta {
-    display: block;
+    position: absolute;
+    top: 68px;
+    left: 0;
+    width: auto;
+    margin: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .cuenta {
+    gap: 8px;
+  }
+  .cuenta > span {
+    width: 68px;
+    height: 68px;
+    gap: 5px;
+    border-radius: 14px;
+  }
+  .cuenta b {
+    font-size: 32px;
+  }
+  .cuenta small {
+    font-size: 10px;
   }
   .choose {
     width: min(520px, 44%);
@@ -733,6 +803,25 @@ main,
   transform: scale(0);
   transition: transform 0.3s var(--ease);
 }
+/* Tarjetas estrechas: el selector cabe dentro del margen; si no, el texto baja de línea */
+@media (max-width: 1099px) {
+  .path {
+    padding: 12px;
+  }
+  .path small {
+    letter-spacing: 0;
+    gap: 4px;
+    white-space: normal;
+  }
+  .path .radio {
+    width: 18px;
+    height: 18px;
+  }
+  .path .radio::after {
+    width: 8px;
+    height: 8px;
+  }
+}
 .path:hover .radio::after {
   transform: scale(0.5);
 }
@@ -840,6 +929,7 @@ main section:not(.hero) {
   opacity: 0.35;
   filter: blur(4px);
   will-change: transform;
+  pointer-events: none;
 }
 .drift.d1 { left: 4%; top: 10%; }
 .drift.d2 { right: 4%; top: 6%; }
@@ -1712,13 +1802,6 @@ html.gate-lock body {
 .path b {
   text-transform: uppercase;
   letter-spacing: 0.01em;
-}
-
-/* «HÍBRIDA» con más fuerza: en la misma línea que «ES», más grande y con brillo lima */
-.h-claim em.h-hybrid {
-  font-size: 1.3em;
-  line-height: 0.8;
-  text-shadow: 0 0 28px color-mix(in srgb, var(--lime) 45%, transparent);
 }
 
 /* Móvil: el reflejo del cromo se ve siempre (no hay hover) y acompaña al giro */

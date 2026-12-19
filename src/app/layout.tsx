@@ -19,7 +19,7 @@ const mono = JetBrains_Mono({
   display: "swap",
 });
 
-// Martian Mono ancha (eje wdth a 112,5 %): «HYBRID» del logo y acento del titular del hero
+// Martian Mono ancha (eje wdth a 112,5 %): solo «HYBRID» del logo
 const martian = Martian_Mono({
   subsets: ["latin"],
   axes: ["wdth"],
