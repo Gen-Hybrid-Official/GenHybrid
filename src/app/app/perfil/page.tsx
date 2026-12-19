@@ -9,8 +9,9 @@ import { CromoUser } from "@/components/app/CromoUser";
 import { Icon } from "@/components/app/Icon";
 import { ShareSheet } from "@/components/app/Share";
 import { Ejemplo, GenBars, Pill, genStyle } from "@/components/app/ui";
+import { salir, useSesion } from "@/lib/app/auth";
 import { FGOAL, FOTO_EJEMPLO, RACES, RECIBIDAS } from "@/lib/app/data";
-import { diasForjados, estadoForja } from "@/lib/app/logic";
+import { diasForjados, esGenH, estadoForja, nivelesActuales } from "@/lib/app/logic";
 import { acciones, useApp, type Perfil as PerfilT } from "@/lib/app/store";
 
 const MODOS: NonNullable<PerfilT["modalidad"]>[] = ["Individual", "Parejas", "Relevos"];
@@ -36,6 +37,7 @@ function reducir(file: File): Promise<string> {
 
 function Perfil() {
   const s = useApp();
+  const { email } = useSesion();
   const p = s.perfil;
   const r = s.resultado;
   const [alias, setAlias] = useState(p.alias ?? "");
@@ -46,7 +48,8 @@ function Perfil() {
   const [share, setShare] = useState(false);
 
   const dias = diasForjados(s.entrenos);
-  const forjado = dias >= FGOAL;
+  const forjado = esGenH(s.entrenos);
+  const niveles = r ? nivelesActuales(r.niveles, s.entrenos) : null;
   const gen = r?.dominante ?? "viento";
   const mias = RACES.filter((x) => s.estados[x.id] === "voy" || s.estados[x.id] === "gustaria");
 
@@ -76,7 +79,7 @@ function Perfil() {
       <div className="a-two side">
         <section className="a-sec a-stick" style={{ marginTop: 8 }} aria-label="Tu cromo">
           <div className="a-perfil-cromo">
-            <CromoUser gen={gen} niveles={r?.niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado} etiqueta={forjado ? undefined : r ? "Gen dominante" : "Sin test aún"} />
+            <CromoUser gen={gen} niveles={niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado} etiqueta={forjado ? undefined : r ? "Gen dominante" : "Sin test aún"} />
           </div>
           <div className="a-row">
             <label className="a-file">
@@ -100,7 +103,7 @@ function Perfil() {
             </h2>
             {r ? (
               <div className="a-card">
-                <GenBars niveles={r.niveles} />
+                <GenBars niveles={nivelesActuales(r.niveles, s.entrenos)} base={r.niveles} />
                 <Link href="/app/origen" className="a-link" style={{ marginTop: 10 }}>
                   Repetir el test <Icon n="flecha" size={18} />
                 </Link>
@@ -116,7 +119,7 @@ function Perfil() {
             <Link href="/app/forja" className="a-card link a-special">
               <p className="mono a-kick">La Forja</p>
               <h2 id="h-pf" className="a-h2">
-                {Math.min(dias, FGOAL)}/{FGOAL} · {estadoForja(dias)}
+                {Math.min(dias, FGOAL)}/{FGOAL} · {estadoForja(s.entrenos)}
               </h2>
               <p className="a-link">
                 Ver mi reto de Reyes <Icon n="flecha" size={18} />
@@ -218,7 +221,7 @@ function Perfil() {
               <button type="submit" className="a-btn full" style={{ marginTop: 20 }}>
                 Guardar
               </button>
-              <p className="a-note">Por ahora tu perfil vive en este navegador. Muy pronto, en tu cuenta.</p>
+              <p className="a-note">Por ahora tu perfil, tu test y tus entrenos viven en este navegador. Muy pronto, en tu cuenta.</p>
             </form>
           </section>
 
@@ -226,6 +229,12 @@ function Perfil() {
             <Link href="/app/proximamente" className="a-btn ghost full">
               <Icon n="rayo" size={18} /> Votar lo próximo
             </Link>
+            <div className="a-sesion">
+              <span className="a-note">Has entrado como {email}</span>
+              <button type="button" className="a-link" onClick={() => salir()}>
+                Cerrar sesión
+              </button>
+            </div>
           </section>
         </div>
       </div>
@@ -236,7 +245,7 @@ function Perfil() {
         texto={`${p.alias || "Soy"} · ${forjado ? "Gen H" : GEN[gen].nombre} en Gen Hybrid. Naciste de un elemento: ¿cuál es el tuyo?`}
       >
         <div className="a-perfil-cromo" style={{ width: "min(280px, 70vw)" }}>
-          <CromoUser gen={gen} niveles={r?.niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado} />
+          <CromoUser gen={gen} niveles={niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado} />
         </div>
       </ShareSheet>
     </>
@@ -245,7 +254,7 @@ function Perfil() {
 
 export default function Page() {
   return (
-    <Ready>
+    <Ready cuenta="perfil">
       <Perfil />
     </Ready>
   );

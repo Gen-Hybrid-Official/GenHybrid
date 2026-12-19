@@ -174,4 +174,6 @@ export const TIPO_GEN: Record<TipoEntreno, GenKey | null> = {
   Otro: null,
 };
 export const LDUR = ["20 min", "30 min", "45 min", "60+ min"] as const;
+/** Cuánto sube un gen (escala 0–3) según la duración del entreno. */
+export const PUNTOS: Record<string, number> = { "20 min": 0.2, "30 min": 0.3, "45 min": 0.4, "60+ min": 0.5 };
 export const LFEEL = ["Suave", "Bien", "Duro"] as const;

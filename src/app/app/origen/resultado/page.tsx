@@ -47,11 +47,16 @@ function Resultado() {
           <p className="mono rol">{info.rol}</p>
           <p className="a-lead">{info.desc}</p>
           <p className="a-lead">
-            {info.enciende} Enciende los cuatro y serás <em>Gen H</em>: {FGOAL} entrenos en La Forja, antes de Reyes.
+            {info.enciende} Enciende los cuatro y serás <em>Gen H</em>: {FGOAL} entrenos en La Forja, con los cuatro tocados, antes de Reyes.
           </p>
           <div className="a-row">
-            <Link href="/app/forja" className="a-btn" onClick={() => acciones.entrarForja()}>
-              {dias ? `La Forja · ${estadoForja(dias)}` : "Entrar en La Forja"} <Icon n="flecha" size={18} />
+            {s.intro !== null && (
+              <Link href="/app/bienvenida" className="a-btn">
+                Seguir <Icon n="flecha" size={18} />
+              </Link>
+            )}
+            <Link href="/app/forja" className={`a-btn ${s.intro !== null ? "ghost" : ""}`} onClick={() => acciones.entrarForja()}>
+              {dias ? `La Forja · ${estadoForja(s.entrenos)}` : "Entrar en La Forja"} <Icon n="flecha" size={18} />
             </Link>
             <button type="button" className="a-btn ghost" onClick={() => setShare(true)}>
               <Icon n="compartir" size={18} /> Compartir mi gen
@@ -68,6 +73,7 @@ function Resultado() {
           <div className="a-card">
             <GenBars niveles={r.niveles} />
           </div>
+          <p className="a-note">Así saliste del test. Cada entreno de La Forja hace crecer un gen: lo verás en Inicio y en tu cromo.</p>
           <p className="a-note">Es una orientación para elegir carrera, no una evaluación médica. Si tienes dudas sobre tu salud, consulta a un profesional.</p>
         </section>
 
@@ -113,7 +119,7 @@ function Resultado() {
 
 export default function Page() {
   return (
-    <Ready>
+    <Ready cuenta="origen">
       <Resultado />
     </Ready>
   );

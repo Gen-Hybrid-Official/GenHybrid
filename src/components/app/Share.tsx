@@ -51,8 +51,7 @@ export function StoryCarrera({ r, gen }: { r: Carrera; gen: GenKey }) {
   );
 }
 
-export function StoryForja({ dias, dia, gen, rango, cuenta }: { dias: number; dia: number; gen: GenKey; rango: string; cuenta: Record<GenKey, number> }) {
-  const forjado = dias >= FGOAL;
+export function StoryForja({ forjado, dias, dia, gen, rango, cuenta }: { forjado: boolean; dias: number; dia: number; gen: GenKey; rango: string; cuenta: Record<GenKey, number> }) {
   return (
     <Story
       gen={forjado ? "h" : gen}

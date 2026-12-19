@@ -3,7 +3,7 @@ import { GEN } from "@/components/landing/data";
 import { GEN_ORDER } from "@/lib/app/data";
 import { estadoGen } from "@/lib/app/logic";
 import type { Niveles } from "@/lib/app/store";
-import { genStyle } from "./ui";
+import { Subida, genStyle } from "./ui";
 
 const R = 42;
 const HUECO = 12; // grados entre cuartos (los extremos son redondeados)
@@ -46,8 +46,8 @@ export function GenRing({ niveles }: { niveles: Niveles }) {
   );
 }
 
-/** Leyenda del círculo: icono, nombre y estado de cada gen. */
-export function GenLeyenda({ niveles }: { niveles: Niveles }) {
+/** Leyenda del círculo: icono, nombre, estado y lo que ha subido desde el test. */
+export function GenLeyenda({ niveles, base }: { niveles: Niveles; base: Niveles }) {
   return (
     <ul className="a-ring-l">
       {GEN_ORDER.map((k) => (
@@ -56,6 +56,7 @@ export function GenLeyenda({ niveles }: { niveles: Niveles }) {
           <span>
             <b>{GEN[k].nombre}</b>
             {estadoGen(niveles[k]).t}
+            <Subida de={base[k]} a={niveles[k]} />
           </span>
         </li>
       ))}

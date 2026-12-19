@@ -10,6 +10,7 @@ import { ShareSheet, StoryCarrera } from "@/components/app/Share";
 import { Chips, Ejemplo, Pill, Sheet, genStyle } from "@/components/app/ui";
 import { FRENOS, PEOPLE, RACES, SEEKS, type Busca, type Persona } from "@/lib/app/data";
 import { diasHasta, hoy } from "@/lib/app/logic";
+import { pedirCuenta, useSesion } from "@/lib/app/auth";
 import { acciones, useApp, type EstadoCarrera } from "@/lib/app/store";
 
 const ESTADOS: [EstadoCarrera, string][] = [
@@ -30,8 +31,41 @@ function gente(id: string): Persona[] {
   return [0, 1, 2, 3, 4, 5].map((k) => PEOPLE[(i * 2 + k) % PEOPLE.length]);
 }
 
+/** Sala sin cuenta: siluetas difuminadas. No lleva datos de nadie, así que no hay nada que destapar. */
+function SalaCerrada() {
+  return (
+    <div className="a-cerrada">
+      <ul className="a-people" aria-hidden="true">
+        {(["viento", "fuego", "agua", "tierra"] as const).map((g) => (
+          <li key={g} className="a-person" style={genStyle(g)}>
+            <span className="av">
+              <GenIcon k={g} />
+            </span>
+            <div>
+              <p className="nm">Gen Hybrid</p>
+              <p className="ps">Regístrate para verlo</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className="a-cerrada-cta">
+        <Icon n="candado" size={24} />
+        <p className="a-h3">¿Quién va contigo?</p>
+        <p className="a-lead">Regístrate para ver la sala: quién se apunta, de dónde sale y qué busca.</p>
+        <button type="button" className="a-btn" onClick={() => pedirCuenta({ motivo: "batalla", modo: "crear" })}>
+          Crear mi cuenta
+        </button>
+        <button type="button" className="a-link" onClick={() => pedirCuenta({ motivo: "batalla", modo: "entrar" })}>
+          Ya tengo cuenta
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function CarreraView({ id }: { id: string }) {
   const s = useApp();
+  const fuera = useSesion().estado !== "dentro";
   const r = RACES.find((x) => x.id === id)!;
   const [busca, setBusca] = useState<"Todas" | Busca>("Todas");
   const [share, setShare] = useState(false);
@@ -69,16 +103,18 @@ export function CarreraView({ id }: { id: string }) {
       <div className="a-two">
         <div className="a-stick">
           <section className="a-sec" aria-labelledby="h-estado">
-            <div className="a-count" style={{ marginTop: 0 }}>
-              <b>{van}</b>
-              <span className="a-h3">de la Gen H van</span>
-            </div>
+            {!fuera && (
+              <div className="a-count" style={{ marginTop: 0 }}>
+                <b>{van}</b>
+                <span className="a-h3">de la Gen H van</span>
+              </div>
+            )}
             <h2 id="h-estado" className="mono a-kick" style={{ marginTop: 18 }}>
               ¿Y tú?
             </h2>
             <div className="a-states" role="group" aria-label="Tu estado en esta carrera">
               {ESTADOS.map(([k, t]) => (
-                <button key={k} type="button" className="a-chip" aria-pressed={st === k} onClick={() => acciones.marcarCarrera(id, k)}>
+                <button key={k} type="button" className="a-chip" aria-pressed={st === k} onClick={() => (fuera ? pedirCuenta({ motivo: "batalla", modo: "crear" }) : acciones.marcarCarrera(id, k))}>
                   {t}
                 </button>
               ))}
@@ -110,6 +146,10 @@ export function CarreraView({ id }: { id: string }) {
           <p className="a-lead" style={{ marginTop: 0, marginBottom: 14 }}>
             Quién va, desde dónde y qué busca. El contacto se abre solo si los dos aceptáis.
           </p>
+          {fuera ? (
+            <SalaCerrada />
+          ) : (
+            <>
           <Chips label="Filtrar por lo que buscan" options={["Todas", ...SEEKS] as const} value={busca} onChange={setBusca} />
           <ul className="a-people" style={{ listStyle: "none", padding: 0 }}>
             {lista.length ? (
@@ -158,6 +198,8 @@ export function CarreraView({ id }: { id: string }) {
             )}
           </ul>
           <Ejemplo>Personas y contactos de ejemplo</Ejemplo>
+            </>
+          )}
         </section>
       </div>
 

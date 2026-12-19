@@ -4,6 +4,7 @@
  * Estado de la webapp (fase 1): vive en el navegador (localStorage).
  *
  * Todo pasa por la interfaz `Repo` (cargar/guardar) y por las acciones de `acciones`.
+ * Cada cuenta tiene sus datos; sin cuenta no se guarda nada.
  * En la fase 2 se cambia `localRepo` por uno de Supabase (perfiles, resultados_test, entrenos,
  * estado_carrera, solicitudes, votos) sin tocar las pantallas.
  */
@@ -60,6 +61,8 @@ export type AppState = {
   entrenos: Entreno[];
   /** Ha entrado en el reto La Forja (aunque aún no tenga entrenos) */
   enForja: boolean;
+  /** Pantalla de la bienvenida por la que va; null = no está a medias */
+  intro: number | null;
   /** Solo demo: ver La Forja como si fuera el día N */
   diaSimulado: number | null;
 };
@@ -75,29 +78,39 @@ export const INITIAL: AppState = {
   votos: {},
   entrenos: [],
   enForja: false,
+  intro: null,
   diaSimulado: null,
 };
 
 /* ---------- Repositorio (cambiar por Supabase en la fase 2) ---------- */
 export interface Repo {
-  load(): AppState;
-  save(s: AppState): void;
+  load(cuenta: string): AppState;
+  save(cuenta: string, s: AppState): void;
 }
 
-const KEY = "genhybrid-app-v1";
+/** Clave de antes de que hubiera cuentas: la primera cuenta que entra en este navegador hereda esos datos. */
+const KEY_VIEJA = "genhybrid-app-v1";
+const key = (cuenta: string) => `${KEY_VIEJA}:${cuenta}`;
 
 export const localRepo: Repo = {
-  load() {
+  load(cuenta) {
     try {
-      const raw = localStorage.getItem(KEY);
+      let raw = localStorage.getItem(key(cuenta));
+      if (!raw) {
+        raw = localStorage.getItem(KEY_VIEJA);
+        if (raw) {
+          localStorage.setItem(key(cuenta), raw);
+          localStorage.removeItem(KEY_VIEJA);
+        }
+      }
       return raw ? { ...INITIAL, ...(JSON.parse(raw) as Partial<AppState>) } : INITIAL;
     } catch {
       return INITIAL;
     }
   },
-  save(s) {
+  save(cuenta, s) {
     try {
-      localStorage.setItem(KEY, JSON.stringify(s));
+      localStorage.setItem(key(cuenta), JSON.stringify(s));
     } catch {
       // Sin espacio (la foto puede ser grande): seguimos en memoria.
     }
@@ -106,17 +119,24 @@ export const localRepo: Repo = {
 
 /* ---------- Almacén en memoria + suscripción ---------- */
 const repo: Repo = localRepo;
-let state: AppState | null = null;
+let cuenta: string | null = null;
+let state: AppState = INITIAL;
 const listeners = new Set<() => void>();
 
-function current(): AppState {
-  if (state === null) state = repo.load();
-  return state;
+const current = () => state;
+
+/** La llama auth.ts al entrar, salir o cambiar de cuenta. */
+export function cambiarCuenta(id: string | null) {
+  if (id === cuenta) return;
+  cuenta = id;
+  state = id ? repo.load(id) : INITIAL;
+  listeners.forEach((l) => l());
 }
 
 function set(fn: (s: AppState) => AppState) {
-  state = fn(current());
-  repo.save(state);
+  if (!cuenta) return;
+  state = fn(state);
+  repo.save(cuenta, state);
   listeners.forEach((l) => l());
 }
 
@@ -124,8 +144,8 @@ function subscribe(l: () => void) {
   listeners.add(l);
   // Otras pestañas
   const onStorage = (e: StorageEvent) => {
-    if (e.key === KEY) {
-      state = repo.load();
+    if (cuenta && e.key === key(cuenta)) {
+      state = repo.load(cuenta);
       l();
     }
   };
@@ -186,6 +206,9 @@ export const acciones = {
       else votos[id] = true;
       return { ...s, votos };
     });
+  },
+  ponerIntro(paso: number | null) {
+    set((s) => ({ ...s, intro: paso }));
   },
   entrarForja() {
     set((s) => ({ ...s, enForja: true }));

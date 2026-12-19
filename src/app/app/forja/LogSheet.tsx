@@ -5,11 +5,11 @@ import { GEN } from "@/components/landing/data";
 import { Icon } from "@/components/app/Icon";
 import { Chips, Sheet, genStyle } from "@/components/app/ui";
 import { LDUR, LFEEL, LTYPES, SPECIAL, TIPO_GEN, type TipoEntreno } from "@/lib/app/data";
-import { conteoGenes, corta, dkey, fdia, genDeEntreno } from "@/lib/app/logic";
+import { conteoGenes, NIVEL_MAX, corta, dkey, fdia, enCien, genDeEntreno, nivelesActuales, puntosEntreno } from "@/lib/app/logic";
 import { acciones, useApp, type Entreno } from "@/lib/app/store";
 
 /** Hoja de registro de un entreno: día, tipo (enciende un gen), duración y sensación. */
-export function LogSheet({ open, onClose, idx, onSaved }: { open: boolean; onClose: () => void; idx: number; onSaved: (dias: number) => void }) {
+export function LogSheet({ open, onClose, idx, onSaved }: { open: boolean; onClose: () => void; idx: number; onSaved: (entrenos: Pick<Entreno, "dia" | "gen">[]) => void }) {
   return (
     <Sheet open={open} onClose={onClose} title="Registrar entreno">
       <LogForm key={String(open)} idx={idx} onClose={onClose} onSaved={onSaved} />
@@ -17,7 +17,7 @@ export function LogSheet({ open, onClose, idx, onSaved }: { open: boolean; onClo
   );
 }
 
-function LogForm({ idx, onClose, onSaved }: { idx: number; onClose: () => void; onSaved: (dias: number) => void }) {
+function LogForm({ idx, onClose, onSaved }: { idx: number; onClose: () => void; onSaved: (entrenos: Pick<Entreno, "dia" | "gen">[]) => void }) {
   const s = useApp();
   const [dia, setDia] = useState(dkey(fdia(idx)));
   const [tipo, setTipo] = useState<TipoEntreno | null>(null);
@@ -26,15 +26,18 @@ function LogForm({ idx, onClose, onSaved }: { idx: number; onClose: () => void; 
   const [foto, setFoto] = useState(false);
   const sp = SPECIAL[dia];
   const tipos = LTYPES.filter((t) => t !== "Reto del día" || sp);
-  const gen = tipo ? genDeEntreno(tipo, s.resultado?.niveles ?? null, conteoGenes(s.entrenos)) : null;
+  const niveles = nivelesActuales(s.resultado?.niveles ?? null, s.entrenos);
+  const gen = tipo ? genDeEntreno(tipo, niveles, conteoGenes(s.entrenos)) : null;
+  // Cuánto sube el gen con este entreno, en la escala del cromo (0–100)
+  const antes = gen ? enCien(niveles[gen]) : 0;
+  const despues = gen && dur ? enCien(Math.min(NIVEL_MAX, niveles[gen] + puntosEntreno(dur))) : antes;
   const ok = tipo && dur && sens && gen;
 
   const guardar = () => {
     if (!ok) return;
     const e: Omit<Entreno, "id"> = { dia, tipo, gen, duracion: dur, sensacion: sens, foto };
-    const dias = new Set([...s.entrenos.map((x) => x.dia), dia]).size;
     acciones.registrarEntreno(e);
-    onSaved(dias);
+    onSaved([...s.entrenos, e]);
   };
 
   return (
@@ -76,6 +79,7 @@ function LogForm({ idx, onClose, onSaved }: { idx: number; onClose: () => void; 
         <p className="a-note" style={genStyle(gen)} aria-live="polite">
           Enciende <b style={{ color: "var(--k)" }}>{GEN[gen].nombre}</b>
           {TIPO_GEN[tipo!] ? "." : ", tu gen más bajo."}
+          {dur && (despues > antes ? ` Sube de ${antes} a ${despues}.` : " Ya lo tienes al máximo.")}
         </p>
       )}
 

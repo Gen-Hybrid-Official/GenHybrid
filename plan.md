@@ -7,7 +7,7 @@ Cada tarea se hace en una rama propia (`tarea/nombre-corto`) y termina en un PR 
 | # | Tarea | Responsable | Estado |
 |---|-------|-------------|--------|
 | 0 | Base del proyecto (Next.js + Supabase + Vercel) | Sergio | Hecho |
-| 1 | Auth con Supabase (registro e inicio de sesión) | | Por hacer |
+| 1 | Auth con Supabase (registro e inicio de sesión) | Sofía (pantallas) y Sergio (Supabase) | Pantallas hechas; falta activarlo en Supabase |
 | 2 | Origen: test inicial, gen dominante y cromo (nivel de cada gen) | Sofía | Fase 1 hecha (en el navegador) |
 | 3 | Forja: reto de 10 entrenos en 17 días, registro de entrenos y cromo Gen H al completarlo | Sofía | Fase 1 hecha (en el navegador) |
 | 4 | Batalla + Sala: calendario unificado de carreras y, en cada una, quién va / busca compañía / duda | Sofía | Fase 1 hecha (en el navegador) |
@@ -21,5 +21,7 @@ Cada tarea se hace en una rama propia (`tarea/nombre-corto`) y termina en un PR 
 - main protegida: solo entra código por PR con una aprobación.
 - Lista de espera: tabla `waitlist` solo con inserción pública (RLS), sin lectura desde la web. La columna `entorno` separa las altas de prueba (preview) de las reales (production).
 - Webapp en `/app` (rama `sofia/webapp`). Fase 1: todo el estado en el navegador (`src/lib/app/store.ts`, localStorage) detrás de la interfaz `Repo`. Personas, contadores y solicitudes son de ejemplo y lo dicen en pantalla.
-- Fase 2 de la webapp: Auth de Supabase por enlace de email y tablas `perfiles`, `resultados_test`, `entrenos`, `estado_carrera`, `solicitudes` y `votos` con RLS y migraciones; cambiar `localRepo` por un repo de Supabase.
-- Sistema de genes: run→Viento, erg→Agua, mus→Tierra, str→Fuego. El test da el gen dominante (empate: orden Viento, Agua, Tierra, Fuego). Gen H no es resultado del test: es la meta de La Forja (10 entrenos). Rangos de La Forja: Incandescente, En el yunque, Rescoldo.
+- Cuenta: correo y contraseña con Supabase Auth (`src/lib/app/auth.ts`). Sin cuenta se ven Inicio, Batalla y lo básico de cada carrera; Origen, La Forja, Perfil, marcar carrera y votar piden registro. Tras crear la cuenta, bienvenida de 4 pantallas (`/app/bienvenida`). Sin claves de Supabase y solo en desarrollo, la cuenta es simulada.
+- Niveles de los genes: test (0–3) + entrenos (20 min +0,2 · 30 +0,3 · 45 +0,4 · 60+ +0,5), tope 3. El gen dominante es siempre el del test. Gen H: 10 días de entreno y al menos un entreno de cada gen.
+- Fase 2 de la webapp: tablas `perfiles`, `resultados_test`, `entrenos`, `estado_carrera`, `solicitudes` y `votos` con RLS y migraciones; cambiar `localRepo` por un repo de Supabase.
+- Sistema de genes: run→Viento, erg→Agua, mus→Tierra, str→Fuego. El test da el gen dominante (empate: orden Viento, Agua, Tierra, Fuego). Gen H no es resultado del test: es la meta de La Forja (10 entrenos y los cuatro genes tocados). Rangos de La Forja: Incandescente, En el yunque, Rescoldo.

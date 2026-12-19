@@ -11,7 +11,7 @@ import { QS } from "@/lib/app/data";
 import { dkey, hoy, puntuar, type Respuestas } from "@/lib/app/logic";
 import { acciones } from "@/lib/app/store";
 
-/** Test de Origen: una pregunta por pantalla, sin registro. */
+/** Test de Origen: una pregunta por pantalla. Pide cuenta. */
 function Origen() {
   const router = useRouter();
   const [i, setI] = useState(0);
@@ -24,6 +24,9 @@ function Origen() {
   const terminar = (resp: Respuestas) => {
     acciones.guardarResultado(puntuar(resp, dkey(hoy())));
     router.push("/app/origen/resultado");
+    // Next conserva el estado al navegar: se limpia para que «Repetir el test» empiece de cero
+    setI(0);
+    setA({});
   };
   const avanzar = (resp: Respuestas) => {
     if (ultima) terminar(resp);
@@ -99,7 +102,7 @@ function Origen() {
 
 export default function Page() {
   return (
-    <Ready>
+    <Ready cuenta="origen">
       <Origen />
     </Ready>
   );

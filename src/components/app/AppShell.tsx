@@ -4,13 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { HybridMark } from "@/components/HybridMark";
+import { pedirCuenta, useSesion, type Motivo } from "@/lib/app/auth";
 import { useApp, useReady } from "@/lib/app/store";
+import { CuentaSheet, SinCuenta } from "./Cuenta";
 import { Icon, type IconName } from "./Icon";
 
-const TABS: { href: string; t: string; i: IconName }[] = [
+const TABS: { href: string; t: string; i: IconName; /** Sin cuenta, pide registro en vez de navegar */ pide?: Motivo }[] = [
   { href: "/app", t: "Inicio", i: "inicio" },
-  { href: "/app/origen", t: "Origen", i: "origen" },
-  { href: "/app/forja", t: "Forja", i: "forja" },
+  { href: "/app/origen", t: "Origen", i: "origen", pide: "origen" },
+  { href: "/app/forja", t: "Forja", i: "forja", pide: "forja" },
   { href: "/app/batalla", t: "Batalla", i: "batalla" },
   { href: "/app/perfil", t: "Perfil", i: "perfil" },
 ];
@@ -24,6 +26,7 @@ function activa(path: string, href: string) {
 function Tabs({ className, label }: { className: string; label: string }) {
   const path = usePathname();
   const { resultado } = useApp();
+  const { estado } = useSesion();
   return (
     <nav className={className} aria-label={label}>
       {TABS.map((t) => {
@@ -31,7 +34,16 @@ function Tabs({ className, label }: { className: string; label: string }) {
         // Con el test hecho, Origen lleva a tu resultado
         const href = t.href === "/app/origen" && resultado ? "/app/origen/resultado" : t.href;
         return (
-          <Link key={t.href} href={href} aria-current={on ? "page" : undefined}>
+          <Link
+            key={t.href}
+            href={href}
+            aria-current={on ? "page" : undefined}
+            onClick={(e) => {
+              if (!t.pide || estado !== "fuera") return;
+              e.preventDefault();
+              pedirCuenta({ motivo: t.pide, destino: href, modo: "crear" });
+            }}
+          >
             <Icon n={t.i} />
             <span>{t.t}</span>
           </Link>
@@ -58,15 +70,18 @@ function TabsFallback({ className }: { className: string }) {
 /**
  * Las pantallas leen localStorage y la fecha: solo se pintan en el navegador.
  * Va dentro de cada página (no en el layout) para que Next pueda validar la navegación instantánea.
+ * Con `cuenta`, quien no ha entrado ve la invitación a registrarse en lugar de la pantalla.
  */
-export function Ready({ children }: { children: ReactNode }) {
+export function Ready({ children, cuenta }: { children: ReactNode; cuenta?: "perfil" | "origen" | "forja" }) {
   const ready = useReady();
-  if (!ready)
+  const { estado } = useSesion();
+  if (!ready || estado === "cargando")
     return (
       <div className="a-loading" role="status">
         <span className="mono">Encendiendo…</span>
       </div>
     );
+  if (cuenta && estado === "fuera") return <SinCuenta motivo={cuenta} destino={`/app/${cuenta}`} />;
   return <>{children}</>;
 }
 
@@ -96,6 +111,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <Suspense fallback={<TabsFallback className="a-tabs" />}>
         <Tabs className="a-tabs" label="Navegación inferior" />
       </Suspense>
+      <CuentaSheet />
     </div>
   );
 }

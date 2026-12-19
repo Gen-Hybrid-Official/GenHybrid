@@ -4,10 +4,12 @@ import { Ready } from "@/components/app/AppShell";
 import { Icon } from "@/components/app/Icon";
 import { Ejemplo, Pill } from "@/components/app/ui";
 import { FEATS } from "@/lib/app/data";
+import { pedirCuenta, useSesion } from "@/lib/app/auth";
 import { acciones, useApp } from "@/lib/app/store";
 
 function Proximamente() {
   const s = useApp();
+  const fuera = useSesion().estado !== "dentro";
   return (
     <>
       <section className="a-head" aria-labelledby="h-prox">
@@ -31,7 +33,7 @@ function Proximamente() {
                 <span className="dim">
                   <b style={{ color: "var(--ink)" }}>{f.n + (v ? 1 : 0)}</b> lo quieren
                 </span>
-                <button type="button" className={`a-btn ${v ? "" : "ghost"}`} aria-pressed={v} onClick={() => acciones.votar(f.id)}>
+                <button type="button" className={`a-btn ${v ? "" : "ghost"}`} aria-pressed={v} onClick={() => (fuera ? pedirCuenta({ motivo: "voto", modo: "crear" }) : acciones.votar(f.id))}>
                   {v ? (
                     <>
                       <Icon n="check" size={18} /> Apuntado

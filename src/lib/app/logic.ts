@@ -3,7 +3,7 @@
  * Nada aquí lee la fecha por su cuenta: quien llama pasa `hoy` (solo en el navegador).
  */
 import {
-  FDAYS, FGOAL, FSTART, FTEMPLE, GEN_ORDER, MONTHS, NEAR, QS, RACES, TIPO_GEN,
+  FDAYS, FGOAL, FSTART, FTEMPLE, GEN_ORDER, MONTHS, NEAR, PUNTOS, QS, RACES, TIPO_GEN,
   type Carrera, type GenKey, type RangoKey, type TipoEntreno,
 } from "./data";
 import type { Entreno, Niveles, Resultado } from "./store";
@@ -55,14 +55,33 @@ export function estadoGen(v: number): { k: "apagado" | "chispa" | "encendido"; t
   return { k: "encendido", t: "Encendido", d: "Listo" };
 }
 
-/** Gen más bajo según el test y lo que ya has encendido en La Forja. */
-export function genMasBajo(niveles: Niveles | null, conteo: Record<GenKey, number>): GenKey {
-  const base = niveles ?? { viento: 0, agua: 0, tierra: 0, fuego: 0 };
-  return [...GEN_ORDER].sort((a, b) => conteo[a] - conteo[b] || base[a] - base[b])[0];
+/** Nivel máximo de un gen (los niveles van de 0 a 3). */
+export const NIVEL_MAX = 3;
+
+/** Lo que suma un entreno a su gen, según su duración. La sensación no cuenta: no premiamos pasarse. */
+export const puntosEntreno = (duracion: string) => PUNTOS[duracion] ?? 0;
+
+/**
+ * Nivel actual de cada gen: lo que dijo el test más lo que suman tus entrenos, con tope.
+ * El test no se toca: tu gen de origen es siempre el mismo.
+ */
+export function nivelesActuales(base: Niveles | null, e: Entreno[]): Niveles {
+  const n: Niveles = { viento: 0, agua: 0, tierra: 0, fuego: 0, ...base };
+  e.forEach((x) => (n[x.gen] += puntosEntreno(x.duracion)));
+  GEN_ORDER.forEach((g) => (n[g] = Math.min(NIVEL_MAX, n[g])));
+  return n;
 }
 
-export function genDeEntreno(tipo: TipoEntreno, niveles: Niveles | null, conteo: Record<GenKey, number>): GenKey {
-  return TIPO_GEN[tipo] ?? genMasBajo(niveles, conteo);
+/** Nivel de 0 a 100, como se ve en el cromo. */
+export const enCien = (v: number) => Math.round((v / NIVEL_MAX) * 100);
+
+/** Gen más bajo ahora mismo. Si hay empate, el que menos entrenos lleva. */
+export function genMasBajo(actuales: Niveles, conteo: Record<GenKey, number>): GenKey {
+  return [...GEN_ORDER].sort((a, b) => actuales[a] - actuales[b] || conteo[a] - conteo[b])[0];
+}
+
+export function genDeEntreno(tipo: TipoEntreno, actuales: Niveles, conteo: Record<GenKey, number>): GenKey {
+  return TIPO_GEN[tipo] ?? genMasBajo(actuales, conteo);
 }
 
 /* ---------- Recomendación de carreras ---------- */
@@ -109,11 +128,25 @@ export function forjaAhora(simulado: number | null, hoyD: Date) {
 }
 
 /** Días distintos con entreno: es lo que cuenta para el reto (un entreno al día). */
-export const diasForjados = (e: Entreno[]) => new Set(e.map((x) => x.dia)).size;
+export const diasForjados = (e: Pick<Entreno, "dia">[]) => new Set(e.map((x) => x.dia)).size;
 
-export const estadoForja = (k: number) => (k >= FGOAL ? "Forjado" : k >= FTEMPLE ? "Templado" : "En forja");
+/** Genes que aún no tienen ningún entreno. */
+export function genesSinEntrenar(e: Pick<Entreno, "gen">[]): GenKey[] {
+  const c = conteoGenes(e);
+  return GEN_ORDER.filter((g) => !c[g]);
+}
 
-export function conteoGenes(e: Entreno[]): Record<GenKey, number> {
+/** Gen H: 10 días de entreno y, al menos, un entreno de cada gen. */
+export const esGenH = (e: Pick<Entreno, "dia" | "gen">[]) => diasForjados(e) >= FGOAL && genesSinEntrenar(e).length === 0;
+
+export function estadoForja(e: Entreno[]): string {
+  const k = diasForjados(e);
+  if (esGenH(e)) return "Forjado";
+  if (k >= FGOAL) return "Casi forjado";
+  return k >= FTEMPLE ? "Templado" : "En forja";
+}
+
+export function conteoGenes(e: Pick<Entreno, "gen">[]): Record<GenKey, number> {
   const c = { viento: 0, agua: 0, tierra: 0, fuego: 0 };
   e.forEach((x) => c[x.gen]++);
   return c;

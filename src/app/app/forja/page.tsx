@@ -12,9 +12,9 @@ import { ShareSheet, StoryForja } from "@/components/app/Share";
 import { Ejemplo, genStyle } from "@/components/app/ui";
 import { FDAYS, FGOAL, FTEMPLE, GENH_N, RANKS, SPECIAL, type GenKey, type RangoKey } from "@/lib/app/data";
 import {
-  conteoGenes, corta, diasForjados, dkey, estadoForja, fdia, forjaAhora, hoy, mediaGenH, parseD, rango,
+  conteoGenes, corta, diasForjados, dkey, enCien, esGenH, estadoForja, genesSinEntrenar, fdia, forjaAhora, hoy, mediaGenH, nivelesActuales, parseD, rango,
 } from "@/lib/app/logic";
-import { acciones, useApp } from "@/lib/app/store";
+import { acciones, useApp, type Entreno } from "@/lib/app/store";
 import { LogSheet } from "./LogSheet";
 
 const WK = ["L", "M", "X", "J", "V", "S", "D"];
@@ -26,7 +26,7 @@ function Forja() {
 
   const f = forjaAhora(s.diaSimulado, hoy());
   const k = diasForjados(s.entrenos);
-  const estado = estadoForja(k);
+  const estado = estadoForja(s.entrenos);
   const rk = rango(k, f.idx);
   const R = RANKS[rk];
   const cur = fdia(f.idx);
@@ -36,7 +36,9 @@ function Forja() {
   const hoyHecho = s.entrenos.some((e) => e.dia === ck);
   const cuenta = conteoGenes(s.entrenos);
   const dom: GenKey = s.resultado?.dominante ?? "viento";
-  const forjado = k >= FGOAL;
+  const forjado = esGenH(s.entrenos);
+  const faltan = genesSinEntrenar(s.entrenos);
+  const niveles = nivelesActuales(s.resultado?.niveles ?? null, s.entrenos);
   const mins = s.entrenos.reduce((a, e) => a + (parseInt(e.duracion) || 0), 0);
   const totalGenH = Math.round(GENH_N * mediaGenH(f.idx)) + s.entrenos.length;
   const dist: Record<RangoKey, number> = { incandescente: 23, yunque: 56, rescoldo: 34 };
@@ -47,9 +49,10 @@ function Forja() {
   [...s.entrenos].sort((a, b) => a.dia.localeCompare(b.dia)).forEach((e) => porDia.has(e.dia) || porDia.set(e.dia, e.gen));
   const segs = [...porDia.values()];
 
-  const guardado = (despues: number) => {
+  const guardado = (nuevos: Pick<Entreno, "dia" | "gen">[]) => {
     setLog(false);
-    if (despues !== k && (despues === FTEMPLE || despues === FGOAL)) setShare(despues === FGOAL ? "¡Forjado!" : "¡Templado!");
+    if (!forjado && esGenH(nuevos)) setShare("¡Forjado!");
+    else if (k < FTEMPLE && diasForjados(nuevos) === FTEMPLE) setShare("¡Templado!");
   };
 
   return (
@@ -98,15 +101,19 @@ function Forja() {
           <span className="st">{estado}</span>
         </div>
         <p className="a-note">
-          Del 21 de diciembre al 6 de enero. Cuenta un entreno al día. Con {FTEMPLE} quedas templado; con {FGOAL}, forjado y con tu cromo
-          del Gen H.
+          Del 21 de diciembre al 6 de enero. Cuenta un entreno al día. Con {FTEMPLE} quedas templado; con {FGOAL} y los
+          cuatro genes tocados, forjado y con tu cromo del Gen H.
+          {!forjado && k >= FGOAL && ` Te falta un entreno de ${faltan.map((g) => GEN[g].nombre).join(" y otro de ")}.`}
         </p>
-        <div className="a-genct" aria-label="Entrenos por gen">
+        <div className="a-genct" aria-label="Nivel de cada gen y entrenos">
           {GENES.map((g) => (
             <div key={g.k} className={cuenta[g.k] ? "on" : ""} style={genStyle(g.k)}>
               <GenIcon k={g.k} />
-              <b>{cuenta[g.k]}</b>
+              <b>{enCien(niveles[g.k])}</b>
               {g.nombre}
+              <span className="mono">
+                {cuenta[g.k]} {cuenta[g.k] === 1 ? "entreno" : "entrenos"}
+              </span>
             </div>
           ))}
         </div>
@@ -251,7 +258,7 @@ function Forja() {
               </div>
               <div>
                 <b>{Math.max(0, FGOAL - k)}</b>
-                {forjado ? "¡hecho!" : "para forjarte"}
+                {k >= FGOAL ? "¡hecho!" : "para forjarte"}
               </div>
             </div>
             {s.entrenos.length > 0 && (
@@ -324,7 +331,7 @@ function Forja() {
         texto={`Día ${f.idx + 1} de La Forja: llevo ${Math.min(k, FGOAL)} de ${FGOAL} entrenos. ${estado}. Gen Hybrid.`}
       >
         {share && <p className="a-h2" style={{ color: "var(--lime)", textAlign: "center" }}>{share}</p>}
-        <StoryForja dias={k} dia={f.idx + 1} gen={dom} rango={R.n} cuenta={cuenta} />
+        <StoryForja forjado={forjado} dias={k} dia={f.idx + 1} gen={dom} rango={R.n} cuenta={cuenta} />
       </ShareSheet>
     </>
   );
@@ -332,7 +339,7 @@ function Forja() {
 
 export default function Page() {
   return (
-    <Ready>
+    <Ready cuenta="forja">
       <Forja />
     </Ready>
   );
