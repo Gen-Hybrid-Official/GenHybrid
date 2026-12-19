@@ -79,19 +79,19 @@ export function Landing({ camino }: { camino: Camino | null }) {
         <section className="hero">
           <HeroCylinder initial={inicio} />
           <div className="wrap hero-grid">
+            <p className="hero-meta mono">
+              Lanzamiento · Dom 20.12
+              <br />
+              Acceso gratis · Lista de espera
+            </p>
             <div className="hero-top">
               <h1 className="h-claim">
                 La naturaleza
                 <br />
                 no elige.
                 <br />
-                Es <em className="h-hybrid">híbrida.</em>
+                Es <em>híbrida.</em>
               </h1>
-              <p className="hero-meta mono">
-                Lanzamiento · Dom 20.12
-                <br />
-                Acceso gratis · Lista de espera
-              </p>
             </div>
             <div className="choose">
               {camino ? (
@@ -99,10 +99,7 @@ export function Landing({ camino }: { camino: Camino | null }) {
                   Tu camino: <b>{c.etiqueta}</b> · <Link href="/">Cambiar</Link>
                 </p>
               ) : (
-                <div className="gate-title">
-                  <p className="choose-title">Elige tu camino</p>
-                  <p className="mono">Para seguir, dinos si ya has competido</p>
-                </div>
+                <p className="mono">Elige tu camino para seguir</p>
               )}
               <div className="paths">
                 <Link className={`path${camino === "primera" ? " sel" : ""}`} href="/primera#manifiesto">
