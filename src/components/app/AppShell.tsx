@@ -5,13 +5,13 @@ import { usePathname } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { HybridMark } from "@/components/HybridMark";
 import { pedirCuenta, useSesion, type Motivo } from "@/lib/app/auth";
-import { useApp, useReady } from "@/lib/app/store";
+import { useApp, usePendiente, useReady } from "@/lib/app/store";
 import { CuentaSheet, SinCuenta } from "./Cuenta";
 import { Icon, type IconName } from "./Icon";
 
 const TABS: { href: string; t: string; i: IconName; /** Sin cuenta, pide registro en vez de navegar */ pide?: Motivo }[] = [
   { href: "/app", t: "Inicio", i: "inicio" },
-  { href: "/app/origen", t: "Origen", i: "origen", pide: "origen" },
+  { href: "/app/origen", t: "Origen", i: "origen" },
   { href: "/app/forja", t: "Forja", i: "forja", pide: "forja" },
   { href: "/app/batalla", t: "Batalla", i: "batalla" },
   { href: "/app/perfil", t: "Perfil", i: "perfil" },
@@ -26,13 +26,14 @@ function activa(path: string, href: string) {
 function Tabs({ className, label }: { className: string; label: string }) {
   const path = usePathname();
   const { resultado } = useApp();
+  const pendiente = usePendiente();
   const { estado } = useSesion();
   return (
     <nav className={className} aria-label={label}>
       {TABS.map((t) => {
         const on = activa(path, t.href);
         // Con el test hecho, Origen lleva a tu resultado
-        const href = t.href === "/app/origen" && resultado ? "/app/origen/resultado" : t.href;
+        const href = t.href === "/app/origen" && (resultado || pendiente) ? "/app/origen/resultado" : t.href;
         return (
           <Link
             key={t.href}
@@ -72,7 +73,7 @@ function TabsFallback({ className }: { className: string }) {
  * Va dentro de cada página (no en el layout) para que Next pueda validar la navegación instantánea.
  * Con `cuenta`, quien no ha entrado ve la invitación a registrarse en lugar de la pantalla.
  */
-export function Ready({ children, cuenta }: { children: ReactNode; cuenta?: "perfil" | "origen" | "forja" }) {
+export function Ready({ children, cuenta }: { children: ReactNode; cuenta?: "perfil" | "forja" }) {
   const ready = useReady();
   const { estado } = useSesion();
   if (!ready || estado === "cargando")

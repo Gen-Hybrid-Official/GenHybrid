@@ -37,7 +37,7 @@ export function puntuar(formato: Formato, a: Respuestas, fecha: string): Resulta
   const fugas = formato === "siguiente" && Array.isArray(a.fugas) ? a.fugas.map((i) => FUGAS[i]) : [];
   const niveles = { viento: 0, agua: 0, tierra: 0, fuego: 0 };
   GEN_ORDER.forEach((g) => {
-    const ids = TEST[formato].filter((q) => q.tipo === "opciones" && q.gen === g).map((q) => q.id);
+    const ids = TEST[formato].flatMap((p) => p.qs).filter((q) => q.tipo === "opciones" && q.gen === g).map((q) => q.id);
     const media = ids.reduce((x, id) => x + n(id), 0) / ids.length;
     niveles[g] = Math.max(0, media - (fugas.includes(g) ? PENALIZACION : 0));
   });

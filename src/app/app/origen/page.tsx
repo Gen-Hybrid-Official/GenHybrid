@@ -2,26 +2,28 @@
 
 import { Ready } from "@/components/app/AppShell";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
-import { GenIcon } from "@/components/landing/Badge";
+import { useEffect, useRef, useState } from "react";
+import { Badge } from "@/components/landing/Badge";
 import { GEN } from "@/components/landing/data";
 import { Icon } from "@/components/app/Icon";
 import { genStyle } from "@/components/app/ui";
-import { TEST, type Formato } from "@/lib/app/data";
+import { TEST, type Formato, type Pregunta } from "@/lib/app/data";
 import { dkey, hoy, puntuar, type Respuestas } from "@/lib/app/logic";
 import { acciones } from "@/lib/app/store";
+import { Analizando } from "./Analizando";
 
 const FORMATOS: [Formato, string, string][] = [
   ["primera", "Mi primera carrera", "Todavía no he competido"],
   ["siguiente", "Mi siguiente carrera", "Ya he competido"],
 ];
 
-/** Test de Origen: eliges formato y va una pregunta por pantalla. Preguntas en docs/test-origen.md. */
+/** Test de Origen: eliges formato y va una pantalla por gen. Preguntas y pantallas en docs/test-origen.md. */
 function Origen() {
   const router = useRouter();
   const [formato, setFormato] = useState<Formato | null>(null);
   const [i, setI] = useState(0);
   const [a, setA] = useState<Respuestas>({});
+  const [analizando, setAnalizando] = useState(false);
   const timer = useRef<number | null>(null);
 
   const empezar = (f: Formato | null) => {
@@ -29,6 +31,7 @@ function Origen() {
     setFormato(f);
     setI(0);
     setA({});
+    setAnalizando(false);
   };
 
   if (!formato)
@@ -55,111 +58,156 @@ function Origen() {
       </div>
     );
 
-  const qs = TEST[formato];
-  const q = qs[i];
-  const sel = a[q.id];
-  const ultima = i === qs.length - 1;
+  if (analizando)
+    return (
+      <Analizando
+        onFin={() => {
+          acciones.guardarResultado(puntuar(formato, a, dkey(hoy())));
+          router.push("/app/origen/resultado");
+          // Next conserva el estado al navegar: se limpia para que «Repetir el test» empiece de cero
+          timer.current = window.setTimeout(() => empezar(null), 800);
+        }}
+      />
+    );
 
-  const avanzar = (resp: Respuestas) => {
+  const pantallas = TEST[formato];
+  const p = pantallas[i];
+  const ultima = i === pantallas.length - 1;
+  const respondida = (q: Pregunta, r: Respuestas) => q.tipo !== "opciones" || r[q.id] !== undefined;
+  // La segunda pregunta aparece al responder la primera
+  const visibles = p.qs.filter((_, k) => k === 0 || respondida(p.qs[k - 1], a));
+  const completa = p.qs.every((q) => respondida(q, a));
+  const libre = p.qs.at(-1)!.tipo !== "opciones"; // acaba en una pregunta que se puede saltar
+  const valor = a[p.qs.at(-1)!.id];
+  const vacia = Array.isArray(valor) ? !valor.length : !valor;
+
+  const ir = (n: number) => {
+    setI(n);
+    window.scrollTo(0, 0);
+  };
+  const avanzar = () => {
     if (timer.current) window.clearTimeout(timer.current);
-    if (!ultima) {
-      setI(i + 1);
-      return;
-    }
-    acciones.guardarResultado(puntuar(formato, resp, dkey(hoy())));
-    router.push("/app/origen/resultado");
-    // Next conserva el estado al navegar: se limpia para que «Repetir el test» empiece de cero
-    empezar(null);
+    if (ultima) setAnalizando(true);
+    else ir(i + 1);
   };
 
-  const elegir = (j: number) => {
+  const elegir = (q: Pregunta, j: number) => {
+    const sel = a[q.id];
     if (q.tipo === "varias") {
       const prev = Array.isArray(sel) ? sel : [];
       if (prev.includes(j)) setA({ ...a, [q.id]: prev.filter((x) => x !== j) });
       else if (prev.length < q.max) setA({ ...a, [q.id]: [...prev, j] });
       return;
     }
-    const resp = { ...a, [q.id]: j };
-    setA(resp);
+    setA({ ...a, [q.id]: j });
     if (timer.current) window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => avanzar(resp), 220);
+    // Solo la última pregunta de la pantalla pasa a la siguiente
+    if (q === p.qs.at(-1)) timer.current = window.setTimeout(avanzar, 260);
   };
 
-  const pressed = (j: number) => (Array.isArray(sel) ? sel.includes(j) : sel === j);
-  const lleno = q.tipo === "varias" && Array.isArray(sel) && sel.length >= q.max;
-  const libre = q.tipo !== "opciones"; // se puede seguir sin responder
-  const minutos = typeof sel === "number" ? sel : 0;
-  const ponerTiempo = (h: number, m: number) => setA({ ...a, [q.id]: Math.min(9, h) * 60 + Math.min(59, m) || undefined });
-  const gen = q.tipo === "opciones" ? q.gen : undefined;
-
   return (
-    <div className="a-quiz">
-      <div className="a-prog" style={{ gridTemplateColumns: `repeat(${qs.length}, 1fr)` }} aria-hidden="true">
-        {qs.map((x, k) => (
+    <div className={`a-quiz ${p.gen ? "de-gen" : ""}`} style={p.gen && genStyle(p.gen)}>
+      <div className="a-prog" style={{ gridTemplateColumns: `repeat(${pantallas.length}, 1fr)` }} aria-hidden="true">
+        {pantallas.map((x, k) => (
           <i key={x.id} className={k <= i ? "on" : ""} />
         ))}
       </div>
       <p className="mono dim" aria-live="polite">
-        Origen · Pregunta {i + 1} de {qs.length}
-        {q.tipo === "varias" ? ` · Elige hasta ${q.max}` : q.tipo === "tiempo" ? " · Opcional" : ""}
+        Origen · Paso {i + 1} de {pantallas.length}
       </p>
-      <div className="a-q" key={q.id}>
-        {gen && (
-          <p className="mono gen" style={genStyle(gen)}>
-            <GenIcon k={gen} /> Gen {GEN[gen].nombre}
-          </p>
-        )}
-        <h1 className="a-h2">{q.q}</h1>
-        {q.tipo === "tiempo" ? (
-          <div className="a-tiempo" role="group" aria-label={q.q}>
-            {(
-              [
-                ["Horas", Math.floor(minutos / 60), (v: number) => ponerTiempo(v, minutos % 60), 9],
-                ["Minutos", minutos % 60, (v: number) => ponerTiempo(Math.floor(minutos / 60), v), 59],
-              ] as const
-            ).map(([t, v, poner, max]) => (
-              <label key={t} className="a-field">
-                <span>{t}</span>
-                <input
-                  className="a-input mono" type="number" inputMode="numeric" min={0} max={max} placeholder="0"
-                  value={minutos ? v : ""} onChange={(e) => poner(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
-                />
-              </label>
-            ))}
-          </div>
-        ) : (
-          <div role="group" aria-label={q.q}>
-            {q.o.map((o, j) => (
-              <button key={o} type="button" className="a-opt" aria-pressed={pressed(j)} disabled={lleno && !pressed(j)} onClick={() => elegir(j)}>
-                {o}
-                <span className="ck">
-                  <Icon n="check" size={16} />
-                </span>
-              </button>
-            ))}
+      <div className="a-q" key={p.id}>
+        {p.gen && (
+          <div className="a-q-gen">
+            <Badge k={p.gen} color={GEN[p.gen].texto} />
+            <span>{GEN[p.gen].nombre}</span>
           </div>
         )}
+        {visibles.map((q, k) => (
+          <Bloque key={q.id} q={q} primera={k === 0} dos={p.qs.length > 1} sel={a[q.id]} elegir={(j) => elegir(q, j)} poner={(v) => setA({ ...a, [q.id]: v })} />
+        ))}
       </div>
       <div className="a-quiz-foot">
         <div className="a-row" style={{ marginTop: 0 }}>
-          <button type="button" className="a-btn ghost" onClick={() => (i > 0 ? setI(i - 1) : empezar(null))}>
+          <button type="button" className="a-btn ghost" onClick={() => (i > 0 ? ir(i - 1) : empezar(null))}>
             <Icon n="atras" size={18} /> Atrás
           </button>
-          {(libre || sel !== undefined) && (
-            <button type="button" className="a-btn" onClick={() => avanzar(a)}>
-              {ultima ? "Ver mi gen" : libre && !(Array.isArray(sel) ? sel.length : sel) ? "Saltar" : "Siguiente"} <Icon n="flecha" size={18} />
+          {completa && (
+            <button type="button" className="a-btn" onClick={avanzar}>
+              {ultima ? "Ver mi gen" : libre && vacia ? "Saltar" : "Siguiente"} <Icon n="flecha" size={18} />
             </button>
           )}
         </div>
-        <p className="a-note">Orientación para elegir carrera, no una evaluación médica.</p>
       </div>
+    </div>
+  );
+}
+
+/** Una pregunta con sus respuestas. La segunda de la pantalla se coloca a la vista al aparecer. */
+function Bloque({ q, primera, dos, sel, elegir, poner }: {
+  q: Pregunta;
+  primera: boolean;
+  /** Respuestas en dos columnas, para que quepan dos preguntas en el móvil */
+  dos: boolean;
+  sel: Respuestas[string];
+  elegir: (j: number) => void;
+  poner: (v: number | undefined) => void;
+}) {
+  const caja = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (primera) return;
+    const suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    caja.current?.scrollIntoView({ block: "nearest", behavior: suave ? "smooth" : "auto" });
+  }, [primera]);
+
+  const H = primera ? "h1" : "h2";
+  const pista = q.tipo === "varias" ? `Elige hasta ${q.max}` : q.tipo === "tiempo" ? "Opcional" : "";
+  const pressed = (j: number) => (Array.isArray(sel) ? sel.includes(j) : sel === j);
+  const lleno = q.tipo === "varias" && Array.isArray(sel) && sel.length >= q.max;
+  const minutos = typeof sel === "number" ? sel : 0;
+  const tiempo = (h: number, m: number) => poner(Math.min(9, h) * 60 + Math.min(59, m) || undefined);
+
+  return (
+    <div ref={caja} className={`a-bloque ${primera ? "" : "segunda"}`} role="group" aria-labelledby={`q-${q.id}`}>
+      <H id={`q-${q.id}`} className="a-h2">
+        {q.q}
+      </H>
+      {pista && <p className="mono dim a-pista">{pista}</p>}
+      {q.tipo === "tiempo" ? (
+        <div className="a-tiempo">
+          {(
+            [
+              ["Horas", Math.floor(minutos / 60), (v: number) => tiempo(v, minutos % 60), 9],
+              ["Minutos", minutos % 60, (v: number) => tiempo(Math.floor(minutos / 60), v), 59],
+            ] as const
+          ).map(([t, v, pon, max]) => (
+            <label key={t} className="a-field">
+              <span>{t}</span>
+              <input
+                className="a-input mono" type="number" inputMode="numeric" min={0} max={max} placeholder="0"
+                value={minutos ? v : ""} onChange={(e) => pon(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
+              />
+            </label>
+          ))}
+        </div>
+      ) : (
+        <div className={dos ? "a-opts dos" : "a-opts"}>
+          {q.o.map((o, j) => (
+            <button key={o} type="button" className="a-opt" aria-pressed={pressed(j)} disabled={lleno && !pressed(j)} onClick={() => elegir(j)}>
+              {o}
+              <span className="ck">
+                <Icon n="check" size={16} />
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
 export default function Page() {
   return (
-    <Ready cuenta="origen">
+    <Ready>
       <Origen />
     </Ready>
   );

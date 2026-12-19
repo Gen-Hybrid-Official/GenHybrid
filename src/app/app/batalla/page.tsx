@@ -3,7 +3,7 @@
 import { Ready } from "@/components/app/AppShell";
 import Link from "next/link";
 import { useState } from "react";
-import { LinkCuenta } from "@/components/app/Cuenta";
+import { LinkTest } from "@/components/app/Cuenta";
 import { FotoStock } from "@/components/app/FotoStock";
 import { Icon } from "@/components/app/Icon";
 import { Chips, Ejemplo, RaceRow } from "@/components/app/ui";
@@ -59,9 +59,9 @@ function Batalla() {
           </h1>
           <p className="a-lead">Entra en una carrera y pulsa «Voy». La verás aquí con su cuenta atrás.</p>
           {!s.resultado && (
-            <LinkCuenta motivo="origen" href="/app/origen" className="a-btn" style={{ marginTop: 18 }}>
+            <LinkTest className="a-btn" style={{ marginTop: 18 }}>
               ¿No sabes cuál? Haz el test de Origen
-            </LinkCuenta>
+            </LinkTest>
           )}
         </section>
       )}

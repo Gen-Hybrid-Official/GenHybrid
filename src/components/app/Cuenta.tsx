@@ -10,13 +10,13 @@ import {
   DEMO, cambiarPassword, crearCuenta, entrar, pedirCuenta, recuperar, usePeticion, useSesion,
   type Motivo, type Peticion, type Respuesta,
 } from "@/lib/app/auth";
-import { acciones } from "@/lib/app/store";
+import { INTRO_TRAS_TEST, acciones, usePendiente } from "@/lib/app/store";
 import { FotoStock } from "./FotoStock";
 import { Icon } from "./Icon";
 import { Sheet, genStyle } from "./ui";
 
 const PORQUE: Record<Motivo, string> = {
-  origen: "Crea tu cuenta para hacer el test y guardar tu gen.",
+  origen: "Último paso: crea tu cuenta y tu cromo se abre al momento.",
   forja: "Crea tu cuenta para entrar en el reto y guardar cada entreno.",
   batalla: "Crea tu cuenta para ver quién va y decir que tú también.",
   perfil: "Crea tu cuenta y estrena tu cromo.",
@@ -24,6 +24,7 @@ const PORQUE: Record<Motivo, string> = {
 };
 
 const MIN = 8;
+const RESULTADO = "/app/origen/resultado";
 
 /** Enlace que pide cuenta: sin sesión abre la ventana de registro en lugar de navegar. */
 export function LinkCuenta({ motivo, onClick, ...p }: ComponentProps<typeof Link> & { motivo: Motivo; href: string }) {
@@ -40,6 +41,16 @@ export function LinkCuenta({ motivo, onClick, ...p }: ComponentProps<typeof Link
         onClick?.(e);
       }}
     />
+  );
+}
+
+/** Enlace al test, que no pide cuenta. Con un test a medio guardar, lleva a su resultado. */
+export function LinkTest({ children, ...p }: Omit<ComponentProps<typeof Link>, "href">) {
+  const pendiente = usePendiente();
+  return (
+    <Link {...p} href={pendiente ? "/app/origen/resultado" : "/app/origen"}>
+      {pendiente ? "Ver mi gen" : children}
+    </Link>
   );
 }
 
@@ -69,6 +80,8 @@ function Formulario({ p }: { p: NonNullable<Peticion> }) {
   const [aviso, setAviso] = useState("");
   const [enviando, setEnviando] = useState(false);
   const crear = p.modo === "crear";
+  // Viene del test: al registrarse ve su cromo y luego sigue la bienvenida
+  const conTest = !!usePendiente();
 
   const pedir = async (fn: () => Promise<Respuesta>) => {
     setError("");
@@ -83,7 +96,7 @@ function Formulario({ p }: { p: NonNullable<Peticion> }) {
   const enviar = async (e: FormEvent) => {
     e.preventDefault();
     const correo = email.trim().toLowerCase();
-    const r = await pedir(() => (crear ? crearCuenta(correo, pass) : entrar(correo, pass)));
+    const r = await pedir(() => (crear ? crearCuenta(correo, pass, conTest ? RESULTADO : undefined) : entrar(correo, pass)));
     if (!r.ok) return;
     if (r.confirmar) {
       setAviso(`Te hemos enviado un enlace a ${correo}. Ábrelo en este navegador para activar tu cuenta. Si ya tenías una, entra con ella.`);
@@ -91,8 +104,8 @@ function Formulario({ p }: { p: NonNullable<Peticion> }) {
     }
     pedirCuenta(null);
     if (crear) {
-      acciones.ponerIntro(0);
-      router.push("/app/bienvenida");
+      acciones.ponerIntro(conTest ? INTRO_TRAS_TEST : 0);
+      router.push(conTest ? RESULTADO : "/app/bienvenida");
     } else if (p.destino) router.push(p.destino);
   };
 
@@ -197,7 +210,6 @@ function NuevaPassword() {
 
 const VACIO = {
   perfil: { t: <>Tu cromo está <em>sin estrenar</em></>, d: "Regístrate para comenzar: descubre tu gen, ponle tu cara al cromo y guarda cada entreno." },
-  origen: { t: <>¿De qué <em>elemento</em> naciste?</>, d: "Regístrate y haz el test. En 2 minutos sabrás tu gen dominante y qué carrera encaja contigo." },
   forja: { t: <>La Forja <em>te espera</em></>, d: "Regístrate para entrar en el reto: 10 retos en 17 días para encender tus cuatro genes." },
 } as const;
 

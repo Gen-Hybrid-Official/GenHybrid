@@ -84,6 +84,9 @@ export const INITIAL: AppState = {
   diaSimulado: null,
 };
 
+/** Pantalla de la bienvenida (La Forja) por la que se sigue tras hacer el test. */
+export const INTRO_TRAS_TEST = 2;
+
 /* ---------- Repositorio (cambiar por Supabase en la fase 2) ---------- */
 export interface Repo {
   load(cuenta: string): AppState;
@@ -129,11 +132,53 @@ const listeners = new Set<() => void>();
 
 const current = () => state;
 
-/** La llama auth.ts al entrar, salir o cambiar de cuenta. */
-export function cambiarCuenta(id: string | null) {
+/* ---------- Test hecho sin cuenta ----------
+ * Se guarda solo en esta pestaña hasta que la persona se registra. Si el proyecto pide confirmar el correo,
+ * el enlace se abre en otra pestaña: entonces pasa a localStorage con ese correo (`reservar`) y solo lo recoge esa cuenta.
+ */
+const KEY_PEND = "genhybrid-test-pendiente";
+type Reserva = { email?: string; r: Resultado };
+let pendiente: Resultado | null | undefined;
+
+function leerReserva(s: Storage): Reserva | null {
+  try {
+    const x = JSON.parse(s.getItem(KEY_PEND) ?? "null") as Reserva | null;
+    return x?.r?.formato ? x : null;
+  } catch {
+    return null;
+  }
+}
+const leerPendiente = () => (pendiente === undefined ? (pendiente = leerReserva(sessionStorage)?.r ?? null) : pendiente);
+
+/** Resultado de un test hecho sin cuenta, a la espera de registro. */
+export function usePendiente(): Resultado | null {
+  return useSyncExternalStore(subscribe, leerPendiente, () => null);
+}
+
+/** Al pedir confirmación por correo: guarda el test para la cuenta de ese correo. */
+export function reservar(email: string) {
+  const r = leerPendiente();
+  if (r) localStorage.setItem(KEY_PEND, JSON.stringify({ email, r } satisfies Reserva));
+}
+
+/** La llama auth.ts al entrar, salir o cambiar de cuenta. Al entrar, recoge el test hecho sin cuenta. */
+export function cambiarCuenta(id: string | null, email = "") {
   if (id === cuenta) return;
   cuenta = id;
   state = id ? repo.load(id) : INITIAL;
+  if (id) {
+    const reserva = leerReserva(localStorage);
+    const mia = reserva?.email === email ? reserva : null;
+    const r = leerPendiente() ?? mia?.r;
+    if (r) {
+      // Cuenta recién confirmada: la bienvenida sigue después de ver el cromo
+      state = { ...state, resultado: r, intro: mia && !state.resultado ? INTRO_TRAS_TEST : state.intro };
+      repo.save(id, state);
+    }
+    pendiente = null;
+    sessionStorage.removeItem(KEY_PEND);
+    if (mia) localStorage.removeItem(KEY_PEND);
+  }
   listeners.forEach((l) => l());
 }
 
@@ -176,7 +221,18 @@ const nuevoId = () => `${Date.now().toString(36)}-${(seq++).toString(36)}`;
 
 /* ---------- Acciones ---------- */
 export const acciones = {
+  /** Sin cuenta queda pendiente de registro. */
   guardarResultado(r: Resultado) {
+    if (!cuenta) {
+      pendiente = r;
+      try {
+        sessionStorage.setItem(KEY_PEND, JSON.stringify({ r } satisfies Reserva));
+      } catch {
+        // Sin almacenamiento: seguimos en memoria.
+      }
+      listeners.forEach((l) => l());
+      return;
+    }
     set((s) => ({ ...s, resultado: r }));
   },
   borrarResultado() {

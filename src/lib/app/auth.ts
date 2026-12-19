@@ -10,7 +10,7 @@
 import { useSyncExternalStore } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
-import { cambiarCuenta } from "./store";
+import { cambiarCuenta, reservar } from "./store";
 
 const HAY_SUPABASE = !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 /** Cuenta simulada: solo en desarrollo y sin claves. Nunca en producción. */
@@ -30,7 +30,7 @@ let iniciado = false;
 const listeners = new Set<() => void>();
 
 function poner(id: string | null, email: string, recuperando = false) {
-  cambiarCuenta(id);
+  cambiarCuenta(id, email);
   sesion = id ? { estado: "dentro", email, recuperando } : FUERA;
   listeners.forEach((l) => l());
 }
@@ -99,16 +99,18 @@ function demo(email: string): Respuesta {
   return { ok: true };
 }
 
-export async function crearCuenta(email: string, password: string): Promise<Respuesta> {
+/** `vuelta`: pantalla a la que lleva el enlace de confirmación. */
+export async function crearCuenta(email: string, password: string, vuelta = "/app/bienvenida"): Promise<Respuesta> {
   if (DEMO) return demo(email);
   if (!cliente) return CERRADO;
   const { data, error } = await cliente.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: `${location.origin}/app/bienvenida` },
+    options: { emailRedirectTo: `${location.origin}${vuelta}` },
   });
   if (error) return fallo(error);
   // Sin sesión: el proyecto pide confirmar el correo antes de entrar.
+  if (!data.session) reservar(email);
   return { ok: true, confirmar: !data.session };
 }
 

@@ -11,13 +11,53 @@ import { ShareSheet, StoryGen } from "@/components/app/Share";
 import { GenBars, Pill, genStyle } from "@/components/app/ui";
 import { FGOAL, GEN_RESULT } from "@/lib/app/data";
 import { enHoras, objetivo, progreso, recomendar } from "@/lib/app/logic";
-import { acciones, useApp } from "@/lib/app/store";
+import { pedirCuenta } from "@/lib/app/auth";
+import { acciones, useApp, usePendiente, type Resultado as Res } from "@/lib/app/store";
+
+/** Test hecho sin cuenta: dice el gen y guarda el resto tras el registro. */
+function Cerrado({ r }: { r: Res }) {
+  const g = GEN[r.dominante];
+  const pedir = (modo: "crear" | "entrar") => pedirCuenta({ motivo: "origen", destino: "/app/origen/resultado", modo });
+  return (
+    <section className="a-res a-head" style={genStyle(r.dominante)} aria-labelledby="h-res">
+      <div className="a-cerrado">
+        <div aria-hidden="true">
+          <CromoUser gen={r.dominante} niveles={r.niveles} />
+        </div>
+        <span className="a-cerrado-k">
+          <Icon n="candado" size={26} />
+        </span>
+      </div>
+      <div>
+        <p className="mono a-kick">Tu gen dominante</p>
+        <h1 id="h-res" className="a-h1">
+          Eres {g.nombre}
+        </h1>
+        <p className="a-lead">{GEN_RESULT[r.dominante].desc}</p>
+        <p className="a-lead">
+          <b>Tu cromo ya está listo.</b> Crea tu cuenta gratis para abrirlo y compartirlo, con tus cuatro genes, tu plan en La Forja y tu
+          carrera ideal. Si sales sin registrarte, tendrás que repetir el test.
+        </p>
+        <div className="a-row">
+          <button type="button" className="a-btn" onClick={() => pedir("crear")}>
+            Abrir mi cromo <Icon n="flecha" size={18} />
+          </button>
+          <button type="button" className="a-btn ghost" onClick={() => pedir("entrar")}>
+            Ya tengo cuenta
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 function Resultado() {
   const s = useApp();
+  const pendiente = usePendiente();
   const [share, setShare] = useState(false);
   const r = s.resultado;
 
+  if (!r && pendiente) return <Cerrado r={pendiente} />;
   if (!r)
     return (
       <section className="a-head">
@@ -146,7 +186,7 @@ function Resultado() {
 
 export default function Page() {
   return (
-    <Ready cuenta="origen">
+    <Ready>
       <Resultado />
     </Ready>
   );

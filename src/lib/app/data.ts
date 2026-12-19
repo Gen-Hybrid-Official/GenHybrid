@@ -48,6 +48,8 @@ export type PreguntaOpciones = Base & { tipo: "opciones"; gen?: GenKey; o: reado
 export type PreguntaVarias = Base & { tipo: "varias"; max: number; o: readonly string[] };
 export type PreguntaTiempo = Base & { tipo: "tiempo" };
 export type Pregunta = PreguntaOpciones | PreguntaVarias | PreguntaTiempo;
+/** Una pantalla del test: la segunda pregunta aparece debajo al responder la primera. Las de un gen llevan su símbolo y color. */
+export type Pantalla = { id: string; gen?: GenKey; qs: readonly Pregunta[] };
 
 const DIAS: Pregunta = { id: "dias", tipo: "opciones", q: "¿Cuántos días entrenas a la semana?", o: ["1–2", "3", "4–5", "6 o más"] };
 const op = (id: string, gen: GenKey, q: string, o: string[]): Pregunta => ({ id, tipo: "opciones", gen, q, o });
@@ -56,31 +58,78 @@ export const ULTIMAS: readonly Marcas[] = ["HYROX", "DEKA", "HYATLON", "ATHX", "
 /** Gen de cada opción de «¿Dónde se te escapó el tiempo?», en el mismo orden. */
 export const FUGAS: readonly GenKey[] = ["viento", "agua", "tierra", "fuego"];
 
-export const TEST: Record<Formato, readonly Pregunta[]> = {
+export const TEST: Record<Formato, readonly Pantalla[]> = {
   primera: [
-    DIAS,
-    op("viento1", "viento", "¿Cuántos km corres en un entrenamiento?", ["Menos de 2 km", "2–5 km", "5–10 km", "Más de 10 km"]),
-    op("viento2", "viento", "¿Y a qué ritmo?", ["Ni idea", "Más de 7:00 min/km", "5:00–7:00 min/km", "Menos de 5:00 min/km"]),
-    op("agua1", "agua", "¿Usas el remo, el SkiErg o la airbike?", ["Nunca", "Una vez por semana", "En casi todos mis entrenos", "Siempre"]),
-    op("agua2", "agua", "¿Cuánto aguantas en una de esas máquinas a ritmo constante?", ["Menos de 2 min", "5 min", "10 min", "Más de 10 min"]),
-    op("tierra1", "tierra", "¿Cuántas wall balls seguidas aguantas?", ["Menos de 10", "10–25", "25–50", "Más de 50"]),
-    op("tierra2", "tierra", "¿Con cuánto peso entrenas las zancadas?", ["Sin peso", "5 kg", "10 kg", "20 kg"]),
-    op("fuego1", "fuego", "¿Has entrenado los trineos?", ["Nunca", "Lo he probado", "A menudo", "Siempre"]),
-    op("fuego2", "fuego", "¿Con qué peso sueles entrenar?", ["Sin peso", "Hasta 50 kg", "Entre 50 y 75 kg", "Más de 75 kg"]),
+    { id: "dias", qs: [DIAS] },
+    {
+      id: "viento",
+      gen: "viento",
+      qs: [
+        op("viento1", "viento", "¿Cuántos km corres en un entrenamiento?", ["Menos de 2 km", "2–5 km", "5–10 km", "Más de 10 km"]),
+        op("viento2", "viento", "¿Y a qué ritmo?", ["Ni idea", "Más de 7:00 min/km", "5:00–7:00 min/km", "Menos de 5:00 min/km"]),
+      ],
+    },
+    {
+      id: "agua",
+      gen: "agua",
+      qs: [
+        op("agua1", "agua", "¿Usas el remo, el SkiErg o la airbike?", ["Nunca", "Una vez por semana", "En casi todos mis entrenos", "Siempre"]),
+        op("agua2", "agua", "¿Cuánto aguantas en una de esas máquinas a ritmo constante?", ["Menos de 2 min", "5 min", "10 min", "Más de 10 min"]),
+      ],
+    },
+    {
+      id: "tierra",
+      gen: "tierra",
+      qs: [
+        op("tierra1", "tierra", "¿Cuántas wall balls seguidas aguantas?", ["Menos de 10", "10–25", "25–50", "Más de 50"]),
+        op("tierra2", "tierra", "¿Con cuánto peso entrenas las zancadas?", ["Sin peso", "5 kg", "10 kg", "20 kg"]),
+      ],
+    },
+    {
+      id: "fuego",
+      gen: "fuego",
+      qs: [
+        op("fuego1", "fuego", "¿Has entrenado los trineos?", ["Nunca", "Lo he probado", "A menudo", "Siempre"]),
+        op("fuego2", "fuego", "¿Con qué peso sueles entrenar?", ["Sin peso", "Hasta 50 kg", "Entre 50 y 75 kg", "Más de 75 kg"]),
+      ],
+    },
   ],
   siguiente: [
-    DIAS,
-    { id: "ultima", tipo: "opciones", q: "¿Cuál fue tu última carrera?", o: ULTIMAS },
-    { id: "tiempo", tipo: "tiempo", q: "¿Qué tiempo hiciste?" },
-    { id: "fugas", tipo: "varias", max: 2, q: "¿Dónde se te escapó el tiempo?", o: ["Corriendo", "En los ergómetros", "En wall balls y zancadas", "En los trineos"] },
-    op("viento1", "viento", "¿Cuántos km corres en un entrenamiento?", ["Menos de 5 km", "5–10 km", "10–20 km", "Más de 20 km"]),
-    op("viento2", "viento", "¿Y a qué ritmo?", ["Más de 6:00 min/km", "6:00–5:00 min/km", "5:00–4:00 min/km", "Menos de 4:00 min/km"]),
-    op("agua1", "agua", "¿Cuál es tu ritmo en el SkiErg? (por 500 m)", ["Más de 2:25", "2:25–2:00", "2:00–1:50", "Menos de 1:50"]),
-    op("agua2", "agua", "¿Y el de remo? (por 500 m)", ["Más de 2:25", "2:25–2:00", "2:00–1:45", "Menos de 1:45"]),
-    op("tierra1", "tierra", "¿Cuántas wall balls seguidas aguantas?", ["Menos de 25", "25–50", "50–75", "Las 100 unbroken"]),
-    op("tierra2", "tierra", "¿Con cuánto peso entrenas las zancadas?", ["10 kg", "20 kg", "30 kg", "Más de 30 kg"]),
-    op("fuego1", "fuego", "¿En el Sled Push?", ["Casi muero", "Paré dos veces cada recta", "Paré una vez por recta", "No paré nunca"]),
-    op("fuego2", "fuego", "¿Y en el Sled Pull?", ["Me adelantó medio mundo", "Me adelantaron algunos", "Mantuve mi posición", "Adelanté yo"]),
+    { id: "ultima", qs: [{ id: "ultima", tipo: "opciones", q: "¿Cuál fue tu última carrera?", o: ULTIMAS }, { id: "tiempo", tipo: "tiempo", q: "¿Qué tiempo hiciste?" }] },
+    { id: "fugas", qs: [{ id: "fugas", tipo: "varias", max: 2, q: "¿Dónde se te escapó el tiempo?", o: ["Corriendo", "En los ergómetros", "En wall balls y zancadas", "En los trineos"] }] },
+    {
+      id: "viento",
+      gen: "viento",
+      qs: [
+        op("viento1", "viento", "¿Cuántos km corres en un entrenamiento?", ["Menos de 5 km", "5–10 km", "10–20 km", "Más de 20 km"]),
+        op("viento2", "viento", "¿Y a qué ritmo?", ["Más de 6:00 min/km", "6:00–5:00 min/km", "5:00–4:00 min/km", "Menos de 4:00 min/km"]),
+      ],
+    },
+    {
+      id: "agua",
+      gen: "agua",
+      qs: [
+        op("agua1", "agua", "¿Cuál es tu ritmo en el SkiErg? (por 500 m)", ["Más de 2:25", "2:25–2:00", "2:00–1:50", "Menos de 1:50"]),
+        op("agua2", "agua", "¿Y el de remo? (por 500 m)", ["Más de 2:25", "2:25–2:00", "2:00–1:45", "Menos de 1:45"]),
+      ],
+    },
+    {
+      id: "tierra",
+      gen: "tierra",
+      qs: [
+        op("tierra1", "tierra", "¿Cuántas wall balls seguidas aguantas?", ["Menos de 25", "25–50", "50–75", "Las 100 unbroken"]),
+        op("tierra2", "tierra", "¿Con cuánto peso entrenas las zancadas?", ["10 kg", "20 kg", "30 kg", "Más de 30 kg"]),
+      ],
+    },
+    {
+      id: "fuego",
+      gen: "fuego",
+      qs: [
+        op("fuego1", "fuego", "¿En el Sled Push?", ["Casi muero", "Paré dos veces cada recta", "Paré una vez por recta", "No paré nunca"]),
+        op("fuego2", "fuego", "¿Y en el Sled Pull?", ["Me adelantó medio mundo", "Me adelantaron algunos", "Mantuve mi posición", "Adelanté yo"]),
+      ],
+    },
+    { id: "dias", qs: [DIAS] },
   ],
 };
 

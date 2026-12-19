@@ -5,7 +5,7 @@ import Link from "next/link";
 import { GEN } from "@/components/landing/data";
 import { HeroCylinder } from "@/components/landing/HeroCylinder";
 import { CromoUser } from "@/components/app/CromoUser";
-import { LinkCuenta } from "@/components/app/Cuenta";
+import { LinkCuenta, LinkTest } from "@/components/app/Cuenta";
 import { FotoStock } from "@/components/app/FotoStock";
 import { GenLeyenda, GenRing } from "@/components/app/GenRing";
 import { Icon } from "@/components/app/Icon";
@@ -100,9 +100,9 @@ function Inicio() {
             </div>
             <div className="choose">
               <p className="a-lead">En 2 minutos descubre tu gen dominante y qué carrera encaja contigo.</p>
-              <LinkCuenta motivo="origen" href="/app/origen" className="a-btn">
+              <LinkTest className="a-btn">
                 Descubre tu gen <Icon n="flecha" size={18} />
-              </LinkCuenta>
+              </LinkTest>
             </div>
           </div>
         </section>
