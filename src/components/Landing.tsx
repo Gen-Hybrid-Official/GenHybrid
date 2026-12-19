@@ -78,7 +78,7 @@ export function Landing({ camino }: { camino: Camino | null }) {
       <main id="top">
         {/* ================= HERO ================= */}
         <section className="hero">
-          <HeroCylinder initial={inicio} />
+          <HeroCylinder initial={inicio} flechas />
           <div className="wrap hero-grid">
             <div className="hero-meta">
               <p className="mono">
