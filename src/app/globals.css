@@ -324,6 +324,10 @@ main,
   color: var(--dim);
   line-height: 1.7;
 }
+.hero-meta b {
+  color: var(--lime);
+  font-weight: 600;
+}
 
 @media (min-width: 900px) {
   .hero {
@@ -1706,6 +1710,24 @@ html.gate-lock body {
   .is-gate .hero {
     min-height: 640px;
   }
+}
+.gate-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.choose-title {
+  margin: 0;
+  font-weight: 800;
+  font-stretch: 125%;
+  font-size: 20px;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+.gate-title .mono {
+  margin: 0;
+  color: var(--dim);
 }
 /* Botones de camino en mayúsculas */
 .path b {

@@ -3,6 +3,7 @@ import { Cromo } from "./landing/Cromo";
 import { HybridMark } from "./HybridMark";
 import { GenesGrid } from "./landing/GenesGrid";
 import { HeroCylinder } from "./landing/HeroCylinder";
+import { CuentaAtras } from "./landing/CuentaAtras";
 import { GateLock } from "./landing/GateLock";
 import { Motion } from "./landing/Motion";
 import { COPY, GEN, GEN_CAMINO, GENES, type Camino } from "./landing/data";
@@ -81,6 +82,7 @@ export function Landing({ camino }: { camino: Camino | null }) {
           <div className="wrap hero-grid">
             <p className="hero-meta mono">
               Lanzamiento · Dom 20.12
+              <CuentaAtras />
               <br />
               Acceso gratis · Lista de espera
             </p>
@@ -99,7 +101,10 @@ export function Landing({ camino }: { camino: Camino | null }) {
                   Tu camino: <b>{c.etiqueta}</b> · <Link href="/">Cambiar</Link>
                 </p>
               ) : (
-                <p className="mono">Elige tu camino para seguir</p>
+                <div className="gate-title">
+                  <p className="choose-title">Elige tu camino</p>
+                  <p className="mono">Para seguir, dinos si ya has competido</p>
+                </div>
               )}
               <div className="paths">
                 <Link className={`path${camino === "primera" ? " sel" : ""}`} href="/primera#manifiesto">
