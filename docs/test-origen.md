@@ -33,14 +33,15 @@ Regla general: **la segunda pregunta aparece debajo de la primera, en la misma p
 5. **Fuego**: igual → resultado
 
 ### Formato B · Mi siguiente carrera
-1. Días que entrenas a la semana
-2. ¿Cuál fue tu última carrera? → al responder, aparece debajo ¿Qué tiempo hiciste? → siguiente pantalla
-3. ¿Dónde se te escapó el tiempo? (pantalla propia)
-4. **Viento**, **Agua**, **Tierra** y **Fuego**: igual que en el formato A, cada gen en su pantalla con la 1 y luego la 2 → resultado
+1. ¿Cuál fue tu última carrera? → al responder, aparece debajo ¿Qué tiempo hiciste? → siguiente pantalla
+2. ¿Dónde se te escapó el tiempo? (pantalla propia)
+3. **Viento**, **Agua**, **Tierra** y **Fuego**: igual que en el formato A, cada gen en su pantalla con la 1 y luego la 2
+4. Días que entrenas a la semana (última pantalla) → resultado
 
-### Dudas abiertas (para decidir al maquetar)
-1. **«Días que entrenas a la semana»** va en una pantalla propia, pero aún no está decidido si es la **primera o la última** pregunta del test (en los dos formatos).
-2. **«¿Dónde se te escapó el tiempo?»** (formato B) va en una pantalla propia porque probablemente no cabe en el móvil junto a «¿Cuál fue tu última carrera?» y «¿Qué tiempo hiciste?». **Si las tres caben en 390×844 sin scroll, van juntas en una sola pantalla**, apareciendo una debajo de otra igual que el resto.
+**Decidido (Sergio, 19 dic):** «Días que entrenas a la semana» va en una pantalla propia: es la **primera** pregunta en el formato A y la **última** en el formato B.
+
+### Duda abierta (para decidir al maquetar)
+1. **«¿Dónde se te escapó el tiempo?»** (formato B) va en una pantalla propia porque probablemente no cabe en el móvil junto a «¿Cuál fue tu última carrera?» y «¿Qué tiempo hiciste?». **Si las tres caben en 390×844 sin scroll, van juntas en una sola pantalla**, apareciendo una debajo de otra igual que el resto.
 
 ---
 
@@ -69,11 +70,10 @@ Regla general: **la segunda pregunta aparece debajo de la primera, en la misma p
 
 ## Formato B · Mi siguiente carrera
 
-**Sin puntuar**
-1. Días que entrenas a la semana · 1–2 / 3 / 4–5 / 6 o más
-2. ¿Cuál fue tu última carrera? · HYROX / DEKA / HYATLON / ATHX / Otra
-3. ¿Qué tiempo hiciste? (opcional, hh:mm)
-4. ¿Dónde se te escapó el tiempo? (máx. 2) · Corriendo (Viento) / En los ergómetros (Agua) / En wall balls y zancadas (Tierra) / En los trineos (Fuego)
+**Sin puntuar (al principio)**
+1. ¿Cuál fue tu última carrera? · HYROX / DEKA / HYATLON / ATHX / Otra
+2. ¿Qué tiempo hiciste? (opcional, hh:mm)
+3. ¿Dónde se te escapó el tiempo? (máx. 2) · Corriendo (Viento) / En los ergómetros (Agua) / En wall balls y zancadas (Tierra) / En los trineos (Fuego)
 
 **Viento**
 1. ¿Cuántos km corres en un entrenamiento? · Menos de 5 km / 5–10 / 10–20 / Más de 20
@@ -91,13 +91,16 @@ Regla general: **la segunda pregunta aparece debajo de la primera, en la misma p
 1. ¿En el Sled Push? · Casi muero / Paré dos veces cada recta / Paré una vez por recta / No paré nunca
 2. ¿Y en el Sled Pull? · Me adelantó medio mundo / Me adelantaron algunos / Mantuve mi posición / Adelanté yo
 
+**Sin puntuar (al final)**
+4. Días que entrenas a la semana · 1–2 / 3 / 4–5 / 6 o más
+
 ---
 
 ## Algoritmo
 
 ### 1. Puntos de cada gen
 - `puntos = (respuesta1 + respuesta2) / 2` → de 0 a 3.
-- Solo en B: si el gen está marcado en la pregunta 4, `puntos = puntos − 0,75` (mínimo 0).
+- Solo en B: si el gen está marcado en «¿Dónde se te escapó el tiempo?», `puntos = puntos − 0,75` (mínimo 0).
 - `porcentaje = round(puntos / 3 × 100)`. Es lo que se ve en el cromo.
 
 ### 2. Estado de cada gen
