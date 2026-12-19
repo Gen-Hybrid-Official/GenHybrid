@@ -1,0 +1,127 @@
+# Test de Origen y algoritmo (versión final, 19 dic 2026)
+
+Preguntas cerradas por Sergio y validadas con David (experto en HYROX). Objetivo del algoritmo: **sencillo, para que no falle**.
+
+## Los cuatro genes
+
+| Gen | Qué mide | Ejercicios |
+|---|---|---|
+| Viento | Carrera y velocidad | Correr |
+| Agua | Ergómetros | SkiErg, remo, airbike |
+| Tierra | Resistencia | Wall balls, zancadas, burpees, farmer carry, sentadillas (también con peso) |
+| Fuego | Trineos | Sled push y sled pull |
+
+Cada respuesta puntuable vale **0, 1, 2 o 3** (primera opción = 0, última = 3).
+
+---
+
+## Formato A · Mi primera carrera
+
+**Sin puntuar**
+1. Días que entrenas a la semana · 1–2 / 3 / 4–5 / 6 o más
+
+**Viento**
+1. ¿Cuántos km corres en un entrenamiento? · Menos de 2 km / 2–5 / 5–10 / Más de 10
+2. ¿Y a qué ritmo? · Ni idea / Más de 7:00 min/km / 5:00–7:00 min/km / Menos de 5:00 min/km
+
+**Agua**
+1. ¿Usas el remo, el SkiErg o la airbike? · Nunca / Una vez por semana / En casi todos mis entrenos / Siempre
+2. ¿Cuánto aguantas en una de esas máquinas a ritmo constante? · Menos de 2 min / 5 min / 10 min / Más de 10 min
+
+**Tierra**
+1. ¿Cuántas wall balls seguidas aguantas? · Menos de 10 / 10–25 / 25–50 / Más de 50
+2. ¿Con cuánto peso entrenas las zancadas? · Sin peso / 5 kg / 10 kg / 20 kg
+
+**Fuego**
+1. ¿Has entrenado los trineos? · Nunca / Lo he probado / A menudo / Siempre
+2. ¿Con qué peso sueles entrenar? · Sin peso / Hasta 50 kg / Entre 50 y 75 kg / Más de 75 kg
+
+---
+
+## Formato B · Mi siguiente carrera
+
+**Sin puntuar**
+1. Días que entrenas a la semana · 1–2 / 3 / 4–5 / 6 o más
+2. ¿Cuál fue tu última carrera? · HYROX / DEKA / HYATLON / ATHX / Otra
+3. ¿Qué tiempo hiciste? (opcional, hh:mm)
+4. ¿Dónde se te escapó el tiempo? (máx. 2) · Corriendo (Viento) / En los ergómetros (Agua) / En wall balls y zancadas (Tierra) / En los trineos (Fuego)
+
+**Viento**
+1. ¿Cuántos km corres en un entrenamiento? · Menos de 5 km / 5–10 / 10–20 / Más de 20
+2. ¿Y a qué ritmo? · Más de 6:00 min/km / 6:00–5:00 / 5:00–4:00 / Menos de 4:00
+
+**Agua**
+1. ¿Cuál es tu ritmo en el SkiErg? (por 500 m) · Más de 2:25 / 2:25–2:00 / 2:00–1:50 / Menos de 1:50
+2. ¿Y el de remo? (por 500 m) · Más de 2:25 / 2:25–2:00 / 2:00–1:45 / Menos de 1:45
+
+**Tierra**
+1. ¿Cuántas wall balls seguidas aguantas? · Menos de 25 / 25–50 / 50–75 / Las 100 unbroken
+2. ¿Con cuánto peso entrenas las zancadas? · 10 kg / 20 kg / 30 kg / Más de 30 kg
+
+**Fuego**
+1. ¿En el Sled Push? · Casi muero / Paré dos veces cada recta / Paré una vez por recta / No paré nunca
+2. ¿Y en el Sled Pull? · Me adelantó medio mundo / Me adelantaron algunos / Mantuve mi posición / Adelanté yo
+
+---
+
+## Algoritmo
+
+### 1. Puntos de cada gen
+- `puntos = (respuesta1 + respuesta2) / 2` → de 0 a 3.
+- Solo en B: si el gen está marcado en la pregunta 4, `puntos = puntos − 0,75` (mínimo 0).
+- `porcentaje = round(puntos / 3 × 100)`. Es lo que se ve en el cromo.
+
+### 2. Estado de cada gen
+| Porcentaje | Estado |
+|---|---|
+| 0–32 % | Apagado |
+| 33–74 % | Chispa |
+| 75–100 % | Encendido |
+
+Los cuatro encendidos = **Gen H**.
+
+### 3. Gen dominante y gen débil
+- **Dominante** = el de mayor porcentaje. **Débil** = el de menor.
+- Empate: se resuelve con el orden fijo Viento > Agua > Tierra > Fuego (para el dominante, el primero de la lista; para el débil, el último).
+
+### 4. La Forja: 10 retos repartidos de forma progresiva
+Cada gen recibe trabajo en proporción a lo que le falta para el 100 %.
+
+1. `falta = 100 − porcentaje` para cada gen.
+2. `reparto = falta / suma de las cuatro faltas` (suma 100 %).
+3. `retos = reparto × 10`, redondeado de forma que el total sea 10 (método del mayor resto).
+4. El gen dominante tiene **siempre al menos 1 reto**: si le salen 0, se le quita uno al gen con más retos.
+5. Si los cuatro están al 100 %: 3 / 3 / 2 / 2 por el orden fijo.
+
+Ejemplo: Fuego 75 %, Viento 50 %, Tierra 25 %, Agua 0 %
+→ faltas 25 / 50 / 75 / 100 (suma 250) → 10 % / 20 % / 30 % / 40 % → **1 / 2 / 3 / 4 retos**.
+
+**Reto del gen dominante: para lucirse.** Lleva un mensaje del tipo:
+> «Este es tu terreno. Lúcete y compártelo.»
+
+Al completarlo se ofrece compartir el resultado (con el cromo).
+
+**Ritmo sugerido** según los días de entreno: 1–2 días → 2 retos por semana · 3 días → 3 · 4 o más → 4.
+
+Cada reto completado suma a su gen `falta / retos de ese gen`, de modo que al terminar todos sus retos el gen llega al 100 % (encendido).
+
+### 5. Carrera que encaja (Batalla)
+`encaje = Σ peso × puntos del gen`
+
+| Carrera | Viento | Agua | Tierra | Fuego |
+|---|---|---|---|---|
+| HYROX | 0,40 | 0,15 | 0,30 | 0,15 |
+| HYATLON H6 | 0,40 | 0,20 | 0,30 | 0,10 |
+| HYATLON H8 | 0,40 | 0,15 | 0,30 | 0,15 |
+| DEKA FIT | 0,20 | 0,30 | 0,40 | 0,10 |
+| DEKA MILE | 0,10 | 0,35 | 0,45 | 0,10 |
+| DEKA STRONG | 0 | 0,35 | 0,50 | 0,15 |
+| ATHX | 0,15 | 0,30 | 0,55 | 0 |
+
+- A: si la media de los cuatro genes es menor de 1,5 puntos, solo carreras de entrada (DEKA MILE, HYATLON H6, HYROX en dobles). ATHX nunca como primera carrera.
+- B: se propone repetir su formato para batir su marca. Si dio su tiempo, objetivo = tiempo − 5 %.
+
+### 6. Pantalla de resultado
+Cromo con el gen dominante (color e icono) · barras de los cuatro genes con su estado · reparto de La Forja · carrera recomendada · botón «Empezar La Forja».
+
+Aviso: «Esto es una orientación para elegir carrera, no una evaluación médica».
