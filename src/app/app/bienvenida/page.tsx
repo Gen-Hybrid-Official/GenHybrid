@@ -54,7 +54,7 @@ const PASOS: Paso[] = [
   {
     fondo: <FotoStock foto="batalla" />,
     t: <>Elige tu <em>batalla</em></>,
-    d: "HYROX, DEKA y HYATLON en un solo calendario. Marca la tuya, mira quién va y encuentra pareja, relevo o compañía de viaje.",
+    d: "HYROX, HYATLON, DEKA y ATHX en un solo calendario. Marca la tuya, mira quién va y encuentra pareja, relevo o compañía de viaje.",
     si: "Ver las batallas",
     href: "/app/batalla",
     no: "Ir al inicio",

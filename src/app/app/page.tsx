@@ -99,7 +99,10 @@ function Inicio() {
               </h1>
             </div>
             <div className="choose">
-              <p className="a-lead">En 2 minutos descubre tu gen dominante y qué carrera encaja contigo.</p>
+              <p className="a-lead a-lead-2">
+                <span>En solo 2 minutos rellena el test</span>
+                <span>y descubre tu gen dominante y qué carrera encaja contigo.</span>
+              </p>
               <LinkTest className="a-btn">
                 Descubre tu gen <Icon n="flecha" size={18} />
               </LinkTest>
@@ -167,7 +170,7 @@ function Inicio() {
               [
                 ["origen", "Origen", "2 minutos. Sale tu gen dominante y cómo están los otros tres."],
                 ["forja", "La Forja", "Del 21 de diciembre a Reyes: 10 retos para encender los cuatro genes."],
-                ["batalla", "Batalla", "HYROX, DEKA y HYATLON en un calendario, con gente que va a tu misma prueba."],
+                ["batalla", "Batalla", "HYROX, HYATLON, DEKA y ATHX en un calendario, con gente que va a tu misma prueba."],
               ] as const
             ).map(([i, t, d]) => (
               <li key={t} className="a-step">
@@ -188,9 +191,9 @@ function Inicio() {
             <h2 id="h-voto" className="a-h2">
               Tú decides <em>lo próximo</em>
             </h2>
-            <p className="a-lead">Pasaporte de carreras, plan con Strava, ligas por ciudad… Vota lo que quieres que construyamos.</p>
+            <p className="a-lead">Pasaporte de carreras, plan con Strava, tu cromo en un parche… Vota lo que quieres que construyamos.</p>
           </div>
-          <Link href="/app/proximamente" className="a-btn ink">
+          <Link href="/app/proximamente" className="a-btn">
             Votar lo próximo
           </Link>
         </section>

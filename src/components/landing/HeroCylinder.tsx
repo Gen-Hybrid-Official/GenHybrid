@@ -154,7 +154,12 @@ export function HeroCylinder({ initial = 0 }: { initial?: number }) {
     return () => {
       ro.disconnect();
       mq.removeEventListener("change", onMq);
+      // Al salir de la pantalla (Next guarda la página oculta y la recupera al volver) se cancela el giro en curso.
+      // Hay que dejar raf a 0 y la posición en su destino: si no, `go` cree que ya hay un giro en marcha
+      // y no vuelve a arrancarlo, y la tarjeta grande se queda quieta mientras la línea de carga sigue.
       cancelAnimationFrame(s.raf);
+      s.raf = 0;
+      s.pos = s.target;
     };
   }, [layout]);
 

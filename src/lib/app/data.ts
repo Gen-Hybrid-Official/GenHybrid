@@ -13,7 +13,7 @@ export const MONTHS = [
 ];
 
 /* ---------- Carreras ---------- */
-export type Marca = "HYROX" | "DEKA" | "HYATLON";
+export type Marca = "HYROX" | "HYATLON" | "DEKA" | "ATHX";
 export type Carrera = {
   id: string;
   marca: Marca;
@@ -21,26 +21,36 @@ export type Carrera = {
   nombre: string;
   fechas: string;
   inicio: string;
+  /** Recinto, tal como lo publica la web oficial */
+  lugar?: string;
+  /** Página oficial de la carrera */
+  web: string;
   aviso?: string;
   provisional?: boolean;
   /** Cuántos de la Gen H van (ejemplo) */
   van: number;
 };
 
+/**
+ * Calendario en España hasta abril de 2027, sacado de las webs oficiales (revisado el 19 dic 2026):
+ * HYROX hyrox.com/find-my-race · DEKA es.spartan.com · ATHX athxgames.com · HYATLON hyatlon.org (sin fechas publicadas hasta abril).
+ */
 export const RACES: Carrera[] = [
-  { id: "hyrox-bilbao", marca: "HYROX", ciudad: "Bilbao", nombre: "HYROX Bilbao", fechas: "6–7 feb 2027", inicio: "2027-02-06", aviso: "Suele agotarse: revisa disponibilidad", van: 18 },
-  { id: "hyatlon-sevilla", marca: "HYATLON", ciudad: "Sevilla", nombre: "HYATLON Sevilla", fechas: "14–15 feb 2027", inicio: "2027-02-14", provisional: true, van: 7 },
-  { id: "deka-torremolinos", marca: "DEKA", ciudad: "Torremolinos", nombre: "DEKA Torremolinos", fechas: "27–28 feb 2027", inicio: "2027-02-27", van: 14 },
-  { id: "deka-toledo", marca: "DEKA", ciudad: "Toledo", nombre: "DEKA Toledo", fechas: "6–7 mar 2027", inicio: "2027-03-06", van: 9 },
-  { id: "deka-barcelona", marca: "DEKA", ciudad: "Barcelona", nombre: "DEKA Barcelona", fechas: "20–21 mar 2027", inicio: "2027-03-20", van: 21 },
-  { id: "hyrox-madrid", marca: "HYROX", ciudad: "Madrid", nombre: "HYROX Madrid", fechas: "17–21 mar 2027", inicio: "2027-03-17", aviso: "Suele agotarse: revisa disponibilidad", van: 31 },
-  { id: "hyrox-malaga", marca: "HYROX", ciudad: "Málaga", nombre: "HYROX Málaga", fechas: "14–18 abr 2027", inicio: "2027-04-14", aviso: "Suele agotarse: revisa disponibilidad", van: 12 },
+  { id: "hyrox-bilbao", marca: "HYROX", ciudad: "Bilbao", nombre: "HYROX Bilbao", fechas: "5–7 feb 2027", inicio: "2027-02-05", lugar: "Bilbao Exhibition Centre", web: "https://hyrox.com/find-my-race/", aviso: "Suele agotarse: revisa disponibilidad", van: 18 },
+  { id: "athx-valencia", marca: "ATHX", ciudad: "Valencia", nombre: "ATHX Valencia", fechas: "20 feb 2027", inicio: "2027-02-20", lugar: "Feria Valencia", web: "https://athxgames.com/events/01krwy548m3x7bt4j8bvvmr8j8", van: 6 },
+  { id: "deka-torremolinos", marca: "DEKA", ciudad: "Torremolinos", nombre: "DEKA Torremolinos", fechas: "27–28 feb 2027", inicio: "2027-02-27", web: "https://es.spartan.com/es/races/deka-torremolinos", van: 14 },
+  { id: "deka-toledo", marca: "DEKA", ciudad: "Toledo", nombre: "DEKA Toledo", fechas: "6–7 mar 2027", inicio: "2027-03-06", web: "https://es.spartan.com/es/races/deka-toledo-2027", van: 9 },
+  { id: "hyrox-madrid", marca: "HYROX", ciudad: "Madrid", nombre: "HYROX Madrid", fechas: "17–21 mar 2027", inicio: "2027-03-17", lugar: "IFEMA Madrid", web: "https://hyrox.com/find-my-race/", aviso: "Suele agotarse: revisa disponibilidad", van: 31 },
+  { id: "deka-barcelona", marca: "DEKA", ciudad: "Barcelona", nombre: "DEKA Barcelona", fechas: "20–21 mar 2027", inicio: "2027-03-20", web: "https://es.spartan.com/es/races/deka-barcelona-primavera", van: 21 },
+  { id: "deka-valencia", marca: "DEKA", ciudad: "Valencia", nombre: "DEKA Valencia", fechas: "3–4 abr 2027", inicio: "2027-04-03", lugar: "Tinglado nº 2, La Marina de Valencia", web: "https://es.spartan.com/es/races/deka-valencia-2027", van: 11 },
+  { id: "hyrox-malaga", marca: "HYROX", ciudad: "Málaga", nombre: "HYROX Málaga", fechas: "15–18 abr 2027", inicio: "2027-04-15", lugar: "FYCMA", web: "https://hyrox.com/find-my-race/", aviso: "Suele agotarse: revisa disponibilidad", van: 12 },
+  { id: "deka-ibiza", marca: "DEKA", ciudad: "Ibiza", nombre: "DEKA Ibiza", fechas: "17–18 abr 2027", inicio: "2027-04-17", lugar: "Camp Municipal d'Esports de Sant Agustí", web: "https://es.spartan.com/es/races/deka-ibiza-2027", van: 5 },
 ];
-export const MARCAS: Marca[] = ["HYROX", "DEKA", "HYATLON"];
+export const MARCAS: Marca[] = ["HYROX", "HYATLON", "DEKA", "ATHX"];
 
 /* ---------- Test de Origen (docs/test-origen.md) ---------- */
 export type Formato = "primera" | "siguiente";
-export type Marcas = Marca | "ATHX" | "Otra";
+export type Marcas = Marca | "Otra";
 
 type Base = { id: string; q: string };
 /** `gen`: la respuesta puntúa en ese gen (primera opción = 0, última = 3). */
@@ -134,7 +144,7 @@ export const TEST: Record<Formato, readonly Pantalla[]> = {
 };
 
 /* ---------- Carrera que encaja: cuánto pesa cada gen ---------- */
-export type Prueba = { id: string; nombre: string; marca: Marca | "ATHX"; pesos: Record<GenKey, number>; /** Buena para empezar */ entrada?: boolean };
+export type Prueba = { id: string; nombre: string; marca: Marca; pesos: Record<GenKey, number>; /** Buena para empezar */ entrada?: boolean };
 export const PRUEBAS: readonly Prueba[] = [
   { id: "hyrox", nombre: "HYROX", marca: "HYROX", pesos: { viento: 0.4, agua: 0.15, tierra: 0.3, fuego: 0.15 }, entrada: true },
   { id: "hyatlon-h6", nombre: "HYATLON H6", marca: "HYATLON", pesos: { viento: 0.4, agua: 0.2, tierra: 0.3, fuego: 0.1 }, entrada: true },
@@ -196,12 +206,12 @@ export type Freno = (typeof FRENOS)[number];
 /** Solicitudes recibidas de ejemplo. */
 export const RECIBIDAS = [
   { id: "r1", alias: "Dani R.", gen: "fuego" as GenKey, carrera: "DEKA Toledo", busca: "Relevo" },
-  { id: "r2", alias: "Marta G.", gen: "tierra" as GenKey, carrera: "HYATLON Sevilla", busca: "Pareja" },
+  { id: "r2", alias: "Marta G.", gen: "tierra" as GenKey, carrera: "DEKA Valencia", busca: "Pareja" },
 ];
 
 /* ---------- Próximamente (contadores de ejemplo) ---------- */
 export const FEATS = [
-  { id: "ligas", t: "Ligas por ciudad", d: "Tu ciudad contra las demás en La Forja. Cada entreno suma para tu gente.", n: 42 },
+  { id: "parche", t: "Tu cromo en un parche", d: "Tu cromo bordado en un parche para la mochila o la bolsa del gym. Tu gen, para llevarlo encima.", n: 42 },
   { id: "pasaporte", t: "Pasaporte de carreras", d: "Un cromo sellado por cada carrera que hagas o en la que ayudes como voluntario.", n: 57 },
   { id: "strava", t: "Plan con IA y Strava", d: "Conecta tu reloj y Strava, y prepara tu carrera con un plan que se adapta a ti.", n: 68, beta: true },
   { id: "avisos", t: "Avisos de inscripción", d: "Te avisamos cuando abre la inscripción, antes de que suba el precio y cuando alguien se apunta a tu carrera.", n: 35 },
