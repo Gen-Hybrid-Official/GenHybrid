@@ -11,3 +11,9 @@ Unsplash (licencia Unsplash, uso gratuito), enlazadas desde images.unsplash.com:
 - https://images.unsplash.com/photo-1770664612860-1f69b26b1682
 - https://images.unsplash.com/photo-1683848644087-c3cb69b77d4f
 - https://images.unsplash.com/photo-1780250537990-997ef0f6b8e5
+
+## Fotos de la webapp (`src/components/app/FotoStock.tsx`)
+
+Unsplash (licencia Unsplash, uso gratuito), enlazadas desde images.unsplash.com:
+- La Forja (Inicio): https://images.unsplash.com/photo-1741478551868-a17b1644228d
+- Batalla: https://images.unsplash.com/photo-1780398488343-938f2708b105

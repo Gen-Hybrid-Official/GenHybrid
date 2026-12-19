@@ -10,7 +10,7 @@ import { ShareSheet, StoryGen } from "@/components/app/Share";
 import { GenBars, Pill, genStyle } from "@/components/app/ui";
 import { FGOAL, GEN_RESULT } from "@/lib/app/data";
 import { diasForjados, estadoForja, porQue, recomendar } from "@/lib/app/logic";
-import { useApp } from "@/lib/app/store";
+import { acciones, useApp } from "@/lib/app/store";
 
 function Resultado() {
   const s = useApp();
@@ -50,7 +50,7 @@ function Resultado() {
             {info.enciende} Enciende los cuatro y serás <em>Gen H</em>: {FGOAL} entrenos en La Forja, antes de Reyes.
           </p>
           <div className="a-row">
-            <Link href="/app/forja" className="a-btn">
+            <Link href="/app/forja" className="a-btn" onClick={() => acciones.entrarForja()}>
               {dias ? `La Forja · ${estadoForja(dias)}` : "Entrar en La Forja"} <Icon n="flecha" size={18} />
             </Link>
             <button type="button" className="a-btn ghost" onClick={() => setShare(true)}>

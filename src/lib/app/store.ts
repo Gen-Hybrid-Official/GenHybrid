@@ -58,6 +58,8 @@ export type AppState = {
   recibidas: Record<string, "ok" | "no">;
   votos: Record<string, true>;
   entrenos: Entreno[];
+  /** Ha entrado en el reto La Forja (aunque aún no tenga entrenos) */
+  enForja: boolean;
   /** Solo demo: ver La Forja como si fuera el día N */
   diaSimulado: number | null;
 };
@@ -72,6 +74,7 @@ export const INITIAL: AppState = {
   recibidas: {},
   votos: {},
   entrenos: [],
+  enForja: false,
   diaSimulado: null,
 };
 
@@ -184,8 +187,11 @@ export const acciones = {
       return { ...s, votos };
     });
   },
+  entrarForja() {
+    set((s) => ({ ...s, enForja: true }));
+  },
   registrarEntreno(e: Omit<Entreno, "id">) {
-    set((s) => ({ ...s, entrenos: [...s.entrenos, { ...e, id: nuevoId() }] }));
+    set((s) => ({ ...s, enForja: true, entrenos: [...s.entrenos, { ...e, id: nuevoId() }] }));
   },
   borrarEntrenos() {
     set((s) => ({ ...s, entrenos: [] }));

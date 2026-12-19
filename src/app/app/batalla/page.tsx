@@ -3,6 +3,7 @@
 import { Ready } from "@/components/app/AppShell";
 import Link from "next/link";
 import { useState } from "react";
+import { FotoStock } from "@/components/app/FotoStock";
 import { Icon } from "@/components/app/Icon";
 import { Chips, Ejemplo, RaceRow } from "@/components/app/ui";
 import { MARCAS, MONTHS, RACES, type Marca } from "@/lib/app/data";
@@ -33,7 +34,8 @@ function Batalla() {
   return (
     <>
       {mia ? (
-        <Link href={`/app/batalla/${mia.id}`} className="a-hero a-next" aria-label={`Tu próxima batalla: ${mia.nombre}, faltan ${diasHasta(mia.inicio, hoyD)} días. Ver la sala`}>
+        <Link href={`/app/batalla/${mia.id}`} className="a-hero a-next a-bleed" aria-label={`Tu próxima batalla: ${mia.nombre}, faltan ${diasHasta(mia.inicio, hoyD)} días. Ver la sala`}>
+          <FotoStock foto="batalla" />
           <p className="mono a-kick">Tu próxima batalla</p>
           <h1 className="a-h1">{mia.nombre}</h1>
           <div className="a-count">
@@ -46,7 +48,8 @@ function Batalla() {
           </p>
         </Link>
       ) : (
-        <section className="a-hero" aria-labelledby="h-bat">
+        <section className="a-hero a-bleed" aria-labelledby="h-bat">
+          <FotoStock foto="batalla" />
           <p className="mono a-kick">Tu próxima batalla</p>
           <h1 id="h-bat" className="a-h1">
             Elige tu <em>batalla</em>

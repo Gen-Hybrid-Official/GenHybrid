@@ -2,14 +2,16 @@
 
 import { Ready } from "@/components/app/AppShell";
 import Link from "next/link";
-import { Badge, GenIcon } from "@/components/landing/Badge";
-import { GEN, GENES } from "@/components/landing/data";
-import { HeroFondo } from "@/components/app/HeroFondo";
+import { GEN } from "@/components/landing/data";
+import { HeroCylinder } from "@/components/landing/HeroCylinder";
+import { CromoUser } from "@/components/app/CromoUser";
+import { FotoStock } from "@/components/app/FotoStock";
+import { GenLeyenda, GenRing } from "@/components/app/GenRing";
 import { Icon } from "@/components/app/Icon";
-import { GenBars, RaceRow, genStyle } from "@/components/app/ui";
+import { RaceRow, genStyle } from "@/components/app/ui";
 import { FGOAL, RACES } from "@/lib/app/data";
-import { diasForjados, diasHasta, estadoForja, hoy } from "@/lib/app/logic";
-import { useApp } from "@/lib/app/store";
+import { diasForjados, diasHasta, estadoForja, forjaAhora, hoy } from "@/lib/app/logic";
+import { acciones, useApp } from "@/lib/app/store";
 
 function Inicio() {
   const s = useApp();
@@ -18,57 +20,87 @@ function Inicio() {
   const proximas = [...RACES].sort((a, b) => a.inicio.localeCompare(b.inicio)).slice(0, 3);
   const mia = RACES.filter((x) => s.estados[x.id] === "voy").sort((a, b) => a.inicio.localeCompare(b.inicio))[0];
   const dias = diasForjados(s.entrenos);
+  const enForja = s.enForja || dias > 0;
+  const forjado = dias >= FGOAL;
+  const previa = forjaAhora(s.diaSimulado, hoyD).previa;
   const van = (id: string, n: number) => n + (s.estados[id] === "voy" ? 1 : 0);
 
   return (
     <>
       {r ? (
-        <section className="a-hero photo" style={genStyle(r.dominante)} aria-labelledby="h-inicio">
-          <HeroFondo gen={r.dominante} />
-          <div className="a-forja-top">
-            <Badge k={r.dominante} color={GEN[r.dominante].texto} />
-            <div>
-              <p className="mono a-kick">{s.perfil.alias ? `Hola, ${s.perfil.alias}` : "Tu gen dominante"}</p>
-              <h1 id="h-inicio" className="a-h1" style={{ color: GEN[r.dominante].texto }}>
-                {GEN[r.dominante].nombre}
-              </h1>
+        <section className="a-hero a-dash" style={genStyle(r.dominante)} aria-labelledby="h-inicio">
+          <p className="mono a-kick">{s.perfil.alias ? `Hola, ${s.perfil.alias}` : "Tu gen dominante"}</p>
+          <h1 id="h-inicio" className="a-h1">
+            Eres <span style={{ color: GEN[r.dominante].texto }}>{GEN[r.dominante].nombre}</span>
+          </h1>
+          <div className="a-dash-top">
+            <CromoUser
+              gen={r.dominante}
+              niveles={r.niveles}
+              foto={s.perfil.foto ?? GEN[r.dominante].img}
+              fotoPos={s.perfil.foto ? undefined : GEN[r.dominante].pos}
+              ejemplo={!s.perfil.foto}
+              alias={s.perfil.alias}
+              genH={forjado}
+            />
+            <GenRing niveles={r.niveles} />
+          </div>
+          <GenLeyenda niveles={r.niveles} />
+          <div className="a-dash-forja">
+            {enForja ? (
+              <>
+                <p className="mono a-kick">Tus entrenos en La Forja</p>
+                <div className="a-fstate">
+                  <span>
+                    <b>
+                      {Math.min(dias, FGOAL)}/{FGOAL}
+                    </b>{" "}
+                    días
+                  </span>
+                  <span className="st">{estadoForja(dias)}</span>
+                </div>
+                <div className="a-seg10" role="img" aria-label={`${Math.min(dias, FGOAL)} de ${FGOAL} días de entreno en La Forja`}>
+                  {Array.from({ length: FGOAL }, (_, i) => (
+                    <i key={i} className={i < dias ? "on" : ""} />
+                  ))}
+                </div>
+                {previa && dias === 0 && <p className="a-note">La Forja empieza el 21 de diciembre. Tu primer entreno te espera ahí.</p>}
+              </>
+            ) : (
+              <p className="a-lead">
+                Naciste de un elemento. Enciende los otros tres en <em>La Forja</em>: {FGOAL} entrenos, del 21 de diciembre al 6 de enero.
+              </p>
+            )}
+            <div className="a-row">
+              <Link href="/app/forja" className="a-btn" onClick={() => acciones.entrarForja()}>
+                {enForja ? "Seguir en La Forja" : "Entrar en La Forja"} <Icon n="flecha" size={18} />
+              </Link>
+              <Link href="/app/origen/resultado" className="a-btn ghost">
+                Ver mi origen
+              </Link>
             </div>
-          </div>
-          <p className="a-lead">
-            Naciste de un elemento. Ahora toca <em>encender</em> los otros tres.
-          </p>
-          <div className="a-sec" style={{ marginTop: 22 }}>
-            <GenBars niveles={r.niveles} compact />
-          </div>
-          <div className="a-row">
-            <Link href="/app/forja" className="a-btn">
-              Entrar en La Forja <Icon n="flecha" size={18} />
-            </Link>
-            <Link href="/app/origen/resultado" className="a-btn ghost">
-              Ver mi origen
-            </Link>
           </div>
         </section>
       ) : (
-        <section className="a-hero photo" aria-labelledby="h-inicio">
-          <HeroFondo />
-          <p className="mono a-kick">Gen Hybrid</p>
-          <h1 id="h-inicio">
-            <span className="a-sub">Naciste de un elemento.</span>
-            <span className="a-h1 xl">Fórjate híbrido.</span>
-          </h1>
-          <p className="a-lead">2 minutos, 10 preguntas y sin registro. Descubre tu gen dominante y qué carrera encaja contigo.</p>
-          <div className="a-home-genes" aria-hidden="true">
-            {GENES.map((g) => (
-              <span key={g.k} style={genStyle(g.k)}>
-                <GenIcon k={g.k} />
-              </span>
-            ))}
-          </div>
-          <div className="a-row">
-            <Link href="/app/origen" className="a-btn">
-              Descubre tu gen <Icon n="flecha" size={18} />
-            </Link>
+        <section className="hero a-land" aria-labelledby="h-inicio">
+          <HeroCylinder />
+          <div className="hero-grid">
+            <div className="hero-top">
+              <h1 id="h-inicio">
+                <span className="a-sub">Naciste de un elemento.</span>
+                <span className="a-h1 xl">
+                  Fórjate
+                  <br />
+                  híbrido.
+                </span>
+              </h1>
+            </div>
+            <div className="choose">
+              <p className="a-lead">2 minutos, 10 preguntas y sin registro. Descubre tu gen dominante y qué carrera encaja contigo.</p>
+              <Link href="/app/origen" className="a-btn">
+                Descubre tu gen <Icon n="flecha" size={18} />
+              </Link>
+            </div>
           </div>
         </section>
       )}
@@ -76,7 +108,8 @@ function Inicio() {
       <div className="a-home">
         <div className="a-home-side">
           <section aria-labelledby="h-forja">
-            <Link href="/app/forja" className="a-card link a-special a-home-forja">
+            <Link href="/app/forja" className="a-card link a-home-forja">
+              <FotoStock foto="forja" sizes="(min-width: 900px) 40vw, 100vw" />
               <p className="mono a-kick">Del 21 de diciembre al 6 de enero</p>
               <h2 id="h-forja" className="a-h2">
                 La Forja

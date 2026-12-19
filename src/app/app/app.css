@@ -1562,60 +1562,6 @@ select.a-input {
   color: var(--lime);
 }
 
-/* ---------- Héroe con foto de fondo (tratamiento de la landing) ---------- */
-.a-hero.photo > :not(.a-hero-bg) {
-  position: relative;
-  z-index: 1;
-}
-.a-hero-bg {
-  position: absolute;
-  inset: 0 0 auto;
-  height: min(100%, 380px);
-  z-index: 0;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: 3px;
-  pointer-events: none;
-}
-.a-hero-bg .ph {
-  position: relative;
-  overflow: hidden;
-}
-.a-hero-bg img {
-  object-fit: cover;
-  filter: grayscale(1) contrast(1.15);
-}
-.a-hero-bg .tint {
-  position: absolute;
-  inset: 0;
-  background: var(--g);
-  mix-blend-mode: color;
-  opacity: 0.8;
-}
-/* Móvil: la foto arriba y fundido a negro hacia el texto */
-.a-hero-bg .veil {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(18, 19, 20, 0.3) 0%, rgba(18, 19, 20, 0.62) 40%, rgba(18, 19, 20, 0.92) 75%, #121314 100%);
-}
-.a-hero-bg.cuatro .ph {
-  opacity: 0.85;
-}
-@media (min-width: 900px) {
-  /* Escritorio: la foto a la derecha, el texto sobre negro a la izquierda */
-  .a-hero-bg {
-    inset: 0 0 0 38%;
-    height: auto;
-  }
-  .a-hero-bg .veil {
-    background: linear-gradient(90deg, #121314 0%, rgba(18, 19, 20, 0.85) 22%, rgba(18, 19, 20, 0.25) 60%, rgba(18, 19, 20, 0.1) 100%),
-      linear-gradient(0deg, rgba(18, 19, 20, 0.6), transparent 40%);
-  }
-  .a-hero.photo > :not(.a-hero-bg) {
-    max-width: 600px;
-  }
-}
 .a-cromo-ej {
   position: absolute;
   left: 8px;
@@ -1628,4 +1574,252 @@ select.a-input {
   font-size: max(8px, 3cqw);
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+/* ---------- Inicio sin test: el mismo hero que la landing ---------- */
+.ax {
+  overflow-x: clip;
+}
+.a-land,
+.a-bleed {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+}
+.a-land.hero {
+  height: calc(100svh - 56px - 76px - env(safe-area-inset-bottom, 0px));
+  min-height: 500px;
+  margin-top: -8px;
+  padding: 8px 0;
+  gap: 12px;
+}
+.a-land .a-h1.xl {
+  font-size: clamp(38px, 11vw, 72px);
+}
+.a-land .a-lead {
+  margin: 0;
+}
+@media (min-width: 900px) {
+  .a-land.hero {
+    height: calc(100svh - 72px);
+    min-height: 600px;
+    margin-top: -24px;
+    padding: 0 calc(50vw - 50%);
+  }
+  .a-land .stage {
+    inset: 0 0 96px;
+  }
+  .a-land .hero-grid {
+    width: auto;
+    padding-block: 24px 88px;
+    gap: 24px;
+  }
+  .a-land .a-h1.xl {
+    font-size: clamp(44px, 5vw, 76px);
+  }
+  .a-land .choose {
+    gap: 24px;
+    max-width: 440px;
+    align-items: flex-start;
+  }
+}
+
+/* ---------- Fotos de stock de fondo ---------- */
+.a-stock {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.a-stock img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.1);
+}
+.a-stock::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.a-card.a-home-forja,
+.a-bleed {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.a-home-forja > :not(.a-stock),
+.a-bleed > :not(.a-stock) {
+  position: relative;
+  z-index: 1;
+}
+/* La Forja: foto teñida de brasa */
+.a-home-forja {
+  min-height: 340px;
+}
+.a-home-forja .a-kick,
+.a-home-forja .a-lead {
+  color: var(--ink);
+}
+.a-stock.forja::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--tierra);
+  mix-blend-mode: color;
+  opacity: 0.75;
+}
+.a-stock.forja::after {
+  z-index: 2;
+  background: linear-gradient(180deg, rgba(10, 10, 10, 0.1) 0%, rgba(10, 10, 10, 0.55) 42%, rgba(10, 10, 10, 0.92) 100%);
+}
+/* Batalla: la foto ocupa todo el hero, de lado a lado */
+.a-bleed {
+  min-height: min(62svh, 520px);
+  margin-top: -8px;
+  border-radius: 0;
+  background: var(--bg);
+  text-decoration: none;
+}
+.a-hero.a-bleed {
+  padding-inline: calc(50vw - 50%); /* el texto cae en el margen de la página */
+}
+.a-stock.batalla::after {
+  background: linear-gradient(180deg, rgba(10, 10, 10, 0.25) 0%, rgba(10, 10, 10, 0.2) 30%, rgba(10, 10, 10, 0.78) 72%, var(--bg) 100%);
+}
+.a-bleed .a-btn {
+  align-self: flex-start;
+}
+.a-bleed .a-kick,
+.a-bleed .a-lead {
+  color: var(--ink);
+}
+.a-bleed .a-h1 {
+  font-size: clamp(32px, 8.4vw, 64px);
+}
+@media (min-width: 900px) {
+  .a-bleed {
+    margin-top: -24px;
+  }
+}
+
+/* ---------- Inicio con test: panel ---------- */
+.a-dash-top {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  margin-top: 18px;
+}
+/* Cromo en pequeño: solo foto, nombre y emblema; los niveles los cuenta el círculo */
+.a-dash .cromo .stats,
+.a-dash .cromo .lbl,
+.a-dash .cromo .num,
+.a-dash .cromo .top span {
+  display: none;
+}
+.a-dash .a-cromo-ej {
+  font-size: 8px;
+  letter-spacing: 0;
+  white-space: nowrap;
+  left: 5px;
+  bottom: 5px;
+  padding: 2px 6px;
+}
+.a-ring {
+  position: relative;
+  aspect-ratio: 1;
+}
+.a-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.a-ring path {
+  fill: none;
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+.a-ring .pista {
+  stroke: color-mix(in srgb, var(--k) 20%, #1f2123);
+}
+.a-ring .nivel {
+  stroke: var(--k);
+}
+.a-ring-c {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.a-ring-c b {
+  font-size: clamp(26px, 8vw, 40px);
+  font-weight: 800;
+  font-stretch: 125%;
+  line-height: 1;
+  color: var(--ink);
+}
+.a-ring-l {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 12px;
+}
+.a-ring-l li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--k);
+  font-size: 14px;
+  line-height: 1.25;
+}
+.a-ring-l .ico {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+.a-ring-l b {
+  display: block;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  font-stretch: 125%;
+  text-transform: uppercase;
+}
+.a-dash-forja {
+  margin-top: 24px;
+}
+.a-dash-forja .a-lead {
+  margin-top: 0;
+}
+@media (min-width: 900px) {
+  .a-dash {
+    display: grid;
+    grid-template-columns: minmax(0, 500px) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 64px;
+  }
+  .a-dash-top {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    grid-template-columns: 200px 1fr;
+    gap: 40px;
+    margin-top: 0;
+  }
+  .a-dash > :not(.a-dash-top) {
+    grid-column: 2;
+  }
+  .a-dash-forja {
+    align-self: end;
+  }
 }
