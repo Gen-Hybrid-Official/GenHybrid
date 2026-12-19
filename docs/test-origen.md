@@ -13,6 +13,33 @@ Preguntas cerradas por Sergio y validadas con David (experto en HYROX). Objetivo
 
 Cada respuesta puntuable vale **0, 1, 2 o 3** (primera opción = 0, última = 3).
 
+**Estructura de los dos formatos:** 8 preguntas que puntúan, **2 por gen** (Viento, Agua, Tierra y Fuego), más unas preguntas sin puntuar:
+- A · Mi primera carrera: 1 extra (días de entreno). Total: 9.
+- B · Mi siguiente carrera: 4 extra (días de entreno, última carrera, tiempo y dónde se te escapó el tiempo). Total: 12.
+
+---
+
+## Cómo se muestra el test (pantallas)
+
+Regla general: **la segunda pregunta aparece debajo de la primera, en la misma pantalla, en cuanto se responde la primera**. La primera no desaparece. Al responder la segunda, se pasa a la pantalla siguiente.
+
+**Pantallas de los genes:** cada gen tiene su pantalla **tematizada**: su símbolo (Viento = octaedro, Agua = icosaedro, Tierra = cubo, Fuego = tetraedro) y su color de marca. Orden: Viento → Agua → Tierra → Fuego.
+
+### Formato A · Mi primera carrera
+1. Días que entrenas a la semana
+2. **Viento**: pregunta 1 → al responder, aparece debajo la 2 → al responder, siguiente pantalla
+3. **Agua**: igual (1, luego 2)
+4. **Tierra**: igual
+5. **Fuego**: igual → resultado
+
+### Formato B · Mi siguiente carrera
+1. Días que entrenas a la semana
+2. ¿Cuál fue tu última carrera? → al responder, aparece debajo ¿Qué tiempo hiciste? → siguiente pantalla
+3. ¿Dónde se te escapó el tiempo? (pantalla propia)
+4. **Viento**, **Agua**, **Tierra** y **Fuego**: igual que en el formato A, cada gen en su pantalla con la 1 y luego la 2 → resultado
+
+Pendiente de confirmar con Sergio: en qué pantalla va «Días que entrenas» (aquí, al principio) y si «¿Dónde se te escapó el tiempo?» va antes de los genes (aquí) o al final.
+
 ---
 
 ## Formato A · Mi primera carrera
