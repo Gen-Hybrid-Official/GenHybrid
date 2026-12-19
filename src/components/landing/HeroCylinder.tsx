@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type WheelEvent } from "react";
 import { Badge } from "./Badge";
 import { GENES } from "./data";
 
@@ -17,12 +17,14 @@ const ASPECT = 0.8; // ancho / alto del panel (4:5)
 const AUTOPLAY_MS = 6500;
 const phi = (k: number) => ARC / 2 - ((k + 0.5) * ARC) / STRIPS;
 
-export function HeroCylinder({ initial = 0 }: { initial?: number }) {
+/** `flechas`: en ordenador muestra dos flechas pequeñas bajo la línea de carga (con ratón no se puede deslizar). */
+export function HeroCylinder({ initial = 0, flechas = false }: { initial?: number; flechas?: boolean }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const cylRef = useRef<HTMLDivElement>(null);
   const pnlRefs = useRef<(HTMLDivElement | null)[]>([]);
   const barRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLDivElement>(null);
   const st = useRef({ R: 1000, pos: initial, target: initial, yaw0: -3, yaw: -3, pitch: 2, raf: 0, reduce: false });
   const [cur, setCur] = useState(initial);
   const curRef = useRef(initial);
@@ -84,21 +86,38 @@ export function HeroCylinder({ initial = 0 }: { initial?: number }) {
       }),
     );
     render();
-    // línea de carga justo debajo de la tarjeta grande y de su mismo ancho: se mide la tarjeta ya curvada
-    const bar = barRef.current, front = pnlRefs.current[curRef.current];
-    if (bar && front) {
-      const sr = stage.getBoundingClientRect();
-      let l = Infinity, r = -Infinity, b = -Infinity;
-      front.querySelectorAll<HTMLElement>(".strip").forEach((el) => {
-        const q = el.getBoundingClientRect();
-        l = Math.min(l, q.left);
-        r = Math.max(r, q.right);
-        b = Math.max(b, q.bottom);
-      });
-      const pad = (r - l) * 0.06;
-      bar.style.left = `${Math.round(l - sr.left + pad)}px`;
-      bar.style.width = `${Math.round(r - l - 2 * pad)}px`;
-      bar.style.top = `${Math.round(Math.min(b - sr.top + 12, H - 6))}px`;
+    // Línea de carga justo debajo de la tarjeta grande y de su mismo ancho. Se proyecta la tarjeta con la
+    // misma geometría del CSS (cilindro, giro y perspectiva) en vez de medir las tiras en 3D con
+    // getBoundingClientRect, que en Safari da medidas enormes y dejaba la línea larguísima.
+    const P = R * 1.15;
+    const rad = Math.PI / 180;
+    const cy = Math.cos(s.yaw0 * rad), sy = Math.sin(s.yaw0 * rad);
+    const cp = Math.cos(2 * rad), sp = Math.sin(2 * rad);
+    let minX = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (let k = 0; k <= 20; k++) {
+      const th = (-ARC / 2 + (ARC * k) / 20) * rad;
+      // punto del borde inferior de la tarjeta de delante
+      let x = -R * Math.sin(th), y = panelH / 2, z = -R * Math.cos(th);
+      [x, z] = [x * cy + z * sy, -x * sy + z * cy]; // rotateY(yaw)
+      [y, z] = [y * cp - z * sp, y * sp + z * cp]; // rotateX(pitch)
+      z += R; // translateZ(R)
+      const f = P / (P - z);
+      minX = Math.min(minX, axis * W + x * f);
+      maxX = Math.max(maxX, axis * W + x * f);
+      maxY = Math.max(maxY, H / 2 + y * f);
+    }
+    const left = Math.round(minX), width = Math.round(maxX - minX);
+    const top = Math.round(Math.min(maxY + 12, H - 6));
+    const bar = barRef.current;
+    if (bar) {
+      bar.style.left = `${left}px`;
+      bar.style.width = `${width}px`;
+      bar.style.top = `${top}px`;
+    }
+    const nav = navRef.current;
+    if (nav) {
+      nav.style.left = `${Math.round(minX + (maxX - minX) / 2)}px`;
+      nav.style.top = `${top + 14}px`;
     }
   }, [render]);
 
@@ -182,6 +201,20 @@ export function HeroCylinder({ initial = 0 }: { initial?: number }) {
     if (!s.raf) render();
   };
   const touchX = useRef<number | null>(null);
+  // Trackpad del ordenador: deslizar en horizontal con dos dedos también pasa de tarjeta
+  const wheel = useRef({ acc: 0, until: 0 });
+  const onWheel = (e: WheelEvent) => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    const w = wheel.current;
+    const now = performance.now();
+    if (now < w.until) return;
+    w.acc += e.deltaX;
+    if (Math.abs(w.acc) > 60) {
+      go(cur + (w.acc > 0 ? 1 : -1));
+      w.acc = 0;
+      w.until = now + 700;
+    }
+  };
   const mouseX = useRef<number | null>(null);
 
   const g = GENES[cur];
@@ -191,6 +224,7 @@ export function HeroCylinder({ initial = 0 }: { initial?: number }) {
         className="stage"
         ref={stageRef}
         onPointerMove={onMove}
+        onWheel={onWheel}
         onPointerLeave={(e) => {
           onLeave();
           if (e.pointerType === "mouse") mouseX.current = null;
@@ -265,6 +299,20 @@ export function HeroCylinder({ initial = 0 }: { initial?: number }) {
         >
           <i key={cur} onAnimationEnd={() => go(cur + 1)} />
         </div>
+        {flechas && (
+          <div className="cyl-nav" ref={navRef}>
+            <button type="button" onClick={() => go(cur - 1)} aria-label="Elemento anterior">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path d="M15 5l-7 7 7 7" />
+              </svg>
+            </button>
+            <button type="button" onClick={() => go(cur + 1)} aria-label="Elemento siguiente">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        )}
         <p className="sr-only" aria-live="polite">
           {g.nombre}: {g.verbo}. {g.tag}. {g.desc}
         </p>

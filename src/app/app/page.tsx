@@ -86,7 +86,7 @@ function Inicio() {
         </section>
       ) : (
         <section className="hero a-land" aria-labelledby="h-inicio">
-          <HeroCylinder />
+          <HeroCylinder flechas />
           <div className="hero-grid">
             <div className="hero-top">
               <h1 id="h-inicio">
