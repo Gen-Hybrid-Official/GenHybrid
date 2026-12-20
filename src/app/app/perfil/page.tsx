@@ -10,9 +10,10 @@ import { Icon } from "@/components/app/Icon";
 import { PosterCromo, ShareSheet, textoGen } from "@/components/app/Share";
 import { Ejemplo, GenBars, Pill, genStyle } from "@/components/app/ui";
 import { salir, useSesion } from "@/lib/app/auth";
-import { DEMO, FGOAL, FOTO_EJEMPLO, RACES, RECIBIDAS } from "@/lib/app/data";
+import { DEMO, FGOAL, FOTO_EJEMPLO, RACES, RECIBIDAS, type GenKey } from "@/lib/app/data";
 import { progreso } from "@/lib/app/logic";
-import { acciones, useApp, type Perfil as PerfilT } from "@/lib/app/store";
+import { acciones, useApp, useCuenta, type Perfil as PerfilT } from "@/lib/app/store";
+import { useRecibidas } from "@/lib/app/nube";
 import { reducir } from "@/lib/app/foto";
 import { Avisos } from "@/components/app/Avisos";
 
@@ -20,6 +21,22 @@ const MODOS: NonNullable<PerfilT["modalidad"]>[] = ["Individual", "Parejas", "Re
 
 function Perfil() {
   const s = useApp();
+  const uid = useCuenta();
+  const rec = useRecibidas(DEMO ? null : uid);
+  // Con NEXT_PUBLIC_DEMO=1, solicitudes de ejemplo guardadas en el navegador; si no, las reales de Supabase
+  const recibidas: { id: string; alias: string; gen: GenKey; carrera: string; busca: string; estado?: "ok" | "no"; instagram?: string | null }[] = DEMO
+    ? RECIBIDAS.map((q) => ({ ...q, estado: s.recibidas[q.id] }))
+    : (rec.lista ?? []).map((q) => ({
+        id: q.solicitud,
+        alias: q.alias,
+        gen: q.gen,
+        carrera: RACES.find((r) => r.id === q.carrera)?.nombre ?? q.carrera,
+        busca: q.busca[0] ?? "",
+        estado: q.estado === "pendiente" ? undefined : q.estado,
+        instagram: q.instagram,
+      }));
+  const responder = (id: string, r: "ok" | "no") => (DEMO ? acciones.responder(id, r) : rec.responder(id, r));
+  const deshacer = (id: string) => (DEMO ? acciones.deshacerRespuesta(id) : rec.responder(id, "pendiente"));
   const { email } = useSesion();
   const p = s.perfil;
   const r = s.resultado;
@@ -155,14 +172,14 @@ function Perfil() {
             <h2 id="h-sol" className="a-h2">
               Solicitudes <em>recibidas</em>
             </h2>
-            {!RECIBIDAS.length && (
+            {!recibidas.length && (
               <p className="a-lead" style={{ marginTop: 0 }}>
                 Aún no tienes solicitudes. Cuando alguien de tu carrera quiera contactar contigo, aparecerá aquí y decidirás tú.
               </p>
             )}
             <div className="a-grid">
-              {RECIBIDAS.map((q) => {
-                const st = s.recibidas[q.id];
+              {recibidas.map((q) => {
+                const st = q.estado;
                 return (
                   <div key={q.id} className="a-card a-req" style={genStyle(q.gen)}>
                     <div className="who">
@@ -170,7 +187,8 @@ function Perfil() {
                       <div>
                         <b>{q.alias}</b>
                         <p className="a-note" style={{ margin: 0 }}>
-                          {GEN[q.gen].nombre} · {q.carrera} · busca {q.busca.toLowerCase()}
+                          {GEN[q.gen].nombre} · {q.carrera}
+                          {q.busca && <> · busca {q.busca.toLowerCase()}</>}
                         </p>
                       </div>
                     </div>
@@ -178,10 +196,18 @@ function Perfil() {
                       <div>
                         <div className="a-row" style={{ marginTop: 0, alignItems: "center" }}>
                           <Pill tone={st === "ok" ? "lima" : undefined}>{st === "ok" ? "Aceptada: ya veis vuestro Instagram" : "Rechazada"}</Pill>
-                          <button type="button" className="a-link" onClick={() => acciones.deshacerRespuesta(q.id)}>
+                          <button type="button" className="a-link" onClick={() => deshacer(q.id)}>
                             Deshacer
                           </button>
                         </div>
+                        {st === "ok" && q.instagram && (
+                          <p className="a-note" style={{ margin: "8px 0 0" }}>
+                            Su Instagram:{" "}
+                            <a href={`https://instagram.com/${q.instagram}`} target="_blank" rel="noopener noreferrer">
+                              @{q.instagram}
+                            </a>
+                          </p>
+                        )}
                         {st === "ok" && !p.instagram && (
                           <p className="a-note" style={{ margin: "8px 0 0" }}>
                             Añade tu Instagram abajo para que pueda escribirte.
@@ -190,10 +216,10 @@ function Perfil() {
                       </div>
                     ) : (
                       <div className="a-row" style={{ marginTop: 0 }}>
-                        <button type="button" className="a-btn ghost" onClick={() => acciones.responder(q.id, "no")}>
+                        <button type="button" className="a-btn ghost" onClick={() => responder(q.id, "no")}>
                           Rechazar
                         </button>
-                        <button type="button" className="a-btn" onClick={() => acciones.responder(q.id, "ok")}>
+                        <button type="button" className="a-btn" onClick={() => responder(q.id, "ok")}>
                           Aceptar
                         </button>
                       </div>

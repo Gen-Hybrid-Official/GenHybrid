@@ -11,7 +11,8 @@ import { Chips, Ejemplo, Pill, Sheet, genStyle } from "@/components/app/ui";
 import { DEMO, FRENOS, PEOPLE, RACES, SEEKS, type Busca, type Persona } from "@/lib/app/data";
 import { diasHasta, hoy } from "@/lib/app/logic";
 import { pedirCuenta, useSesion } from "@/lib/app/auth";
-import { acciones, useApp, type EstadoCarrera } from "@/lib/app/store";
+import { acciones, useApp, useCuenta, type EstadoCarrera } from "@/lib/app/store";
+import { useSala, type EnSala } from "@/lib/app/nube";
 
 const ESTADOS: [EstadoCarrera, string][] = [
   ["voy", "Voy"],
@@ -69,15 +70,20 @@ export function CarreraView({ id }: { id: string }) {
   const r = RACES.find((x) => x.id === id)!;
   const [busca, setBusca] = useState<"Todas" | Busca>("Todas");
   const [share, setShare] = useState(false);
-  const [ver, setVer] = useState<Persona | null>(null);
+  const [aviso, setAviso] = useState(false);
+  const [ver, setVer] = useState<EnSala | null>(null);
   const st = s.estados[id];
+  const uid = useCuenta();
+  const real = useSala(DEMO || fuera ? null : uid, id, !!st);
   const d = diasHasta(r.inicio, hoy());
   const van = r.van + (st === "voy" ? 1 : 0);
-  // Sin Supabase aún no hay sala real: en el lanzamiento no se enseña gente inventada (solo con NEXT_PUBLIC_DEMO=1)
-  const sala = DEMO ? gente(id) : [];
-  // En la demo, la primera persona de la sala ya aceptó tu contacto
-  const aceptada = sala[0]?.id;
+  // La sala real sale de Supabase. Con NEXT_PUBLIC_DEMO=1 se enseña gente de ejemplo (y la primera ya aceptó tu contacto).
+  const sala: EnSala[] = DEMO
+    ? gente(id).map((p, i) => ({ ...p, niveles: muestra(p.gen), solicitud: i === 0 ? { id: "demo", mia: true, estado: "ok" as const } : s.solicitudes[`${id}:${p.id}`] ? { id: p.id, mia: true, estado: "pendiente" as const } : null, instagram: i === 0 ? `ejemplo.${p.alias.split(" ")[0].toLowerCase()}` : null }))
+    : (real.gente ?? []);
   const lista = sala.filter((p) => busca === "Todas" || p.busca.includes(busca));
+  const solicitar = (p: EnSala) => (DEMO ? acciones.solicitar(id, p.id) : real.solicitar(p.id));
+  const retirar = (p: EnSala) => (DEMO ? acciones.retirar(id, p.id) : p.solicitud && real.retirar(p.solicitud.id));
   const gen = s.resultado?.dominante ?? "viento";
 
   return (
@@ -158,6 +164,8 @@ export function CarreraView({ id }: { id: string }) {
           </p>
           {fuera ? (
             <SalaCerrada />
+          ) : !DEMO && real.gente === null ? (
+            <p className="a-note">Cargando la sala…</p>
           ) : !sala.length ? (
             <div className="a-card band">
               <p className="a-h3">Aún no hay nadie más en la sala</p>
@@ -170,12 +178,14 @@ export function CarreraView({ id }: { id: string }) {
             </div>
           ) : (
             <>
+          {aviso && !st && <p className="a-note" role="status">Marca antes tu estado en esta carrera: así la otra persona sabe que también vas.</p>}
+          {real.error && !DEMO && <p className="a-note" role="status">No hemos podido actualizar la sala. Prueba en un momento.</p>}
           <Chips label="Filtrar por lo que buscan" options={["Todas", ...SEEKS] as const} value={busca} onChange={setBusca} />
           <ul className="a-people" style={{ listStyle: "none", padding: 0 }}>
             {lista.length ? (
               lista.map((p) => {
-                const pedida = s.solicitudes[`${id}:${p.id}`];
-                const ok = p.id === aceptada;
+                const sol = p.solicitud;
+                const ok = sol?.estado === "ok";
                 return (
                   <li key={p.id} className="a-person" style={genStyle(p.gen)}>
                     <span className="av">
@@ -186,30 +196,44 @@ export function CarreraView({ id }: { id: string }) {
                         {p.alias}
                       </button>
                       <p className="ps" style={{ margin: 0 }}>
-                        <b>{GEN[p.gen].nombre}</b> · sale de {p.ciudad}
+                        <b>{GEN[p.gen].nombre}</b>
+                        {p.ciudad && <> · sale de {p.ciudad}</>}
                       </p>
-                      <div className="tags">
-                        {p.busca.map((b) => (
-                          <Pill key={b}>{b}</Pill>
-                        ))}
-                      </div>
+                      {!!p.busca.length && (
+                        <div className="tags">
+                          {p.busca.map((b) => (
+                            <Pill key={b}>{b}</Pill>
+                          ))}
+                        </div>
+                      )}
                     </div>
                     <div className="act">
                       {ok ? (
                         <span>
-                          <Icon n="check" size={14} /> Contacto aceptado: <span className="ig">@ejemplo.{p.alias.split(" ")[0].toLowerCase()}</span>
+                          <Icon n="check" size={14} /> Contacto aceptado:{" "}
+                          {p.instagram ? (
+                            <a className="ig" href={`https://instagram.com/${p.instagram}`} target="_blank" rel="noopener noreferrer">
+                              @{p.instagram}
+                            </a>
+                          ) : (
+                            "aún no ha puesto su Instagram"
+                          )}
+                        </span>
+                      ) : sol && !sol.mia ? (
+                        <span>
+                          <Icon n="candado" size={14} /> {sol.estado === "no" ? "Rechazaste su solicitud" : "Te ha pedido contacto: respóndele en tu"} <Link href="/app/perfil">perfil</Link>
                         </span>
                       ) : (
                         <>
                           <span>
-                            <Icon n="candado" size={14} /> {pedida ? "Esperando su respuesta" : "Aún no os conocéis"}
+                            <Icon n="candado" size={14} /> {sol ? "Esperando su respuesta" : "Aún no os conocéis"}
                           </span>
-                          {pedida ? (
-                            <button type="button" className="a-btn ghost" onClick={() => acciones.retirar(id, p.id)}>
+                          {sol ? (
+                            <button type="button" className="a-btn ghost" onClick={() => retirar(p)}>
                               Retirar solicitud
                             </button>
                           ) : (
-                            <button type="button" className="a-btn ghost" onClick={() => acciones.solicitar(id, p.id)}>
+                            <button type="button" className="a-btn ghost" onClick={() => (st ? solicitar(p) : setAviso(true))}>
                               Solicitar contacto
                             </button>
                           )}
@@ -235,7 +259,7 @@ export function CarreraView({ id }: { id: string }) {
       <Sheet open={!!ver} onClose={() => setVer(null)} title={ver?.alias ?? ""}>
         {ver && (
           <div className="a-perfil-cromo" style={{ marginTop: 12 }}>
-            <CromoUser gen={ver.gen} niveles={muestra(ver.gen)} alias={ver.alias} etiqueta={`Sale de ${ver.ciudad}`} />
+            <CromoUser gen={ver.gen} niveles={ver.niveles ?? muestra(ver.gen)} alias={ver.alias} etiqueta={ver.ciudad ? `Sale de ${ver.ciudad}` : undefined} />
           </div>
         )}
       </Sheet>

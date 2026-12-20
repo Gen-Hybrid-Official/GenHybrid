@@ -9,6 +9,7 @@
  * estado_carrera, solicitudes, votos) sin tocar las pantallas.
  */
 import { useSyncExternalStore } from "react";
+import * as nube from "./nube";
 import { FSTART, type Formato, type Freno, type GenKey, type Marcas, type TipoEntreno } from "./data";
 
 export type Niveles = Record<GenKey, number>;
@@ -71,6 +72,8 @@ export type AppState = {
   diaSimulado: number | null;
   /** Acaba de salir su gen y no tiene foto: se la pedimos antes de enseñar el cromo */
   pedirFoto?: boolean;
+  /** Último cambio (ISO). Al entrar, gana la copia más reciente: la del navegador o la de Supabase. */
+  actualizado?: string;
 };
 
 export const INITIAL: AppState = {
@@ -112,11 +115,7 @@ export const localRepo: Repo = {
           localStorage.removeItem(KEY_VIEJA);
         }
       }
-      const s0: AppState = raw ? { ...INITIAL, ...(JSON.parse(raw) as Partial<AppState>) } : INITIAL;
-      // La Forja empieza el 21 dic: los entrenos apuntados antes (en la vista previa) no cuentan
-      const s = { ...s0, entrenos: s0.entrenos.filter((e) => !!e.creado && e.creado >= FSTART) };
-      // Resultados del test anterior al del 19 dic 2026: no valen para repartir La Forja
-      return s.resultado && !s.resultado.formato ? { ...s, resultado: null } : s;
+      return limpiar(raw ? { ...INITIAL, ...(JSON.parse(raw) as Partial<AppState>) } : INITIAL);
     } catch {
       return INITIAL;
     }
@@ -129,6 +128,13 @@ export const localRepo: Repo = {
     }
   },
 };
+
+function limpiar(s0: AppState): AppState {
+  // La Forja empieza el 21 dic: los entrenos apuntados antes (en la vista previa) no cuentan
+  const s = { ...s0, entrenos: (s0.entrenos ?? []).filter((e) => !!e.creado && e.creado >= FSTART) };
+  // Resultados del test anterior al del 19 dic 2026: no valen para repartir La Forja
+  return s.resultado && !s.resultado.formato ? { ...s, resultado: null } : s;
+}
 
 /** Fecha de hoy en el móvil, AAAA-MM-DD */
 function fechaLocal() {
@@ -177,6 +183,7 @@ export function reservar(email: string) {
 export function cambiarCuenta(id: string | null, email = "") {
   if (id === cuenta) return;
   cuenta = id;
+  nube.olvidar();
   state = id ? repo.load(id) : INITIAL;
   if (id) {
     const reserva = leerReserva(localStorage);
@@ -190,15 +197,44 @@ export function cambiarCuenta(id: string | null, email = "") {
     pendiente = null;
     sessionStorage.removeItem(KEY_PEND);
     if (mia) localStorage.removeItem(KEY_PEND);
+    sincronizar(id, !!r);
   }
   listeners.forEach((l) => l());
 }
 
+/** Al entrar: trae la copia de Supabase si es más reciente que la del navegador; si no, sube la del navegador. */
+async function sincronizar(id: string, testNuevo: boolean) {
+  try {
+    const remoto = await nube.bajar(id);
+    if (cuenta !== id) return;
+    const local = state.actualizado ?? "";
+    const vacio = !state.resultado && !state.entrenos.length && !Object.keys(state.estados).length && !state.perfil.alias;
+    if (remoto && (vacio || remoto.updated_at > local)) {
+      const r = remoto.datos;
+      // Un test recién hecho en este navegador manda sobre el guardado
+      state = limpiar({ ...INITIAL, ...r, ...(testNuevo ? { resultado: state.resultado, intro: state.intro, pedirFoto: state.pedirFoto } : {}) });
+      repo.save(id, state);
+      listeners.forEach((l) => l());
+      if (testNuevo) nube.programar(id, state);
+    } else if (!vacio) {
+      nube.programar(id, state);
+    }
+  } catch {
+    // Sin red o sin tablas: seguimos con la copia del navegador y se sube en el próximo cambio.
+  }
+}
+
 function set(fn: (s: AppState) => AppState) {
   if (!cuenta) return;
-  state = fn(state);
+  state = { ...fn(state), actualizado: new Date().toISOString() };
   repo.save(cuenta, state);
+  nube.programar(cuenta, state);
   listeners.forEach((l) => l());
+}
+
+/** Id de la cuenta que ha entrado (para la sala y las solicitudes). */
+export function useCuenta(): string | null {
+  return useSyncExternalStore(subscribe, () => cuenta, () => null);
 }
 
 function subscribe(l: () => void) {
