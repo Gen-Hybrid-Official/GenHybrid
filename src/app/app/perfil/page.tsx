@@ -11,7 +11,7 @@ import { PosterCromo, ShareSheet, textoGen } from "@/components/app/Share";
 import { Ejemplo, GenBars, Pill, genStyle } from "@/components/app/ui";
 import { borrarCuenta, cambiarEmail, recuperar, salir, useSesion } from "@/lib/app/auth";
 import { DEMO, FGOAL, FOTO_EJEMPLO, RACES, RECIBIDAS, type GenKey } from "@/lib/app/data";
-import { progreso } from "@/lib/app/logic";
+import { esGenH, progreso } from "@/lib/app/logic";
 import { acciones, useApp, useCuenta, type Perfil as PerfilT } from "@/lib/app/store";
 import { useEstadoNube, useRecibidas } from "@/lib/app/nube";
 import { reducir } from "@/lib/app/foto";
@@ -132,6 +132,11 @@ function Perfil() {
                 <Icon n="candado" size={26} />
               </span>
             </div>
+          )}
+          {r && !forjado && esGenH(r.niveles) && (
+            <p className="a-note">
+              Sobre el papel eres <em>Gen H</em>. Demuéstralo en <Link href="/app/forja">La Forja</Link> y este cromo pasará a Gen H.
+            </p>
           )}
           {r ? (
             <div className="a-row">
