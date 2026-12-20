@@ -2,17 +2,29 @@ import { NextResponse, type NextRequest } from "next/server";
 import { LANZAMIENTO } from "@/lib/lanzamiento";
 
 /**
+ * La landing está oculta: genhybrid.app lleva directo a la webapp. El código de la landing se queda
+ * para usarla más adelante como web de información. Para volver a enseñarla, pon esto en true.
+ * Mientras tanto se puede ver añadiendo ?ver=landing (por ejemplo genhybrid.app/?ver=landing).
+ */
+const LANDING_VISIBLE = false;
+const LANDING = ["/", "/primera", "/siguiente"];
+
+/**
  * La webapp (/app) no se abre en producción hasta el lanzamiento: hasta entonces redirige a la landing.
  * En las vistas previas de Vercel y en local se puede recorrer entera.
- * A la hora del lanzamiento se abre sola, sin desplegar nada.
  */
 export function proxy(request: NextRequest) {
-  if (process.env.VERCEL_ENV === "production" && Date.now() < LANZAMIENTO) {
-    return NextResponse.redirect(new URL("/", request.url));
+  const { pathname, searchParams } = request.nextUrl;
+  const abierta = process.env.VERCEL_ENV !== "production" || Date.now() >= LANZAMIENTO;
+
+  if (LANDING.includes(pathname)) {
+    if (LANDING_VISIBLE || !abierta || searchParams.get("ver") === "landing") return NextResponse.next();
+    return NextResponse.redirect(new URL("/app", request.url));
   }
+  if (!abierta) return NextResponse.redirect(new URL("/", request.url));
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/app", "/app/:path*"],
+  matcher: ["/", "/primera", "/siguiente", "/app", "/app/:path*"],
 };

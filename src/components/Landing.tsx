@@ -9,7 +9,6 @@ import { Motion } from "./landing/Motion";
 import { COPY, GEN, GEN_CAMINO, GENES, type Camino } from "./landing/data";
 import { Logo } from "./Logo";
 import { Footer } from "./Footer";
-import { WaitlistForm } from "./WaitlistForm";
 
 /** Párrafos que deben partirse en líneas concretas (cada elemento empieza en línea nueva). */
 function Breaks({ lines }: { lines: readonly string[] }) {
@@ -67,9 +66,9 @@ export function Landing({ camino }: { camino: Camino | null }) {
                 <a href="#genes">Los genes</a>
                 <a href="#como">Cómo funciona</a>
               </nav>
-              <a className="pill" href="#unete">
+              <Link className="pill" href="/app">
                 Únete <Arrow />
-              </a>
+              </Link>
             </>
           )}
         </div>
@@ -82,10 +81,10 @@ export function Landing({ camino }: { camino: Camino | null }) {
           <div className="wrap hero-grid">
             <div className="hero-meta">
               <p className="mono">
-                <span>Lanzamiento</span> <span className="punto">·</span> <span>Dom 20.12 · 16:00</span>
+                <span>Ya abierta</span> <span className="punto">·</span> <span>Gratis</span>
               </p>
               <CuentaAtras />
-              <p className="mono acceso">Acceso gratis · Lista de espera</p>
+              <p className="mono acceso">Sin lista de espera</p>
             </div>
             <div className="hero-top">
               <h1 className="h-claim">
@@ -243,26 +242,23 @@ export function Landing({ camino }: { camino: Camino | null }) {
               </div>
             </section>
 
-            {/* ================= LISTA DE ESPERA ================= */}
+            {/* ================= ENTRA (antes lista de espera) ================= */}
             <section id="unete">
               <div className="wrap">
                 <div className="join reveal">
                   <div className="grid">
                     <div>
-                      <span className="kick mono">05 — Lista de espera</span>
+                      <span className="kick mono">05 — Ya está abierta</span>
                       <h2 className="h2">
-                        <Lines lines={["Sé de los", "primeros <em>en forjarte.</em>"]} />
+                        <Lines lines={["Empieza", "a <em>forjarte.</em>"]} />
                       </h2>
                     </div>
                     <div className="join-form">
-                      <p className="lead">
-                        Lanzamos el domingo 20 de diciembre a las 16:00. Apúntate y te llega tu acceso gratis ese mismo día, con una recompensa por ser
-                        de los primeros.
-                      </p>
-                      <WaitlistForm camino={camino} id="unete" />
-                      <p className="note">
-                        App gratis en el lanzamiento: <span className="note-date">domingo 20 de diciembre, 16:00.</span>
-                      </p>
+                      <p className="lead">Gen Hybrid ya está abierta y es gratis. Haz el test de Origen en 2 minutos, descubre tu gen y entra en La Forja el 21 de diciembre.</p>
+                      <Link className="pill lime" href="/app/origen">
+                        Descubre tu gen <Arrow />
+                      </Link>
+                      <p className="note">Gratis y sin descargar nada.</p>
                     </div>
                   </div>
                 </div>

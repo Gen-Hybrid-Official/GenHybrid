@@ -20,7 +20,7 @@ function suscribir(avisar: () => void) {
 export function CuentaAtras() {
   const s = useSyncExternalStore(suscribir, segundos, () => null);
   if (s !== null && s <= -DIA) return null;
-  if (s !== null && s <= 0) return <p className="cuenta-hoy">¡Es hoy!</p>;
+  if (s !== null && s <= 0) return <p className="cuenta-hoy">¡Ya está abierta!</p>;
 
   const n = s === null ? null : [Math.floor(s / DIA), Math.floor((s % DIA) / 3600), Math.floor((s % 3600) / 60), s % 60];
   const unidades = [
