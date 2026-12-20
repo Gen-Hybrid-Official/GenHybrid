@@ -112,6 +112,7 @@ main.a-main section.a-head:not(.hero) {
   color: var(--dim);
   text-decoration: none;
   font-size: 11.5px;
+  white-space: nowrap;
   font-weight: 600;
   transition: color 0.2s, background 0.2s;
 }

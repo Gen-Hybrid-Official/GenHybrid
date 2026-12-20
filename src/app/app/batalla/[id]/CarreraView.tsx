@@ -8,7 +8,7 @@ import { CromoUser } from "@/components/app/CromoUser";
 import { Icon } from "@/components/app/Icon";
 import { ShareSheet, StoryCarrera } from "@/components/app/Share";
 import { Chips, Ejemplo, Pill, Sheet, genStyle } from "@/components/app/ui";
-import { FRENOS, PEOPLE, RACES, SEEKS, type Busca, type Persona } from "@/lib/app/data";
+import { DEMO, FRENOS, PEOPLE, RACES, SEEKS, type Busca, type Persona } from "@/lib/app/data";
 import { diasHasta, hoy } from "@/lib/app/logic";
 import { pedirCuenta, useSesion } from "@/lib/app/auth";
 import { acciones, useApp, type EstadoCarrera } from "@/lib/app/store";
@@ -73,9 +73,10 @@ export function CarreraView({ id }: { id: string }) {
   const st = s.estados[id];
   const d = diasHasta(r.inicio, hoy());
   const van = r.van + (st === "voy" ? 1 : 0);
-  const sala = gente(id);
+  // Sin Supabase aún no hay sala real: en el lanzamiento no se enseña gente inventada (solo con NEXT_PUBLIC_DEMO=1)
+  const sala = DEMO ? gente(id) : [];
   // En la demo, la primera persona de la sala ya aceptó tu contacto
-  const aceptada = sala[0].id;
+  const aceptada = sala[0]?.id;
   const lista = sala.filter((p) => busca === "Todas" || p.busca.includes(busca));
   const gen = s.resultado?.dominante ?? "viento";
 
@@ -105,13 +106,13 @@ export function CarreraView({ id }: { id: string }) {
       <div className="a-two">
         <div className="a-stick">
           <section className="a-sec" aria-labelledby="h-estado">
-            {!fuera && (
+            {!fuera && DEMO && (
               <div className="a-count" style={{ marginTop: 0 }}>
                 <b>{van}</b>
                 <span className="a-h3">de la Gen H van</span>
               </div>
             )}
-            <h2 id="h-estado" className="mono a-kick" style={{ marginTop: 18 }}>
+            <h2 id="h-estado" className="mono a-kick" style={{ marginTop: !fuera && DEMO ? 18 : 0 }}>
               ¿Y tú?
             </h2>
             <div className="a-states" role="group" aria-label="Tu estado en esta carrera">
@@ -133,7 +134,7 @@ export function CarreraView({ id }: { id: string }) {
                   ¿Qué te frena?
                 </p>
                 <Chips label="¿Qué te frena?" options={FRENOS} value={s.frenos[id]} onChange={(f) => acciones.marcarFreno(id, f)} />
-                {s.frenos[id] === "Compañía" && <p className="a-note">Mira la sala: hay gente buscando pareja y compañía de viaje.</p>}
+                {s.frenos[id] === "Compañía" && <p className="a-note">Para eso está la sala: ahí verás quién va y quién busca pareja o compañía de viaje.</p>}
                 {s.frenos[id] === "Preparación" && (
                   <p className="a-note">
                     Para eso está <Link href="/app/forja">La Forja</Link>: 10 retos y llegas con los cuatro genes encendidos.
@@ -157,6 +158,16 @@ export function CarreraView({ id }: { id: string }) {
           </p>
           {fuera ? (
             <SalaCerrada />
+          ) : !sala.length ? (
+            <div className="a-card band">
+              <p className="a-h3">Aún no hay nadie más en la sala</p>
+              <p className="a-note">
+                {st === "voy" ? "Ya estás dentro." : "Marca «Voy» o «Me gustaría» y entras."} Comparte la carrera con tu gente: cuando se unan, los verás aquí con lo que buscan.
+              </p>
+              <button type="button" className="a-btn" style={{ marginTop: 12 }} onClick={() => setShare(true)}>
+                <Icon n="compartir" size={18} /> Invitar a mi gente
+              </button>
+            </div>
           ) : (
             <>
           <Chips label="Filtrar por lo que buscan" options={["Todas", ...SEEKS] as const} value={busca} onChange={setBusca} />
@@ -193,9 +204,15 @@ export function CarreraView({ id }: { id: string }) {
                           <span>
                             <Icon n="candado" size={14} /> {pedida ? "Esperando su respuesta" : "Aún no os conocéis"}
                           </span>
-                          <button type="button" className="a-btn ghost" disabled={!!pedida} onClick={() => acciones.solicitar(id, p.id)}>
-                            {pedida ? "Pendiente" : "Solicitar contacto"}
-                          </button>
+                          {pedida ? (
+                            <button type="button" className="a-btn ghost" onClick={() => acciones.retirar(id, p.id)}>
+                              Retirar solicitud
+                            </button>
+                          ) : (
+                            <button type="button" className="a-btn ghost" onClick={() => acciones.solicitar(id, p.id)}>
+                              Solicitar contacto
+                            </button>
+                          )}
                         </>
                       )}
                     </div>
@@ -206,13 +223,13 @@ export function CarreraView({ id }: { id: string }) {
               <li className="a-lead">Nadie busca eso todavía en esta carrera. Sé el primero.</li>
             )}
           </ul>
-          <Ejemplo>Personas y contactos de ejemplo</Ejemplo>
+          {DEMO && <Ejemplo>Personas y contactos de ejemplo</Ejemplo>}
             </>
           )}
         </section>
       </div>
 
-      <ShareSheet open={share} onClose={() => setShare(false)} texto={`Voy a ${r.nombre} (${r.fechas}). ¿Quién de la Gen H se viene?`}>
+      <ShareSheet open={share} onClose={() => setShare(false)} texto={`Voy a ${r.nombre} (${r.fechas}). ¿Quién se viene? Márcala en Gen Hybrid y nos vemos en la sala.`}>
         <StoryCarrera r={r} gen={gen} />
       </ShareSheet>
       <Sheet open={!!ver} onClose={() => setVer(null)} title={ver?.alias ?? ""}>

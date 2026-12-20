@@ -7,10 +7,10 @@ import { GenIcon } from "@/components/landing/Badge";
 import { GEN } from "@/components/landing/data";
 import { CromoUser } from "@/components/app/CromoUser";
 import { Icon } from "@/components/app/Icon";
-import { ShareSheet } from "@/components/app/Share";
+import { ShareSheet, textoGen } from "@/components/app/Share";
 import { Ejemplo, GenBars, Pill, genStyle } from "@/components/app/ui";
 import { salir, useSesion } from "@/lib/app/auth";
-import { FGOAL, FOTO_EJEMPLO, RACES, RECIBIDAS } from "@/lib/app/data";
+import { DEMO, FGOAL, FOTO_EJEMPLO, RACES, RECIBIDAS } from "@/lib/app/data";
 import { progreso } from "@/lib/app/logic";
 import { acciones, useApp, type Perfil as PerfilT } from "@/lib/app/store";
 import { reducir } from "@/lib/app/foto";
@@ -155,6 +155,11 @@ function Perfil() {
             <h2 id="h-sol" className="a-h2">
               Solicitudes <em>recibidas</em>
             </h2>
+            {!RECIBIDAS.length && (
+              <p className="a-lead" style={{ marginTop: 0 }}>
+                Aún no tienes solicitudes. Cuando alguien de tu carrera quiera contactar contigo, aparecerá aquí y decidirás tú.
+              </p>
+            )}
             <div className="a-grid">
               {RECIBIDAS.map((q) => {
                 const st = s.recibidas[q.id];
@@ -171,7 +176,12 @@ function Perfil() {
                     </div>
                     {st ? (
                       <div>
-                        <Pill tone={st === "ok" ? "lima" : undefined}>{st === "ok" ? "Aceptada: ya veis vuestro Instagram" : "Rechazada"}</Pill>
+                        <div className="a-row" style={{ marginTop: 0, alignItems: "center" }}>
+                          <Pill tone={st === "ok" ? "lima" : undefined}>{st === "ok" ? "Aceptada: ya veis vuestro Instagram" : "Rechazada"}</Pill>
+                          <button type="button" className="a-link" onClick={() => acciones.deshacerRespuesta(q.id)}>
+                            Deshacer
+                          </button>
+                        </div>
                         {st === "ok" && !p.instagram && (
                           <p className="a-note" style={{ margin: "8px 0 0" }}>
                             Añade tu Instagram abajo para que pueda escribirte.
@@ -192,7 +202,7 @@ function Perfil() {
                 );
               })}
             </div>
-            <Ejemplo>Solicitudes de ejemplo</Ejemplo>
+            {DEMO && <Ejemplo>Solicitudes de ejemplo</Ejemplo>}
           </section>
 
           <section className="a-sec" aria-labelledby="h-edit">
@@ -255,7 +265,7 @@ function Perfil() {
       <ShareSheet
         open={share}
         onClose={() => setShare(false)}
-        texto={`${p.alias || "Soy"} · ${forjado ? "Gen H" : GEN[gen].nombre} en Gen Hybrid. Naciste de un elemento: ¿cuál es el tuyo?`}
+        texto={textoGen(gen, forjado)}
       >
         <div className="a-perfil-cromo" style={{ width: "min(280px, 70vw)" }}>
           <CromoUser gen={gen} niveles={niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado} />

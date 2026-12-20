@@ -265,6 +265,22 @@ export const acciones = {
   responder(id: string, r: "ok" | "no") {
     set((s) => ({ ...s, recibidas: { ...s.recibidas, [id]: r } }));
   },
+  /** Deshacer: la solicitud vuelve a quedar pendiente (y si estaba aceptada, el contacto se cierra) */
+  deshacerRespuesta(id: string) {
+    set((s) => {
+      const recibidas = { ...s.recibidas };
+      delete recibidas[id];
+      return { ...s, recibidas };
+    });
+  },
+  /** Retirar una solicitud que has enviado */
+  retirar(carrera: string, persona: string) {
+    set((s) => {
+      const solicitudes = { ...s.solicitudes };
+      delete solicitudes[`${carrera}:${persona}`];
+      return { ...s, solicitudes };
+    });
+  },
   votar(id: string) {
     set((s) => {
       const votos = { ...s.votos };

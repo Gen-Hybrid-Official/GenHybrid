@@ -11,7 +11,7 @@ import { GenLeyenda, GenRing } from "@/components/app/GenRing";
 import { Icon } from "@/components/app/Icon";
 import { Instalar } from "@/components/app/Instalar";
 import { RaceRow, genStyle } from "@/components/app/ui";
-import { FGOAL, RACES } from "@/lib/app/data";
+import { DEMO, FGOAL, RACES } from "@/lib/app/data";
 import { diasHasta, forjaAhora, hoy, progreso } from "@/lib/app/logic";
 import { useSesion } from "@/lib/app/auth";
 import { acciones, useApp } from "@/lib/app/store";
@@ -157,7 +157,7 @@ function Inicio() {
           </div>
           <div className="a-grid">
             {proximas.map((x) => (
-              <RaceRow key={x.id} r={x} van={fuera ? undefined : van(x.id, x.van)} />
+              <RaceRow key={x.id} r={x} van={fuera || !DEMO ? undefined : van(x.id, x.van)} />
             ))}
           </div>
         </section>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Badge, GenIcon } from "@/components/landing/Badge";
 import { GEN, GENES } from "@/components/landing/data";
 import { HybridMark } from "@/components/HybridMark";
@@ -74,40 +74,121 @@ export function StoryForja({ forjado, dias, dia, gen, rango, cuenta }: { forjado
   );
 }
 
-/** Hoja de compartir: la tarjeta, copiar el texto y compartir con el sistema si se puede. */
+const WEB = "https://genhybrid.app";
+
+/** html-to-image no copia los estilos CSS de dentro de los SVG (insignias): se pasan a atributos antes de hacer la imagen. */
+const PROPS_SVG = ["fill", "stroke", "opacity", "stroke-width", "stroke-dasharray", "stroke-linejoin", "stroke-linecap", "fill-opacity", "stroke-opacity"];
+function fijarSvg(raiz: HTMLElement) {
+  raiz.querySelectorAll("svg *").forEach((n) => {
+    const cs = getComputedStyle(n);
+    PROPS_SVG.forEach((k) => n.setAttribute(k, cs.getPropertyValue(k)));
+  });
+}
+
+/** Texto para compartir el gen: qué te ha salido, qué significa y la invitación al test. */
+export function textoGen(gen: GenKey, genH = false) {
+  if (genH) return "Ya soy Gen H en Gen Hybrid: los cuatro genes encendidos en La Forja. ¿Te atreves? Empieza con el test de 2 minutos.";
+  const g = GEN[gen];
+  return `Me ha salido ${g.nombre} en Gen Hybrid. Lo mío: ${g.tag.toLowerCase()}. Naciste de un elemento. ¿Cuál es el tuyo? Haz el test en 2 minutos.`;
+}
+
+/**
+ * Hoja de compartir: la tarjeta se convierte en imagen al abrir la hoja y se comparte con el texto y el enlace.
+ * La imagen se prepara antes de pulsar porque Safari solo deja compartir justo al tocar el botón.
+ * - Móvil: abre el menú del sistema (WhatsApp, Instagram…) con la imagen.
+ * - Ordenador o sin menú: «Guardar imagen» la descarga y «Copiar texto» copia el mensaje con el enlace.
+ */
 export function ShareSheet({ open, onClose, texto, children }: { open: boolean; onClose: () => void; texto: string; children: ReactNode }) {
   const [msg, setMsg] = useState("");
-  const canShare = typeof navigator !== "undefined" && "share" in navigator;
+  const [img, setImg] = useState<File | null>(null);
+  const tarjeta = useRef<HTMLDivElement>(null);
+  const mensaje = `${texto}\n${WEB}`;
+
+  useEffect(() => {
+    if (!open) return;
+    let vivo = true;
+    // Espera a que la hoja se pinte (y carguen fuentes y foto) antes de hacer la imagen
+    const t = setTimeout(async () => {
+      const el = tarjeta.current?.firstElementChild as HTMLElement | null;
+      if (!el) return;
+      try {
+        await document.fonts.ready;
+        fijarSvg(el);
+        const { toBlob } = await import("html-to-image");
+        const blob = await toBlob(el, { pixelRatio: 3, cacheBust: true, backgroundColor: "#0A0A0A" });
+        if (vivo && blob) setImg(new File([blob], "gen-hybrid.png", { type: "image/png" }));
+      } catch {
+        /* sin imagen: se comparte solo el texto */
+      }
+    }, 350);
+    return () => {
+      vivo = false;
+      clearTimeout(t);
+    };
+  }, [open, texto]);
+
   const cerrar = () => {
     setMsg("");
+    setImg(null);
     onClose();
   };
+
+  const conImagen = !!img && typeof navigator !== "undefined" && !!navigator.canShare?.({ files: [img] });
+  const puedeCompartir = typeof navigator !== "undefined" && "share" in navigator;
+
+  const compartir = () => {
+    const datos: ShareData = conImagen ? { files: [img!], text: mensaje } : { text: texto, url: WEB };
+    navigator.share(datos).catch(() => {});
+  };
+
+  const guardar = () => {
+    if (!img) return;
+    const url = URL.createObjectURL(img);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = img.name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setMsg("Imagen guardada. Súbela a tus stories o mándala por WhatsApp.");
+  };
+
   return (
     <Sheet open={open} onClose={cerrar} title="Compartir">
       <div className="a-share">
-        {children}
+        <div ref={tarjeta} className="a-share-card">
+          {children}
+        </div>
         <div className="a-row">
+          {puedeCompartir ? (
+            <button type="button" className="a-btn" onClick={compartir}>
+              <Icon n="compartir" size={18} />
+              Compartir
+            </button>
+          ) : (
+            <button type="button" className="a-btn" onClick={guardar} disabled={!img}>
+              {img ? "Guardar imagen" : "Preparando imagen…"}
+            </button>
+          )}
           <button
             type="button"
             className="a-btn ghost"
             onClick={() =>
-              navigator.clipboard?.writeText(texto).then(
-                () => setMsg("Texto copiado."),
+              navigator.clipboard?.writeText(mensaje).then(
+                () => setMsg("Texto copiado, con el enlace."),
                 () => setMsg("No se pudo copiar."),
               )
             }
           >
             Copiar texto
           </button>
-          {canShare && (
-            <button type="button" className="a-btn" onClick={() => navigator.share({ text: texto }).catch(() => {})}>
-              <Icon n="compartir" size={18} />
-              Compartir
-            </button>
-          )}
         </div>
+        {puedeCompartir && img && (
+          <button type="button" className="a-link" onClick={guardar}>
+            Guardar imagen
+          </button>
+        )}
         <p className="a-note" role="status">
-          {msg || "Haz una captura de la tarjeta y súbela a tus stories."}
+          {msg || (img ? "Se comparte la tarjeta con el texto y el enlace." : "Preparando la imagen de tu tarjeta…")}
         </p>
       </div>
     </Sheet>
