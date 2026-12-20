@@ -51,11 +51,12 @@ function plataforma(): Plataforma {
   return ios ? "ios" : "otra";
 }
 
-export function Instalar() {
+/** `soloBoton`: solo cuando el navegador permite instalar con un botón (en la página de ayuda ya están los pasos). */
+export function Instalar({ soloBoton = false }: { soloBoton?: boolean }) {
   const a = useAviso();
   // Solo en el navegador, después de hidratar
   const p = useSyncExternalStore<Plataforma | null>(nada, plataforma, () => null);
-  if (!p || p === "instalada") return null;
+  if (!p || p === "instalada" || (soloBoton && !a)) return null;
 
   const instalar = async () => {
     if (!a) return;
@@ -83,6 +84,8 @@ export function Instalar() {
             </li>
             <li>Ábrela desde el icono: pantalla completa, como una app.</li>
           </ol>
+        ) : soloBoton ? (
+          <p className="a-lead">Tu navegador permite instalarla con un toque.</p>
         ) : (
           <p className="a-lead">
             En el menú del navegador, elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b>. Se abre a pantalla completa, como una app.

@@ -200,6 +200,12 @@ function Inicio() {
         </section>
 
         <Instalar />
+
+        <p className="a-ayuda-link">
+          <Link href="/app/ayuda" className="a-link">
+            ¿Dudas? Preguntas frecuentes y cómo instalar la app
+          </Link>
+        </p>
       </div>
     </>
   );

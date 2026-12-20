@@ -2483,6 +2483,7 @@ select.a-input {
   margin-top: 8px;
 }
 .a-pasos {
+  list-style: decimal;
   margin: 12px 0 0;
   padding-left: 1.2em;
   color: var(--muted);
@@ -2509,4 +2510,56 @@ main.a-main section.a-instalar {
   main.a-main section.a-instalar {
     padding: 36px 40px;
   }
+}
+/* Preguntas frecuentes */
+.a-faq {
+  display: grid;
+  gap: 8px;
+  max-width: 760px;
+  margin-top: 12px;
+}
+.a-faq-q {
+  border-radius: 14px;
+  background: var(--surface);
+}
+.a-faq-q summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 18px;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  list-style: none;
+}
+.a-faq-q summary::-webkit-details-marker {
+  display: none;
+}
+.a-faq-q summary .a-icon {
+  flex: none;
+  color: var(--lime);
+  transform: rotate(90deg);
+  transition: transform 0.2s;
+}
+.a-faq-q[open] summary .a-icon {
+  transform: rotate(-90deg);
+}
+.a-faq-q .a-lead {
+  margin: 0;
+  padding: 0 18px 18px;
+  font-size: 15px;
+}
+.a-inline {
+  color: var(--lime);
+}
+.a-ayuda-link {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+.a-home > .a-ayuda-link {
+  grid-column: 1 / -1;
+  margin: -16px 0 0;
 }

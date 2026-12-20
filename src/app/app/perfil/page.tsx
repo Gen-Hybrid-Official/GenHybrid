@@ -235,6 +235,9 @@ function Perfil() {
                 Cerrar sesión
               </button>
             </div>
+            <Link href="/app/ayuda" className="a-link">
+              Preguntas frecuentes e instalar la app
+            </Link>
           </section>
         </div>
       </div>
