@@ -7,7 +7,7 @@ import { GenIcon } from "@/components/landing/Badge";
 import { GEN, GENES } from "@/components/landing/data";
 import { CromoUser } from "@/components/app/CromoUser";
 import { Icon } from "@/components/app/Icon";
-import { ShareSheet, StoryGen } from "@/components/app/Share";
+import { PosterCromo, ShareSheet, StoryGen, textoGen } from "@/components/app/Share";
 import { GenBars, Pill, genStyle } from "@/components/app/ui";
 import { FGOAL, GEN_RESULT } from "@/lib/app/data";
 import { enHoras, objetivo, progreso, recomendar } from "@/lib/app/logic";
@@ -124,7 +124,7 @@ function Resultado() {
   return (
     <>
       <section className="a-res a-head" style={genStyle(r.dominante)} aria-labelledby="h-res">
-        <CromoUser gen={r.dominante} niveles={r.niveles} foto={s.perfil.foto} alias={s.perfil.alias} />
+        <CromoUser gen={r.dominante} niveles={r.niveles} foto={s.perfil.foto} alias={s.perfil.alias} vivo />
         <div>
           <p className="mono a-kick">Tu gen dominante</p>
           <h1 id="h-res" className="a-h1">
@@ -221,8 +221,12 @@ function Resultado() {
         </section>
       </div>
 
-      <ShareSheet open={share} onClose={() => setShare(false)} texto={`Soy ${g.nombre} en Gen Hybrid. Naciste de un elemento: ¿cuál es el tuyo?`}>
-        <StoryGen gen={r.dominante} />
+      <ShareSheet open={share} onClose={() => setShare(false)} texto={textoGen(g.k)}>
+        {s.perfil.foto ? (
+          <PosterCromo gen={r.dominante} niveles={r.niveles} foto={s.perfil.foto} alias={s.perfil.alias} />
+        ) : (
+          <StoryGen gen={r.dominante} />
+        )}
       </ShareSheet>
     </>
   );

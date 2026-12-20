@@ -72,7 +72,7 @@ function Forja() {
     <>
       {f.previa && (
         <p className="a-banner">
-          <Icon n="reloj" size={18} /> Vista previa: el reto empieza el 21 de diciembre. Puedes probarlo ya.
+          <Icon n="reloj" size={18} /> La Forja empieza el 21 de diciembre. Tu primer entreno se registra desde ese día.
         </p>
       )}
       {f.sim && (
@@ -130,8 +130,8 @@ function Forja() {
           ))}
         </div>
         <div className="a-row">
-          <button type="button" className="a-btn" onClick={() => setLog(true)}>
-            {hoyHecho ? "Añadir otro entreno" : "Registrar entreno de hoy"}
+          <button type="button" className="a-btn" onClick={() => setLog(true)} disabled={f.previa}>
+            {f.previa ? "Se abre el 21 de diciembre" : hoyHecho ? "Añadir otro entreno" : "Registrar entreno de hoy"}
           </button>
           <button type="button" className="a-btn ghost" onClick={() => setShare("")}>
             <Icon n="compartir" size={18} /> Compartir cómo voy

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Ready } from "@/components/app/AppShell";
 import { FotoStock } from "@/components/app/FotoStock";
 import { Icon } from "@/components/app/Icon";
+import { InstalarBreve } from "@/components/app/Instalar";
 import { genStyle } from "@/components/app/ui";
 import { GenIcon } from "@/components/landing/Badge";
 import { GEN, GENES } from "@/components/landing/data";
@@ -116,6 +117,7 @@ function Bienvenida() {
           </h1>
           <p className="a-lead">{p.d}</p>
           {p.extra}
+          {ultimo && <InstalarBreve />}
           <div className="a-row">
             <button type="button" className="a-btn" onClick={si}>
               {hecho ? "Siguiente" : p.si} <Icon n="flecha" size={18} />

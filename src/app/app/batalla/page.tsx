@@ -6,8 +6,8 @@ import { useState } from "react";
 import { LinkTest } from "@/components/app/Cuenta";
 import { FotoStock } from "@/components/app/FotoStock";
 import { Icon } from "@/components/app/Icon";
-import { Chips, Ejemplo, RaceRow } from "@/components/app/ui";
-import { MARCAS, MONTHS, RACES, type Marca } from "@/lib/app/data";
+import { Chips, RaceRow } from "@/components/app/ui";
+import { DEMO, MARCAS, MONTHS, RACES, type Marca } from "@/lib/app/data";
 import { diasHasta, hoy, parseD } from "@/lib/app/logic";
 import { useSesion } from "@/lib/app/auth";
 import { useApp } from "@/lib/app/store";
@@ -91,7 +91,7 @@ function Batalla() {
               <h3 className="mono a-month">{mes}</h3>
               <div className="a-grid g2">
                 {rs.map((r) => (
-                  <RaceRow key={r.id} r={r} van={fuera ? undefined : van(r.id, r.van)} estado={s.estados[r.id] ? ESTADO[s.estados[r.id]] : undefined} />
+                  <RaceRow key={r.id} r={r} van={fuera || !DEMO ? undefined : van(r.id, r.van)} estado={s.estados[r.id] ? ESTADO[s.estados[r.id]] : undefined} />
                 ))}
               </div>
             </div>
@@ -99,7 +99,7 @@ function Batalla() {
         ) : (
           <p className="a-lead">No hay carreras con ese filtro. Prueba con otra ciudad.</p>
         )}
-        <Ejemplo>Fechas pendientes de verificar con cada organizador.{!fuera && " Contadores de ejemplo."}</Ejemplo>
+        <p className="a-note">Fechas sacadas de la web oficial de cada organizador.</p>
       </section>
     </>
   );

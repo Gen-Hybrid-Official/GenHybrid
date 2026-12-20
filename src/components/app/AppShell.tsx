@@ -13,7 +13,7 @@ import { Icon, type IconName } from "./Icon";
 const TABS: { href: string; t: string; i: IconName; /** Sin cuenta, pide registro en vez de navegar */ pide?: Motivo }[] = [
   { href: "/app", t: "Inicio", i: "inicio" },
   { href: "/app/origen", t: "Origen", i: "origen" },
-  { href: "/app/forja", t: "Forja", i: "forja", pide: "forja" },
+  { href: "/app/forja", t: "La Forja", i: "forja", pide: "forja" },
   { href: "/app/batalla", t: "Batalla", i: "batalla" },
   { href: "/app/perfil", t: "Perfil", i: "perfil" },
 ];

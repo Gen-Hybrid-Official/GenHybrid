@@ -204,10 +204,17 @@ export const FRENOS = ["Precio", "Fechas", "Compañía", "Preparación"] as cons
 export type Freno = (typeof FRENOS)[number];
 
 /** Solicitudes recibidas de ejemplo. */
-export const RECIBIDAS = [
+/**
+ * Datos de ejemplo (sala y solicitudes). Solo salen con NEXT_PUBLIC_DEMO=1, para enseñar la app en una demo.
+ * En el lanzamiento no se ve nadie inventado: la sala y las solicitudes reales llegarán con Supabase.
+ */
+export const DEMO = process.env.NEXT_PUBLIC_DEMO === "1";
+
+const RECIBIDAS_EJEMPLO = [
   { id: "r1", alias: "Dani R.", gen: "fuego" as GenKey, carrera: "DEKA Toledo", busca: "Relevo" },
   { id: "r2", alias: "Marta G.", gen: "tierra" as GenKey, carrera: "DEKA Valencia", busca: "Pareja" },
 ];
+export const RECIBIDAS = DEMO ? RECIBIDAS_EJEMPLO : [];
 
 /* ---------- Próximamente (contadores de ejemplo) ---------- */
 export const FEATS = [

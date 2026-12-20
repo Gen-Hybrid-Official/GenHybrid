@@ -100,3 +100,45 @@ export function Instalar({ soloBoton = false }: { soloBoton?: boolean }) {
     </section>
   );
 }
+
+/** Versión corta para la última pantalla de la bienvenida: cómo dejar la app en la pantalla de inicio. */
+export function InstalarBreve() {
+  const a = useAviso();
+  const p = useSyncExternalStore<Plataforma | null>(nada, plataforma, () => null);
+  if (!p || p === "instalada") return null;
+  const instalar = async () => {
+    if (!a) return;
+    await a.prompt();
+    await a.userChoice.catch(() => null);
+    aviso = null;
+    oyentes.forEach((l) => l());
+  };
+  return (
+    <div className="a-instalar-breve">
+      <p className="a-h3">Ten Gen Hybrid a un toque</p>
+      {a ? (
+        <button type="button" className="a-btn ghost" onClick={instalar}>
+          Instalar la app
+        </button>
+      ) : p === "ios" ? (
+        <ul>
+          <li>
+            <b>Safari</b>: pulsa <b>Compartir</b> <Icon n="compartir" size={14} /> abajo y elige <b>Añadir a pantalla de inicio</b>.
+          </li>
+          <li>
+            <b>Chrome</b>: pulsa <b>Compartir</b> <Icon n="compartir" size={14} /> arriba, junto a la dirección, y elige <b>Añadir a pantalla de inicio</b>.
+          </li>
+        </ul>
+      ) : (
+        <ul>
+          <li>
+            <b>Chrome</b>: en el menú <b>⋮</b>, elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b>.
+          </li>
+          <li>
+            <b>Safari en Mac</b>: menú <b>Archivo</b> → <b>Añadir al Dock</b>.
+          </li>
+        </ul>
+      )}
+    </div>
+  );
+}
