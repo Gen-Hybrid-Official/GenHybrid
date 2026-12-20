@@ -10,7 +10,7 @@
 import { useSyncExternalStore } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
-import { cambiarCuenta, olvidarCuenta, reservar } from "./store";
+import { cambiarCuenta, olvidarCuenta, reservar, testPendiente } from "./store";
 
 const HAY_SUPABASE = !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 /** Cuenta simulada: solo en desarrollo y sin claves. Nunca en producción. */
@@ -27,13 +27,13 @@ const FUERA: Sesion = { estado: "fuera", email: null, recuperando: false };
 let sesion: Sesion = CARGANDO;
 let cliente: SupabaseClient | null = null;
 let iniciado = false;
-/** El enlace de cambiar contraseña ya no vale (caducado o usado): se avisa al pedir entrar */
-let enlaceCaducado = false;
-export const enlaceRecuperarCaducado = () => enlaceCaducado;
+/** Un enlace del correo (cambiar contraseña o activar cuenta) ya no vale: caducado o ya usado */
+let enlaceCaducado: null | "recovery" | "email" = null;
+export const enlaceCaducadoTipo = () => enlaceCaducado;
 const listeners = new Set<() => void>();
 
-function poner(id: string | null, email: string, recuperando = false) {
-  cambiarCuenta(id, email);
+function poner(id: string | null, email: string, recuperando = false, testDelRegistro?: unknown) {
+  cambiarCuenta(id, email, testDelRegistro);
   sesion = id ? { estado: "dentro", email, recuperando } : FUERA;
   listeners.forEach((l) => l());
 }
@@ -51,25 +51,31 @@ function iniciar() {
     return;
   }
   cliente = createClient();
-  // Enlace de «he olvidado mi contraseña» con token_hash: funciona aunque se abra en otro navegador
-  // (el ?code= de Supabase solo vale en el navegador que lo pidió, y en iPhone la app instalada y Safari no comparten nada).
+  // Enlaces del correo con token_hash (cambiar contraseña y activar cuenta): funcionan aunque se abran en otro navegador
+  // (el ?code= de Supabase solo vale en el navegador que lo pidió; en iPhone la app instalada, Safari y el navegador de Instagram no comparten nada).
   const q = new URLSearchParams(location.search);
   const token = q.get("token_hash");
-  let porEnlace = !!token && q.get("type") === "recovery";
+  const tipo = q.get("type");
+  let porEnlace = !!token && tipo === "recovery";
+  let activando = !!token && (tipo === "email" || tipo === "signup");
   // El primer aviso (INITIAL_SESSION) llega al leer la sesión guardada o el enlace del email.
   cliente.auth.onAuthStateChange((evento, s) => {
     if (evento === "USER_UPDATED") porEnlace = false;
     const sigue = sesion.estado === "dentro" && sesion.recuperando && evento !== "USER_UPDATED";
-    poner(s?.user.id ?? null, s?.user.email ?? "", evento === "PASSWORD_RECOVERY" || (!!s && (sigue || (porEnlace && evento === "SIGNED_IN"))));
+    // Cuenta recién activada desde otro navegador: el test hecho antes de registrarse viaja en los datos de la cuenta
+    const test = activando && evento === "SIGNED_IN" ? s?.user.user_metadata?.test : undefined;
+    poner(s?.user.id ?? null, s?.user.email ?? "", evento === "PASSWORD_RECOVERY" || (!!s && (sigue || (porEnlace && evento === "SIGNED_IN"))), test);
   });
-  if (porEnlace && token) {
+  if (token && (porEnlace || activando)) {
     q.delete("token_hash");
     q.delete("type");
     history.replaceState(null, "", `${location.pathname}${q.size ? `?${q}` : ""}${location.hash}`);
-    cliente.auth.verifyOtp({ token_hash: token, type: "recovery" }).then(({ error }) => {
+    const t = porEnlace ? "recovery" : "email";
+    cliente.auth.verifyOtp({ token_hash: token, type: t }).then(({ error }) => {
       porEnlace = false;
+      activando = false;
       if (error) {
-        enlaceCaducado = true;
+        enlaceCaducado = t;
         listeners.forEach((l) => l());
       }
     });
@@ -127,7 +133,8 @@ export async function crearCuenta(email: string, password: string, vuelta = "/ap
   const { data, error } = await cliente.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: `${location.origin}${vuelta}` },
+    // El test hecho sin cuenta va también en los datos de la cuenta, por si el correo se abre en otro navegador
+    options: { emailRedirectTo: `${location.origin}${vuelta}`, data: testPendiente() ? { test: testPendiente() } : undefined },
   });
   if (error) return fallo(error);
   // Sin sesión: el proyecto pide confirmar el correo antes de entrar.

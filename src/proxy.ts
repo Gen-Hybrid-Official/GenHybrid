@@ -19,7 +19,10 @@ export function proxy(request: NextRequest) {
 
   if (LANDING.includes(pathname)) {
     if (LANDING_VISIBLE || !abierta || searchParams.get("ver") === "landing") return NextResponse.next();
-    return NextResponse.redirect(new URL("/app", request.url));
+    // Conserva la query: los enlaces de los correos de la cuenta llevan ?token_hash=…
+    const destino = new URL("/app", request.url);
+    destino.search = request.nextUrl.search;
+    return NextResponse.redirect(destino);
   }
   if (!abierta) return NextResponse.redirect(new URL("/", request.url));
   return NextResponse.next();
