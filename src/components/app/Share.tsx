@@ -95,10 +95,52 @@ export function textoGen(gen: GenKey, genH = false) {
 }
 
 /** Póster para compartir el cromo propio: fondo con el degradado del gen, el cromo girado con su holograma y el enlace. En formato historia (9:16) para Instagram; WhatsApp también lo enseña. */
+/** Foto en blanco y negro con más contraste y teñida del color del gen (lo mismo que hace el CSS del cromo). */
+async function tenir(src: string, color: string): Promise<string> {
+  const img = new Image();
+  img.decoding = "async";
+  img.src = src;
+  await img.decode();
+  const max = 900;
+  const e = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement("canvas");
+  c.width = Math.round(img.naturalWidth * e);
+  c.height = Math.round(img.naturalHeight * e);
+  const x = c.getContext("2d")!;
+  x.drawImage(img, 0, 0, c.width, c.height);
+  const d = x.getImageData(0, 0, c.width, c.height);
+  const p = d.data;
+  for (let i = 0; i < p.length; i += 4) {
+    let g = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
+    g = Math.max(0, Math.min(255, (g - 128) * 1.15 + 128));
+    p[i] = p[i + 1] = p[i + 2] = g;
+  }
+  x.putImageData(d, 0, 0);
+  x.globalCompositeOperation = "color";
+  x.globalAlpha = 0.75;
+  x.fillStyle = color;
+  x.fillRect(0, 0, c.width, c.height);
+  // Un poco más oscuro, como el cromo en pantalla
+  x.globalCompositeOperation = "multiply";
+  x.globalAlpha = 0.45;
+  x.fillRect(0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.9);
+}
+
 export function PosterCromo({ gen, niveles, foto, fotoPos, ejemplo, alias, genH = false }: { gen: GenKey; niveles?: Niveles | null; foto?: string; fotoPos?: string; ejemplo?: boolean; alias?: string; genH?: boolean }) {
   // El póster se maqueta siempre a 360 × 640 (así el cromo sale igual en la imagen) y en pantalla se escala a lo que quepa
   const caja = useRef<HTMLDivElement>(null);
   const [k, setK] = useState(0.75);
+  // La foto se tiñe del color del gen en un canvas: Safari no respeta los modos de fusión al hacer la imagen
+  const [tenida, setTenida] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    if (!foto) return;
+    let vivo = true;
+    tenir(foto, GEN[gen].color).then((u) => vivo && setTenida(u)).catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [foto, gen]);
   useEffect(() => {
     const c = caja.current;
     if (!c) return;
@@ -108,13 +150,13 @@ export function PosterCromo({ gen, niveles, foto, fotoPos, ejemplo, alias, genH 
   }, []);
   return (
     <div ref={caja} className="a-poster-caja" style={{ height: `${640 * k}px` }}>
-      <div data-captura className={`a-poster ${genH ? "genh" : ""}`} style={{ ...genStyle(gen), transform: `scale(${k})` }}>
+      <div data-captura data-listo={!foto || tenida ? "si" : "no"} className={`a-poster ${genH ? "genh" : ""}`} style={{ ...genStyle(gen), transform: `scale(${k})` }}>
         <div className="a-poster-top">
           <HybridMark size={26} />
           <span className="mono">Gen Hybrid</span>
         </div>
         <div className="a-poster-cromo">
-          <CromoUser gen={gen} niveles={niveles} foto={foto} fotoPos={fotoPos} ejemplo={ejemplo} alias={alias} genH={genH} brillo />
+          <CromoUser gen={gen} niveles={niveles} foto={tenida ?? foto} fotoPos={fotoPos} ejemplo={ejemplo} alias={alias} genH={genH} brillo />
         </div>
         <p className="a-poster-foot">
           Naciste de un elemento. <em>¿Cuál es el tuyo?</em>
@@ -146,6 +188,9 @@ export function ShareSheet({ open, onClose, texto, children }: { open: boolean; 
       if (!el) return;
       try {
         await document.fonts.ready;
+        // Espera a que el póster tenga la foto teñida (máx. 3 s)
+        for (let n = 0; n < 30 && el.getAttribute("data-listo") === "no"; n++) await new Promise((r) => setTimeout(r, 100));
+        await Promise.all([...el.querySelectorAll("img")].map((i) => i.decode().catch(() => {})));
         fijarSvg(el);
         const { toBlob } = await import("html-to-image");
         // Medidas fijas y sin márgenes ni giros: Safari del iPhone colocaba la tarjeta desplazada abajo a la derecha

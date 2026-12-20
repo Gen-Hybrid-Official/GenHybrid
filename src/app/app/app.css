@@ -2693,3 +2693,24 @@ main.a-main section.a-instalar {
   text-transform: none;
   color: var(--k);
 }
+/* En el póster la foto ya viene teñida (canvas) y el holograma no usa modos de fusión: Safari no los pinta bien en la imagen */
+.a-poster .cromo .pic img {
+  filter: none;
+}
+.a-poster .cromo .pic .tt {
+  display: none;
+}
+.a-poster-cromo .cromo .holo {
+  mix-blend-mode: normal;
+  background: none;
+  opacity: 0.5;
+}
+.a-poster-cromo .cromo .holo::before {
+  -webkit-mask-image: none;
+  mask-image: none;
+  opacity: 0.18;
+}
+.a-poster-cromo .cromo .shine {
+  background: radial-gradient(60% 40% at 30% 22%, rgba(255, 255, 255, 0.16), transparent 70%);
+  opacity: 1;
+}
