@@ -33,7 +33,7 @@ const FAQ: [string, React.ReactNode][] = [
   ],
   [
     "¿Cómo funciona la sala de una carrera?",
-    "Ves quién va, desde dónde y qué busca: pareja, relevo, compañía de viaje o alojamiento. El contacto se abre solo si los dos aceptáis.",
+    "Ves quién va, desde dónde y qué busca: pareja, relevo, compañía de viaje o alojamiento. El contacto se abre solo si los dos aceptáis: entonces cada uno ve el Instagram del otro. Tu número de teléfono nunca se comparte.",
   ],
   [
     "¿Por qué tengo que crear una cuenta?",

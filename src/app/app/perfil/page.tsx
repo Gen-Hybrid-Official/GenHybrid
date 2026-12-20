@@ -170,7 +170,14 @@ function Perfil() {
                       </div>
                     </div>
                     {st ? (
-                      <Pill tone={st === "ok" ? "lima" : undefined}>{st === "ok" ? "Aceptada: ya veis vuestro contacto" : "Rechazada"}</Pill>
+                      <div>
+                        <Pill tone={st === "ok" ? "lima" : undefined}>{st === "ok" ? "Aceptada: ya veis vuestro Instagram" : "Rechazada"}</Pill>
+                        {st === "ok" && !p.instagram && (
+                          <p className="a-note" style={{ margin: "8px 0 0" }}>
+                            Añade tu Instagram abajo para que pueda escribirte.
+                          </p>
+                        )}
+                      </div>
                     ) : (
                       <div className="a-row" style={{ marginTop: 0 }}>
                         <button type="button" className="a-btn ghost" onClick={() => acciones.responder(q.id, "no")}>
@@ -209,7 +216,7 @@ function Perfil() {
               </label>
               <label className="a-field">
                 <span>Instagram</span>
-                <input className="a-input" value={ig} onChange={(e) => setIg(e.target.value)} placeholder="@tuusuario (solo si los dos aceptáis)" />
+                <input className="a-input" value={ig} onChange={(e) => setIg(e.target.value)} placeholder="@tuusuario (solo lo ve quien aceptes)" />
               </label>
               <label className="a-field">
                 <span>Modalidad preferida</span>
