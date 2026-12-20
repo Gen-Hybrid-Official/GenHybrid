@@ -2,7 +2,7 @@
 
 import { Ready } from "@/components/app/AppShell";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/landing/Badge";
 import { GEN } from "@/components/landing/data";
 import { Icon } from "@/components/app/Icon";
@@ -25,6 +25,19 @@ function Origen() {
   const [a, setA] = useState<Respuestas>({});
   const [analizando, setAnalizando] = useState(false);
   const timer = useRef<number | null>(null);
+
+  // Next guarda la pantalla oculta al navegar: al salir se borra el test a medias, para que no se mezclen
+  // respuestas viejas con las nuevas (en «¿Dónde se te escapó el tiempo?» volver a pulsar una opción la quita).
+  useEffect(
+    () => () => {
+      if (timer.current) window.clearTimeout(timer.current);
+      setFormato(null);
+      setI(0);
+      setA({});
+      setAnalizando(false);
+    },
+    [],
+  );
 
   const empezar = (f: Formato | null) => {
     if (timer.current) window.clearTimeout(timer.current);
@@ -164,7 +177,7 @@ function Bloque({ q, primera, dos, sel, elegir, poner }: {
   const pressed = (j: number) => (Array.isArray(sel) ? sel.includes(j) : sel === j);
   const lleno = q.tipo === "varias" && Array.isArray(sel) && sel.length >= q.max;
   const minutos = typeof sel === "number" ? sel : 0;
-  const tiempo = (h: number, m: number) => poner(Math.min(9, h) * 60 + Math.min(59, m) || undefined);
+  const tiempo = (h: number, m: number) => poner(Math.min(5, h) * 60 + Math.min(59, m) || undefined);
 
   return (
     <div ref={caja} className={`a-bloque ${primera ? "" : "segunda"}`} role="group" aria-labelledby={`q-${q.id}`}>
@@ -173,20 +186,31 @@ function Bloque({ q, primera, dos, sel, elegir, poner }: {
       </H>
       {pista && <p className="mono dim a-pista">{pista}</p>}
       {q.tipo === "tiempo" ? (
-        <div className="a-tiempo">
+        <div className="a-crono">
           {(
             [
-              ["Horas", Math.floor(minutos / 60), (v: number) => tiempo(v, minutos % 60), 9],
-              ["Minutos", minutos % 60, (v: number) => tiempo(Math.floor(minutos / 60), v), 59],
+              ["h", "Horas", Math.floor(minutos / 60), (v: number) => tiempo(v, minutos % 60), 5],
+              ["m", "Minutos", minutos % 60, (v: number) => tiempo(Math.floor(minutos / 60), v), 59],
             ] as const
-          ).map(([t, v, pon, max]) => (
-            <label key={t} className="a-field">
-              <span>{t}</span>
-              <input
-                className="a-input mono" type="number" inputMode="numeric" min={0} max={max} placeholder="0"
-                value={minutos ? v : ""} onChange={(e) => pon(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
-              />
-            </label>
+          ).map(([k, t, v, pon, max], n) => (
+            <Fragment key={k}>
+              {n > 0 && (
+                <span className="sep" aria-hidden="true">
+                  :
+                </span>
+              )}
+              <label>
+                <select aria-label={t} value={minutos ? v : ""} onChange={(e) => pon(Number(e.target.value) || 0)}>
+                  {!minutos && <option value="">--</option>}
+                  {Array.from({ length: max + 1 }, (_, x) => (
+                    <option key={x} value={x}>
+                      {String(x).padStart(2, "0")}
+                    </option>
+                  ))}
+                </select>
+                <small>{k === "h" ? "h" : "min"}</small>
+              </label>
+            </Fragment>
           ))}
         </div>
       ) : (

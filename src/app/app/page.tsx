@@ -168,8 +168,8 @@ function Inicio() {
           <ol className="a-steps">
             {(
               [
-                ["origen", "Origen", "2 minutos. Sale tu gen dominante y cómo están los otros tres."],
-                ["forja", "La Forja", "Del 21 de diciembre a Reyes: 10 retos para encender los cuatro genes."],
+                ["origen", "Origen", "Test de 2 minutos. Sale tu gen dominante y cómo están los otros tres."],
+                ["forja", "La Forja", "Del 21 de diciembre al 6 de enero. 10 retos para encender los cuatro genes."],
                 ["batalla", "Batalla", "HYROX, HYATLON, DEKA y ATHX en un calendario, con gente que va a tu misma prueba."],
               ] as const
             ).map(([i, t, d]) => (
@@ -191,7 +191,7 @@ function Inicio() {
             <h2 id="h-voto" className="a-h2">
               Tú decides <em>lo próximo</em>
             </h2>
-            <p className="a-lead">Pasaporte de carreras, plan con Strava, tu cromo en un parche… Vota lo que quieres que construyamos.</p>
+            <p className="a-lead">Pasaporte de carreras. Plan de entrenamiento con IA y Strava. Tu cromo en un parche. O sugerencias para construir la app a tu medida.</p>
           </div>
           <Link href="/app/proximamente" className="a-btn">
             Votar lo próximo

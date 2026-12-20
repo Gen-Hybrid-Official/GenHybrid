@@ -2,7 +2,7 @@
 
 import { Ready } from "@/components/app/AppShell";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ChangeEvent } from "react";
 import { GenIcon } from "@/components/landing/Badge";
 import { GEN, GENES } from "@/components/landing/data";
 import { CromoUser } from "@/components/app/CromoUser";
@@ -13,6 +13,7 @@ import { FGOAL, GEN_RESULT } from "@/lib/app/data";
 import { enHoras, objetivo, progreso, recomendar } from "@/lib/app/logic";
 import { pedirCuenta } from "@/lib/app/auth";
 import { acciones, useApp, usePendiente, type Resultado as Res } from "@/lib/app/store";
+import { reducir } from "@/lib/app/foto";
 
 /** Test hecho sin cuenta: dice el gen y guarda el resto tras el registro. */
 function Cerrado({ r }: { r: Res }) {
@@ -51,6 +52,47 @@ function Cerrado({ r }: { r: Res }) {
   );
 }
 
+/** Antes de enseñar el cromo por primera vez: pide la foto para que salga contigo y se pueda compartir. */
+function PedirFoto({ r }: { r: Res }) {
+  const g = GEN[r.dominante];
+  const [error, setError] = useState("");
+  const onFoto = async (e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    try {
+      acciones.guardarPerfil({ foto: await reducir(f) });
+    } catch {
+      setError("No hemos podido leer esa foto. Prueba con otra.");
+    }
+  };
+  return (
+    <section className="a-res a-head a-fotopaso" style={genStyle(r.dominante)} aria-labelledby="h-foto">
+      <div className="a-cromo-hueco" aria-hidden="true">
+        <Icon n="camara" size={44} />
+      </div>
+      <div>
+        <p className="mono a-kick">Tu cromo de {g.nombre} está listo</p>
+        <h1 id="h-foto" className="a-h1">
+          Ponle <em>tu cara</em>
+        </h1>
+        <p className="a-lead">Sube una foto tuya entrenando y tu cromo sale contigo, listo para compartir.</p>
+        <div className="a-row">
+          <label className="a-file a-btn">
+            <Icon n="camara" size={18} /> Subir mi foto
+            <input type="file" accept="image/*" onChange={onFoto} />
+          </label>
+          <button type="button" className="a-btn ghost" onClick={() => acciones.fotoPedida()}>
+            Seguir sin foto
+          </button>
+        </div>
+        <p className="a-note" role="status">
+          {error || "Podrás cambiarla cuando quieras desde tu perfil."}
+        </p>
+      </div>
+    </section>
+  );
+}
+
 function Resultado() {
   const s = useApp();
   const pendiente = usePendiente();
@@ -70,6 +112,8 @@ function Resultado() {
         </Link>
       </section>
     );
+
+  if (s.pedirFoto && !s.perfil.foto) return <PedirFoto r={r} />;
 
   const g = GEN[r.dominante];
   const info = GEN_RESULT[r.dominante];

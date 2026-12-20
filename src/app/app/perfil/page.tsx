@@ -13,27 +13,9 @@ import { salir, useSesion } from "@/lib/app/auth";
 import { FGOAL, FOTO_EJEMPLO, RACES, RECIBIDAS } from "@/lib/app/data";
 import { progreso } from "@/lib/app/logic";
 import { acciones, useApp, type Perfil as PerfilT } from "@/lib/app/store";
+import { reducir } from "@/lib/app/foto";
 
 const MODOS: NonNullable<PerfilT["modalidad"]>[] = ["Individual", "Parejas", "Relevos"];
-
-/** Reduce la foto a 720 px de ancho como mucho para que quepa en localStorage. */
-function reducir(file: File): Promise<string> {
-  return new Promise((ok, ko) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      const k = Math.min(1, 720 / img.width);
-      const c = document.createElement("canvas");
-      c.width = Math.round(img.width * k);
-      c.height = Math.round(img.height * k);
-      c.getContext("2d")?.drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      ok(c.toDataURL("image/jpeg", 0.8));
-    };
-    img.onerror = ko;
-    img.src = url;
-  });
-}
 
 function Perfil() {
   const s = useApp();
@@ -82,16 +64,21 @@ function Perfil() {
           <div className="a-perfil-cromo">
             <CromoUser gen={gen} niveles={niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado} etiqueta={forjado ? undefined : r ? "Gen dominante" : "Sin test aún"} />
           </div>
-          <div className="a-row">
-            <label className="a-file">
-              <Icon n="camara" size={18} />
-              {p.foto ? "Cambiar foto" : "Poner mi foto"}
-              <input type="file" accept="image/*" onChange={onFoto} />
-            </label>
-            <button type="button" className="a-btn" onClick={() => setShare(true)}>
-              <Icon n="compartir" size={18} /> Compartir mi cromo
-            </button>
-          </div>
+          {r ? (
+            <div className="a-row">
+              <label className="a-file">
+                <Icon n="camara" size={18} />
+                {p.foto ? "Cambiar foto" : "Poner mi foto"}
+                <input type="file" accept="image/*" onChange={onFoto} />
+              </label>
+              <button type="button" className="a-btn" onClick={() => setShare(true)}>
+                <Icon n="compartir" size={18} /> Compartir mi cromo
+              </button>
+            </div>
+          ) : (
+            // Sin test no hay cromo propio: la foto se pone al ver el resultado
+            <p className="a-note">Tu foto se pone en el cromo al acabar el test de Origen.</p>
+          )}
           <p className="a-note" role="status">
             {msg}
           </p>

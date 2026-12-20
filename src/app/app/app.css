@@ -2371,3 +2371,100 @@ select.a-input {
     animation: none;
   }
 }
+
+/* ---------- Fase 2 del repaso (19-20 dic) ---------- */
+/* Texto en dos líneas: cada frase en la suya, sin cortar una a medias */
+.a-2l {
+  display: block;
+  text-wrap: balance;
+}
+.a-ok {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--lime);
+}
+.a-ok .a-icon {
+  flex: none;
+}
+/* Tiempo de carrera como se muestra en los resultados: 01:08 */
+.a-crono {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: var(--r);
+  background: var(--surface);
+}
+.a-crono label {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.a-crono select {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 10px;
+  background: var(--input);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 8px 10px;
+  text-align: center;
+  text-align-last: center;
+  cursor: pointer;
+}
+.a-crono select:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+.a-crono .sep {
+  font-family: var(--mono);
+  font-size: 34px;
+  font-weight: 600;
+  color: var(--muted);
+  padding-bottom: 18px;
+}
+.a-crono small {
+  font-size: 11px;
+  color: var(--dim);
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+/* Paso de la foto antes de ver el cromo */
+.a-fotopaso {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+}
+.a-fotopaso .a-cromo-hueco {
+  width: min(260px, 70vw);
+  aspect-ratio: 4 / 5;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--k, var(--lime)) 14%, var(--surface));
+  color: var(--k, var(--lime));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--k, var(--lime)) 50%, transparent);
+}
+@media (min-width: 900px) {
+  /* En ordenador, Atrás y Siguiente/Saltar justo debajo de las preguntas y juntos */
+  .a-quiz {
+    min-height: 0;
+  }
+  .a-quiz-foot {
+    margin-top: 28px;
+  }
+  .a-quiz-foot .a-row > .a-btn {
+    flex: 0 0 auto;
+  }
+}
+.a-file.a-btn {
+  background: var(--lime);
+  color: var(--bg);
+  position: relative;
+}
