@@ -9,6 +9,7 @@ import { LinkCuenta, LinkTest } from "@/components/app/Cuenta";
 import { FotoStock } from "@/components/app/FotoStock";
 import { GenLeyenda, GenRing } from "@/components/app/GenRing";
 import { Icon } from "@/components/app/Icon";
+import { Instalar } from "@/components/app/Instalar";
 import { RaceRow, genStyle } from "@/components/app/ui";
 import { FGOAL, RACES } from "@/lib/app/data";
 import { diasHasta, forjaAhora, hoy, progreso } from "@/lib/app/logic";
@@ -197,6 +198,8 @@ function Inicio() {
             Votar lo próximo
           </Link>
         </section>
+
+        <Instalar />
       </div>
     </>
   );

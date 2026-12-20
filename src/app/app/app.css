@@ -2471,3 +2471,42 @@ select.a-input {
   color: var(--bg);
   position: relative;
 }
+/* Instalar la app (PWA) */
+.a-instalar {
+  display: grid;
+  gap: 16px;
+  padding: 24px 20px;
+  border-radius: var(--r);
+  background: var(--surface);
+}
+.a-instalar .a-lead {
+  margin-top: 8px;
+}
+.a-pasos {
+  margin: 12px 0 0;
+  padding-left: 1.2em;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.a-pasos b {
+  color: var(--ink);
+}
+.a-pasos .a-icon {
+  vertical-align: -3px;
+}
+@media (min-width: 900px) {
+  .a-instalar {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    grid-column: 1 / -1;
+  }
+}
+main.a-main section.a-instalar {
+  padding: 24px 20px;
+}
+@media (min-width: 900px) {
+  main.a-main section.a-instalar {
+    padding: 36px 40px;
+  }
+}
