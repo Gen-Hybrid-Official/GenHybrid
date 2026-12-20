@@ -2616,33 +2616,40 @@ main.a-main section.a-instalar {
   .cromo.a-vivo { animation: none; }
 }
 
-/* Póster para compartir el cromo (4:5): degradado del gen, cromo girado con holograma y enlace */
+/* Póster para compartir el cromo: formato historia de Instagram (9:16), con márgenes arriba y abajo
+   para que no los tape la interfaz de Instagram. Degradado del gen, cromo girado con holograma y enlace. */
+.a-poster-caja {
+  width: min(300px, 100%, calc(62dvh * 9 / 16));
+  margin: 8px auto 0;
+  overflow: hidden;
+  border-radius: 20px;
+}
 .a-poster {
   position: relative;
-  width: min(340px, 100%);
-  aspect-ratio: 4 / 5;
-  margin: 8px auto 0;
-  border-radius: 20px;
+  width: 360px;
+  height: 640px;
+  transform-origin: 0 0;
+  border-radius: 24px;
   overflow: hidden;
   display: grid;
   grid-template-rows: auto 1fr auto;
-  padding: 18px 18px 16px;
+  padding: 76px 26px 84px;
   background:
-    radial-gradient(70% 55% at 50% 48%, color-mix(in srgb, var(--kc) 55%, transparent), transparent 72%),
-    linear-gradient(160deg, color-mix(in srgb, var(--kc) 28%, #0d0e0f) 0%, #0d0e0f 55%, color-mix(in srgb, var(--kc) 18%, #0d0e0f) 100%);
-  container-type: inline-size;
+    radial-gradient(75% 45% at 50% 46%, color-mix(in srgb, var(--kc) 55%, transparent), transparent 72%),
+    linear-gradient(170deg, color-mix(in srgb, var(--kc) 30%, #0d0e0f) 0%, #0d0e0f 50%, color-mix(in srgb, var(--kc) 22%, #0d0e0f) 100%);
 }
 .a-poster.genh {
   background:
-    radial-gradient(70% 55% at 50% 48%, rgba(200, 240, 60, 0.35), transparent 72%),
-    linear-gradient(160deg, #1a2a12, #0d0e0f 55%, #1c1420);
+    radial-gradient(75% 45% at 50% 46%, rgba(200, 240, 60, 0.35), transparent 72%),
+    linear-gradient(170deg, #1a2a12, #0d0e0f 50%, #1c1420);
 }
 .a-poster-top {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
+  gap: 8px;
   color: var(--ink);
-  font-size: 11px;
+  font-size: 14px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -2652,7 +2659,7 @@ main.a-main section.a-instalar {
   perspective: 900px;
 }
 .a-poster-cromo .cromo {
-  width: 44cqw;
+  width: 188px;
   --hx: 38%;
   --hy: 28%;
   --gx: 30%;
@@ -2674,15 +2681,15 @@ main.a-main section.a-instalar {
   font-weight: 800;
   font-stretch: 125%;
   text-transform: uppercase;
-  font-size: 5.6cqw;
+  font-size: 23px;
   line-height: 1.05;
 }
 .a-poster-foot .mono {
   display: block;
-  margin-top: 8px;
-  font-size: 3.6cqw;
+  margin-top: 12px;
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.06em;
   text-transform: none;
   color: var(--k);
 }
