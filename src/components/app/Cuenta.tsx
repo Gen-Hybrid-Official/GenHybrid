@@ -7,7 +7,7 @@ import { useState, type ComponentProps, type FormEvent } from "react";
 import { GEN, GENES } from "@/components/landing/data";
 import { GenIcon } from "@/components/landing/Badge";
 import {
-  DEMO, cambiarPassword, crearCuenta, enlaceRecuperarCaducado, entrar, pedirCuenta, recuperar, usePeticion, useSesion,
+  DEMO, cambiarPassword, crearCuenta, enlaceCaducadoTipo, entrar, pedirCuenta, recuperar, usePeticion, useSesion,
   type Motivo, type Peticion, type Respuesta,
 } from "@/lib/app/auth";
 import { INTRO_TRAS_TEST, acciones, usePendiente } from "@/lib/app/store";
@@ -217,7 +217,7 @@ const VACIO = {
 export function SinCuenta({ motivo, destino }: { motivo: keyof typeof VACIO; destino: string }) {
   const { t, d } = VACIO[motivo];
   useSesion(); // se vuelve a pintar si el enlace de cambiar contraseña falla
-  const caducado = enlaceRecuperarCaducado();
+  const caducado = enlaceCaducadoTipo();
   return (
     <section className={`a-vacio ${motivo}`} aria-labelledby="h-vacio">
       {motivo === "forja" && <FotoStock foto="forja" />}
@@ -239,7 +239,9 @@ export function SinCuenta({ motivo, destino }: { motivo: keyof typeof VACIO; des
         <p className="a-lead">{d}</p>
         {caducado && (
           <p className="a-note a-peligro" role="alert">
-            El enlace para cambiar la contraseña ha caducado o ya se usó. Pulsa «Ya tengo cuenta» y luego «He olvidado mi contraseña» para pedir otro.
+            {caducado === "recovery"
+              ? "El enlace para cambiar la contraseña ha caducado o ya se usó. Pulsa «Ya tengo cuenta» y luego «He olvidado mi contraseña» para pedir otro."
+              : "El enlace para activar tu cuenta ha caducado o ya se usó. Si ya la activaste, pulsa «Ya tengo cuenta» y entra con tu correo y contraseña."}
           </p>
         )}
         <div className="a-row">

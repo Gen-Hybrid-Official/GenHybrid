@@ -182,6 +182,9 @@ export function usePendiente(): Resultado | null {
   return useSyncExternalStore(subscribe, leerPendiente, () => null);
 }
 
+/** Test hecho sin cuenta (para guardarlo también en los datos de la cuenta al registrarse). */
+export const testPendiente = (): Resultado | null => leerPendiente();
+
 /** Al pedir confirmación por correo: guarda el test para la cuenta de ese correo. */
 export function reservar(email: string) {
   const r = leerPendiente();
@@ -189,7 +192,7 @@ export function reservar(email: string) {
 }
 
 /** La llama auth.ts al entrar, salir o cambiar de cuenta. Al entrar, recoge el test hecho sin cuenta. */
-export function cambiarCuenta(id: string | null, email = "") {
+export function cambiarCuenta(id: string | null, email = "", testDelRegistro?: unknown) {
   if (id === cuenta) return;
   cuenta = id;
   sincronizando = false;
@@ -198,10 +201,13 @@ export function cambiarCuenta(id: string | null, email = "") {
   if (id) {
     const reserva = leerReserva(localStorage);
     const mia = reserva?.email === email ? reserva : null;
-    const r = leerPendiente() ?? mia?.r;
+    // Activada desde otro navegador: no hay reserva aquí, pero el test llega en los datos de la cuenta
+    const delRegistro = !mia && !state.resultado && (testDelRegistro as Resultado | undefined)?.formato ? (testDelRegistro as Resultado) : null;
+    const recienActivada = !!mia || !!delRegistro;
+    const r = leerPendiente() ?? mia?.r ?? delRegistro;
     if (r) {
       // Cuenta recién confirmada: la bienvenida sigue después de ver el cromo
-      state = { ...state, resultado: r, intro: mia && !state.resultado ? INTRO_TRAS_TEST : state.intro, pedirFoto: !state.perfil.foto };
+      state = { ...state, resultado: r, intro: recienActivada && !state.resultado ? INTRO_TRAS_TEST : state.intro, pedirFoto: !state.perfil.foto };
       repo.save(id, state);
     }
     pendiente = null;
