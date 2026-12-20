@@ -10,7 +10,7 @@ import { Icon } from "@/components/app/Icon";
 import { PosterCromo, ShareSheet, StoryGen, textoGen } from "@/components/app/Share";
 import { GenBars, Pill, genStyle } from "@/components/app/ui";
 import { FGOAL, GEN_RESULT } from "@/lib/app/data";
-import { enHoras, objetivo, progreso, recomendar } from "@/lib/app/logic";
+import { enHoras, esGenH, objetivo, progreso, recomendar } from "@/lib/app/logic";
 import { pedirCuenta } from "@/lib/app/auth";
 import { acciones, useApp, usePendiente, type Resultado as Res } from "@/lib/app/store";
 import { reducir } from "@/lib/app/foto";
@@ -132,9 +132,15 @@ function Resultado() {
           </h1>
           <p className="mono rol">{info.rol}</p>
           <p className="a-lead">{info.desc}</p>
-          <p className="a-lead">
-            {info.enciende} Enciende los cuatro y serás <em>Gen H</em>: {FGOAL} retos en La Forja, antes de Reyes.
-          </p>
+          {esGenH(r.niveles) ? (
+            <p className="a-lead">
+              Sobre el papel eres <em>Gen H</em>: los cuatro genes encendidos. Ahora demuéstralo en La Forja: {FGOAL} retos antes de Reyes y el cromo Gen H será tuyo.
+            </p>
+          ) : (
+            <p className="a-lead">
+              {info.enciende} Enciende los cuatro y serás <em>Gen H</em>: {FGOAL} retos en La Forja, antes de Reyes.
+            </p>
+          )}
           <div className="a-row">
             {s.intro !== null && (
               <Link href="/app/bienvenida" className="a-btn">

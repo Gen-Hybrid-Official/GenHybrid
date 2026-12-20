@@ -110,7 +110,7 @@ Regla general: **la segunda pregunta aparece debajo de la primera, en la misma p
 | 33–74 % | Chispa |
 | 75–100 % | Encendido |
 
-Los cuatro encendidos = **Gen H**.
+Los cuatro encendidos = **Gen H**, pero solo al completar La Forja (10 retos). Si el test ya da los cuatro encendidos, se le dice «Sobre el papel eres Gen H. Ahora demuéstralo en La Forja» y el cromo Gen H se desbloquea al acabar los retos (con los cuatro al 100 %, el reparto es 3/3/2/2).
 
 ### 3. Gen dominante y gen débil
 - **Dominante** = el de mayor porcentaje. **Débil** = el de menor.

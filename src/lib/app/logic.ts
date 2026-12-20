@@ -65,7 +65,7 @@ export function estadoGen(v: number): { k: "apagado" | "chispa" | "encendido"; t
   return { k: "encendido", t: "Encendido", d: "Listo" };
 }
 
-/** Gen H: los cuatro genes encendidos. */
+/** Los cuatro genes encendidos. Ser Gen H exige además completar La Forja (ver `progreso`). */
 export const esGenH = (n: Niveles) => GEN_ORDER.every((g) => estadoGen(n[g]).k === "encendido");
 
 /* ---------- Carrera que encaja ---------- */
@@ -164,7 +164,8 @@ export function progreso(r: Resultado | null, entrenos: Hecho[]): Progreso {
   const total = dias.size;
   return {
     retos, hechos, total, niveles,
-    genH: esGenH(niveles),
+    // Gen H se gana en La Forja: aunque el test dé 100 %, hace falta completar los retos
+    genH: esGenH(niveles) && total >= FGOAL,
     forjado: total >= FGOAL,
     estado: total >= FGOAL ? "Forjado" : total >= FTEMPLE ? "Templado" : "En forja",
   };

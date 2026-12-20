@@ -12,7 +12,7 @@ import { ShareSheet, StoryForja } from "@/components/app/Share";
 import { Ejemplo, genStyle } from "@/components/app/ui";
 import { FDAYS, FGOAL, FTEMPLE, GENH_N, RANKS, SPECIAL, type GenKey, type RangoKey } from "@/lib/app/data";
 import {
-  corta, dkey, enCien, fdia, forjaAhora, hoy, mediaGenH, parseD, progreso, rango,
+  corta, dkey, enCien, esGenH, fdia, forjaAhora, hoy, mediaGenH, parseD, progreso, rango,
 } from "@/lib/app/logic";
 import { acciones, useApp, type Entreno } from "@/lib/app/store";
 import { LogSheet } from "./LogSheet";
@@ -28,6 +28,8 @@ function Forja() {
   const r = s.resultado;
   const p = progreso(r, s.entrenos);
   const { total: k, estado, forjado, genH, niveles } = p;
+  // El test dio los cuatro genes encendidos, pero el Gen H aún hay que ganarlo
+  const papel = !!r && esGenH(r.niveles) && !forjado;
   const rk = rango(k, f.idx);
   const R = RANKS[rk];
   const cur = fdia(f.idx);
@@ -49,8 +51,7 @@ function Forja() {
   const guardado = (nuevos: Pick<Entreno, "dia" | "gen">[]) => {
     setLog(false);
     const n = progreso(r, nuevos);
-    if (!forjado && n.forjado) setShare("¡Forjado!");
-    else if (!genH && n.genH) setShare("¡Ya eres Gen H!");
+    if (!forjado && n.forjado) setShare(n.genH ? "¡Ya eres Gen H!" : "¡Forjado!");
     else if (k < FTEMPLE && n.total === FTEMPLE) setShare("¡Templado!");
     else if (n.hechos[dom] > p.hechos[dom]) setShare("Este es tu terreno. Lúcete.");
   };
@@ -113,6 +114,11 @@ function Forja() {
           </span>
           <span className="st">{estado}</span>
         </div>
+        {papel && (
+          <p className="a-lead">
+            Sobre el papel eres <em>Gen H</em>. Ahora demuéstralo: completa los {FGOAL} retos y el cromo Gen H será tuyo.
+          </p>
+        )}
         <p className="a-note">
           Del 21 de diciembre al 6 de enero. Cuenta un reto al día; tu ritmo, {r?.ritmo ?? 3} por semana. Hay más para el gen que más lo
           necesita, y {GEN[dom].nombre} es para lucirte. Con {FTEMPLE} quedas templado; con {FGOAL}, forjado.
