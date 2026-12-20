@@ -49,6 +49,7 @@ function Perfil() {
   const [editando, setEditando] = useState(false);
   const [correo, setCorreo] = useState("");
   const [aviso, setAviso] = useState("");
+  const [avisoCuenta, setAvisoCuenta] = useState("");
   const [borrar, setBorrar] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const nube = useEstadoNube();
@@ -99,14 +100,14 @@ function Perfil() {
     setOcupado(true);
     const r = await recuperar(email);
     setOcupado(false);
-    setAviso(r.ok ? `Te hemos mandado un correo a ${email} para poner una contraseña nueva.` : r.error);
+    setAvisoCuenta(r.ok ? `Te hemos mandado un correo a ${email} para poner una contraseña nueva.` : r.error);
   };
 
   const borrarTodo = async () => {
     setOcupado(true);
     const r = await borrarCuenta();
     setOcupado(false);
-    if (!r.ok) setAviso(r.error);
+    if (!r.ok) setAvisoCuenta(r.error);
   };
 
   return (
@@ -362,49 +363,69 @@ function Perfil() {
             <p className="a-note">Tu perfil, tu test y tus entrenos se guardan en tu cuenta: los verás en cualquier móvil.</p>
           </section>
 
-          {email && <Avisos />}
+          {email && (
+            <div className="a-perfil-bloque">
+              <Avisos />
+            </div>
+          )}
 
-          <section className="a-sec">
+          <div className="a-perfil-bloque">
             <Link href="/app/proximamente" className="a-btn ghost full">
               <Icon n="rayo" size={18} /> Votar lo próximo
             </Link>
-            <div className="a-sesion">
-              <span className="a-note">Has entrado como {email}</span>
-              <button type="button" className="a-link" onClick={() => salir()}>
-                Cerrar sesión
-              </button>
-            </div>
-            {email && (
-              <div className="a-zona-cuenta">
-                <button type="button" className="a-link" onClick={restablecer} disabled={ocupado}>
-                  Restablecer contraseña
-                </button>
-                {!borrar ? (
-                  <button type="button" className="a-link a-peligro" onClick={() => setBorrar(true)}>
-                    Borrar cuenta
+          </div>
+
+          <div className="a-perfil-bloque a-card a-zona-cuenta" role="group" aria-label="Tu cuenta">
+            {email && <p className="a-note">Has entrado como {email}</p>}
+            <ul className="a-cuenta-lista">
+              <li>
+                <Link href="/app/ayuda" className="a-link">
+                  Preguntas frecuentes e instalar la app
+                </Link>
+              </li>
+              {email && (
+                <li>
+                  <button type="button" className="a-link" onClick={restablecer} disabled={ocupado}>
+                    Restablecer contraseña
                   </button>
-                ) : (
-                  <div className="a-card band" role="alertdialog" aria-labelledby="h-borrar">
-                    <p id="h-borrar" className="a-h3">
-                      ¿Borrar tu cuenta?
-                    </p>
-                    <p className="a-note">Se borran tu cromo, tu test, tus entrenos, tus carreras y tus solicitudes. No se puede deshacer.</p>
-                    <div className="a-row">
-                      <button type="button" className="a-btn ghost" onClick={() => setBorrar(false)} disabled={ocupado}>
-                        Cancelar
-                      </button>
-                      <button type="button" className="a-btn a-btn-peligro" onClick={borrarTodo} disabled={ocupado}>
-                        {ocupado ? "Borrando…" : "Sí, borrar mi cuenta"}
-                      </button>
+                </li>
+              )}
+              <li>
+                <button type="button" className="a-link" onClick={() => salir()}>
+                  Cerrar sesión
+                </button>
+              </li>
+              {email && (
+                <li>
+                  {!borrar ? (
+                    <button type="button" className="a-link a-peligro" onClick={() => setBorrar(true)}>
+                      Borrar cuenta
+                    </button>
+                  ) : (
+                    <div className="a-card band" role="alertdialog" aria-labelledby="h-borrar">
+                      <p id="h-borrar" className="a-h3">
+                        ¿Borrar tu cuenta?
+                      </p>
+                      <p className="a-note">Se borran tu cromo, tu test, tus entrenos, tus carreras y tus solicitudes. No se puede deshacer.</p>
+                      <div className="a-row">
+                        <button type="button" className="a-btn ghost" onClick={() => setBorrar(false)} disabled={ocupado}>
+                          Cancelar
+                        </button>
+                        <button type="button" className="a-btn a-btn-peligro" onClick={borrarTodo} disabled={ocupado}>
+                          {ocupado ? "Borrando…" : "Sí, borrar mi cuenta"}
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
+                  )}
+                </li>
+              )}
+            </ul>
+            {avisoCuenta && (
+              <p className="a-note" role="status">
+                {avisoCuenta}
+              </p>
             )}
-            <Link href="/app/ayuda" className="a-link">
-              Preguntas frecuentes e instalar la app
-            </Link>
-          </section>
+          </div>
         </div>
       </div>
 
