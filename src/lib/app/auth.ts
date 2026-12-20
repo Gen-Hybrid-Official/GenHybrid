@@ -10,7 +10,7 @@
 import { useSyncExternalStore } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
-import { cambiarCuenta, reservar } from "./store";
+import { cambiarCuenta, olvidarCuenta, reservar } from "./store";
 
 const HAY_SUPABASE = !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 /** Cuenta simulada: solo en desarrollo y sin claves. Nunca en producción. */
@@ -132,6 +132,29 @@ export async function cambiarPassword(password: string): Promise<Respuesta> {
   if (!cliente) return CERRADO;
   const { error } = await cliente.auth.updateUser({ password });
   return error ? fallo(error) : { ok: true };
+}
+
+/** Cambia el correo: Supabase manda un enlace de confirmación a la dirección nueva. */
+export async function cambiarEmail(email: string): Promise<Respuesta> {
+  if (DEMO) return { ok: true };
+  if (!cliente) return CERRADO;
+  const { error } = await cliente.auth.updateUser({ email }, { emailRedirectTo: `${location.origin}/app/perfil` });
+  return error ? fallo(error) : { ok: true };
+}
+
+/** Borra la cuenta y todos sus datos (función borrar_mi_cuenta en Supabase) y la copia de este navegador. */
+export async function borrarCuenta(): Promise<Respuesta> {
+  if (DEMO) {
+    await salir();
+    return { ok: true };
+  }
+  if (!cliente) return CERRADO;
+  const { data } = await cliente.auth.getUser();
+  const { error } = await cliente.rpc("borrar_mi_cuenta");
+  if (error) return fallo(error);
+  if (data.user) olvidarCuenta(data.user.id);
+  await cliente.auth.signOut({ scope: "local" });
+  return { ok: true };
 }
 
 export async function salir() {

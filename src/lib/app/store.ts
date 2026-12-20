@@ -136,6 +136,15 @@ function limpiar(s0: AppState): AppState {
   return s.resultado && !s.resultado.formato ? { ...s, resultado: null } : s;
 }
 
+/** Al borrar la cuenta: quita también la copia de este navegador. */
+export function olvidarCuenta(id: string) {
+  try {
+    localStorage.removeItem(key(id));
+  } catch {
+    // Nada que borrar
+  }
+}
+
 /** Fecha de hoy en el móvil, AAAA-MM-DD */
 function fechaLocal() {
   const d = new Date();

@@ -2738,3 +2738,42 @@ main.a-main section.a-instalar {
 .a-instalar-breve .a-btn {
   margin-top: 10px;
 }
+
+/* Perfil: datos en modo lectura y zona de cuenta */
+.a-datos {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+}
+.a-datos div {
+  display: grid;
+  gap: 2px;
+}
+.a-datos dt {
+  font-size: 13px;
+  color: #8b8d8f;
+}
+.a-datos dd {
+  margin: 0;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.a-datos dd.vacio {
+  color: #8b8d8f;
+}
+.a-cuenta {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-top: 14px;
+}
+.a-cuenta .a-card {
+  justify-self: stretch;
+}
+.a-peligro {
+  color: #f26560;
+}
+.a-btn.a-btn-peligro {
+  background: #ef4a44;
+  color: #0a0a0a;
+}

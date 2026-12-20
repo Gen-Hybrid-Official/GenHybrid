@@ -9,7 +9,7 @@ import { CromoUser } from "@/components/app/CromoUser";
 import { Icon } from "@/components/app/Icon";
 import { PosterCromo, ShareSheet, textoGen } from "@/components/app/Share";
 import { Ejemplo, GenBars, Pill, genStyle } from "@/components/app/ui";
-import { salir, useSesion } from "@/lib/app/auth";
+import { borrarCuenta, cambiarEmail, recuperar, salir, useSesion } from "@/lib/app/auth";
 import { DEMO, FGOAL, FOTO_EJEMPLO, RACES, RECIBIDAS, type GenKey } from "@/lib/app/data";
 import { progreso } from "@/lib/app/logic";
 import { acciones, useApp, useCuenta, type Perfil as PerfilT } from "@/lib/app/store";
@@ -46,6 +46,11 @@ function Perfil() {
   const [modo, setModo] = useState<PerfilT["modalidad"]>(p.modalidad ?? "Individual");
   const [msg, setMsg] = useState("");
   const [guardado, setGuardado] = useState(false);
+  const [editando, setEditando] = useState(false);
+  const [correo, setCorreo] = useState("");
+  const [aviso, setAviso] = useState("");
+  const [borrar, setBorrar] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
   const nube = useEstadoNube();
   const [share, setShare] = useState(false);
 
@@ -67,9 +72,41 @@ function Perfil() {
     }
   };
 
-  const guardar = () => {
+  const editar = () => {
+    setAlias(p.alias ?? "");
+    setCiudad(p.ciudad ?? "");
+    setIg(p.instagram ?? "");
+    setModo(p.modalidad ?? "Individual");
+    setCorreo(email ?? "");
+    setAviso("");
+    setGuardado(false);
+    setEditando(true);
+  };
+
+  const guardar = async () => {
     acciones.guardarPerfil({ alias: alias.trim(), ciudad: ciudad.trim(), instagram: ig.trim(), modalidad: modo });
     setGuardado(true);
+    setEditando(false);
+    const nuevo = correo.trim().toLowerCase();
+    if (nuevo && email && nuevo !== email.toLowerCase()) {
+      const r = await cambiarEmail(nuevo);
+      setAviso(r.ok ? `Te hemos mandado un enlace a ${nuevo}. Ábrelo para confirmar el cambio de correo.` : r.error);
+    }
+  };
+
+  const restablecer = async () => {
+    if (!email) return;
+    setOcupado(true);
+    const r = await recuperar(email);
+    setOcupado(false);
+    setAviso(r.ok ? `Te hemos mandado un correo a ${email} para poner una contraseña nueva.` : r.error);
+  };
+
+  const borrarTodo = async () => {
+    setOcupado(true);
+    const r = await borrarCuenta();
+    setOcupado(false);
+    if (!r.ok) setAviso(r.error);
   };
 
   return (
@@ -235,53 +272,94 @@ function Perfil() {
 
           <section className="a-sec" aria-labelledby="h-edit">
             <h2 id="h-edit" className="a-h2">
-              Editar <em>perfil</em>
+              Tus <em>datos</em>
             </h2>
-            <form
-              className="a-card"
-              onSubmit={(e) => {
-                e.preventDefault();
-                guardar();
-              }}
-            >
-              <label className="a-field" style={{ marginTop: 0 }}>
-                <span>Alias</span>
-                <input className="a-input" value={alias} onChange={(e) => setAlias(e.target.value)} placeholder="Cómo te verá la Gen H" maxLength={24} />
-              </label>
-              <label className="a-field">
-                <span>Ciudad</span>
-                <input className="a-input" value={ciudad} onChange={(e) => setCiudad(e.target.value)} placeholder="Desde dónde sales" />
-              </label>
-              <label className="a-field">
-                <span>Instagram</span>
-                <input className="a-input" value={ig} onChange={(e) => setIg(e.target.value)} placeholder="@tuusuario (solo lo ve quien aceptes)" />
-              </label>
-              <label className="a-field">
-                <span>Modalidad preferida</span>
-                <select className="a-input" value={modo} onChange={(e) => setModo(e.target.value as PerfilT["modalidad"])}>
-                  {MODOS.map((m) => (
-                    <option key={m}>{m}</option>
+            {!editando ? (
+              <div className="a-card">
+                <dl className="a-datos">
+                  {(
+                    [
+                      ["Alias", p.alias],
+                      ["Ciudad", p.ciudad],
+                      ["Instagram", p.instagram ? `@${p.instagram.replace(/^@+/, "")}` : undefined],
+                      ["Modalidad preferida", p.modalidad ?? "Individual"],
+                      ["Correo", email ?? undefined],
+                    ] as const
+                  ).map(([k, v]) => (
+                    <div key={k}>
+                      <dt>{k}</dt>
+                      <dd className={v ? undefined : "vacio"}>{v || "Sin rellenar"}</dd>
+                    </div>
                   ))}
-                </select>
-              </label>
-              <button type="submit" className="a-btn full" style={{ marginTop: 20 }}>
-                Guardar
-              </button>
-              {guardado && (
-                <p className={nube.estado === "error" ? "a-note" : "a-note a-ok"} role="status">
-                  {DEMO || nube.estado === "quieto" || nube.estado === "ok" ? (
-                    <>
-                      <Icon n="check" size={16} /> Perfil guardado en tu cuenta.
-                    </>
-                  ) : nube.estado === "subiendo" ? (
-                    "Guardando…"
-                  ) : (
-                    <>No hemos podido guardarlo en tu cuenta (queda en este navegador). Prueba otra vez en un momento. {nube.detalle && <span className="mono">({nube.detalle})</span>}</>
-                  )}
-                </p>
-              )}
-              <p className="a-note">Tu perfil, tu test y tus entrenos se guardan en tu cuenta: los verás en cualquier móvil.</p>
-            </form>
+                </dl>
+                <button type="button" className="a-btn full" style={{ marginTop: 20 }} onClick={editar}>
+                  Editar perfil
+                </button>
+                {guardado && (
+                  <p className={nube.estado === "error" ? "a-note" : "a-note a-ok"} role="status">
+                    {DEMO || nube.estado === "quieto" || nube.estado === "ok" ? (
+                      <>
+                        <Icon n="check" size={16} /> Perfil guardado en tu cuenta.
+                      </>
+                    ) : nube.estado === "subiendo" ? (
+                      "Guardando…"
+                    ) : (
+                      <>No hemos podido guardarlo en tu cuenta (queda en este navegador). Prueba otra vez en un momento. {nube.detalle && <span className="mono">({nube.detalle})</span>}</>
+                    )}
+                  </p>
+                )}
+                {aviso && (
+                  <p className="a-note" role="status">
+                    {aviso}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <form
+                className="a-card"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  guardar();
+                }}
+              >
+                <label className="a-field" style={{ marginTop: 0 }}>
+                  <span>Alias</span>
+                  <input className="a-input" value={alias} onChange={(e) => setAlias(e.target.value)} placeholder="Cómo te verá la Gen H" maxLength={24} />
+                </label>
+                <label className="a-field">
+                  <span>Ciudad</span>
+                  <input className="a-input" value={ciudad} onChange={(e) => setCiudad(e.target.value)} placeholder="Desde dónde sales" />
+                </label>
+                <label className="a-field">
+                  <span>Instagram</span>
+                  <input className="a-input" value={ig} onChange={(e) => setIg(e.target.value)} placeholder="@tuusuario (solo lo ve quien aceptes)" />
+                </label>
+                <label className="a-field">
+                  <span>Modalidad preferida</span>
+                  <select className="a-input" value={modo} onChange={(e) => setModo(e.target.value as PerfilT["modalidad"])}>
+                    {MODOS.map((m) => (
+                      <option key={m}>{m}</option>
+                    ))}
+                  </select>
+                </label>
+                {email && (
+                  <label className="a-field">
+                    <span>Correo</span>
+                    <input className="a-input" type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} autoComplete="email" />
+                  </label>
+                )}
+                <div className="a-row" style={{ marginTop: 20 }}>
+                  <button type="button" className="a-btn ghost" onClick={() => setEditando(false)}>
+                    Cancelar
+                  </button>
+                  <button type="submit" className="a-btn">
+                    Guardar
+                  </button>
+                </div>
+                <p className="a-note">Si cambias el correo, te mandamos un enlace a la dirección nueva para confirmarlo.</p>
+              </form>
+            )}
+            <p className="a-note">Tu perfil, tu test y tus entrenos se guardan en tu cuenta: los verás en cualquier móvil.</p>
           </section>
 
           {email && <Avisos />}
@@ -296,6 +374,33 @@ function Perfil() {
                 Cerrar sesión
               </button>
             </div>
+            {email && (
+              <div className="a-cuenta">
+                <button type="button" className="a-link" onClick={restablecer} disabled={ocupado}>
+                  Restablecer contraseña
+                </button>
+                {!borrar ? (
+                  <button type="button" className="a-link a-peligro" onClick={() => setBorrar(true)}>
+                    Borrar cuenta
+                  </button>
+                ) : (
+                  <div className="a-card band" role="alertdialog" aria-labelledby="h-borrar">
+                    <p id="h-borrar" className="a-h3">
+                      ¿Borrar tu cuenta?
+                    </p>
+                    <p className="a-note">Se borran tu cromo, tu test, tus entrenos, tus carreras y tus solicitudes. No se puede deshacer.</p>
+                    <div className="a-row">
+                      <button type="button" className="a-btn ghost" onClick={() => setBorrar(false)} disabled={ocupado}>
+                        Cancelar
+                      </button>
+                      <button type="button" className="a-btn a-btn-peligro" onClick={borrarTodo} disabled={ocupado}>
+                        {ocupado ? "Borrando…" : "Sí, borrar mi cuenta"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
             <Link href="/app/ayuda" className="a-link">
               Preguntas frecuentes e instalar la app
             </Link>
