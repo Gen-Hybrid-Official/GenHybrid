@@ -2656,7 +2656,6 @@ main.a-main section.a-instalar {
 .a-poster-cromo {
   display: grid;
   place-items: center;
-  perspective: 900px;
 }
 .a-poster-cromo .cromo {
   width: 188px;
@@ -2664,8 +2663,9 @@ main.a-main section.a-instalar {
   --hy: 28%;
   --gx: 30%;
   --gy: 25%;
-  transform: rotateX(8deg) rotateY(-18deg) rotateZ(-4deg);
-  box-shadow: 0 30px 60px -18px color-mix(in srgb, var(--c) 90%, transparent);
+  /* Solo giro plano y sin sombra: Safari pinta mal el 3D y las sombras al hacer la imagen (salía una franja roja) */
+  transform: rotate(-5deg);
+  box-shadow: none;
   animation: none;
   transition: none;
 }

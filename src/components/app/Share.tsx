@@ -205,7 +205,7 @@ export function ShareSheet({ open, onClose, texto, children }: { open: boolean; 
         // En Safari la primera pasada suele salir sin fotos ni fuentes: se hace dos veces
         if (/iphone|ipad|ipod|safari/i.test(navigator.userAgent) && !/chrome|android/i.test(navigator.userAgent)) await toBlob(el, opciones).catch(() => null);
         const blob = await toBlob(el, opciones);
-        if (vivo && blob) setImg(new File([blob], "gen-hybrid.png", { type: "image/png" }));
+        if (vivo && blob) setImg(new File([blob], `gen-hybrid-${Date.now()}.png`, { type: "image/png" }));
       } catch {
         /* sin imagen: se comparte solo el texto */
       }
