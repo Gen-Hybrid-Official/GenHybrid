@@ -7,7 +7,7 @@ import { GenIcon } from "@/components/landing/Badge";
 import { GEN, GENES } from "@/components/landing/data";
 import { CromoUser } from "@/components/app/CromoUser";
 import { Icon } from "@/components/app/Icon";
-import { ShareSheet, StoryGen, textoGen } from "@/components/app/Share";
+import { PosterCromo, ShareSheet, StoryGen, textoGen } from "@/components/app/Share";
 import { GenBars, Pill, genStyle } from "@/components/app/ui";
 import { FGOAL, GEN_RESULT } from "@/lib/app/data";
 import { enHoras, objetivo, progreso, recomendar } from "@/lib/app/logic";
@@ -223,9 +223,7 @@ function Resultado() {
 
       <ShareSheet open={share} onClose={() => setShare(false)} texto={textoGen(g.k)}>
         {s.perfil.foto ? (
-          <div className="a-perfil-cromo" style={{ width: "min(280px, 70vw)", margin: "0 auto" }}>
-            <CromoUser gen={r.dominante} niveles={r.niveles} foto={s.perfil.foto} alias={s.perfil.alias} />
-          </div>
+          <PosterCromo gen={r.dominante} niveles={r.niveles} foto={s.perfil.foto} alias={s.perfil.alias} />
         ) : (
           <StoryGen gen={r.dominante} />
         )}

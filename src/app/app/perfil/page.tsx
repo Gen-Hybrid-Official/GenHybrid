@@ -7,7 +7,7 @@ import { GenIcon } from "@/components/landing/Badge";
 import { GEN } from "@/components/landing/data";
 import { CromoUser } from "@/components/app/CromoUser";
 import { Icon } from "@/components/app/Icon";
-import { ShareSheet, textoGen } from "@/components/app/Share";
+import { PosterCromo, ShareSheet, textoGen } from "@/components/app/Share";
 import { Ejemplo, GenBars, Pill, genStyle } from "@/components/app/ui";
 import { salir, useSesion } from "@/lib/app/auth";
 import { DEMO, FGOAL, FOTO_EJEMPLO, RACES, RECIBIDAS } from "@/lib/app/data";
@@ -267,9 +267,7 @@ function Perfil() {
         onClose={() => setShare(false)}
         texto={textoGen(gen, forjado)}
       >
-        <div className="a-perfil-cromo" style={{ width: "min(280px, 70vw)" }}>
-          <CromoUser gen={gen} niveles={niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado} />
-        </div>
+        <PosterCromo gen={gen} niveles={niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado} />
       </ShareSheet>
     </>
   );

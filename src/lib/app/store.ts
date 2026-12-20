@@ -9,7 +9,7 @@
  * estado_carrera, solicitudes, votos) sin tocar las pantallas.
  */
 import { useSyncExternalStore } from "react";
-import type { Formato, Freno, GenKey, Marcas, TipoEntreno } from "./data";
+import { FSTART, type Formato, type Freno, type GenKey, type Marcas, type TipoEntreno } from "./data";
 
 export type Niveles = Record<GenKey, number>;
 
@@ -47,6 +47,8 @@ export type Entreno = {
   duracion: string;
   sensacion: string;
   foto?: boolean;
+  /** Fecha real en que se registró, AAAA-MM-DD (los de antes del 21 dic eran pruebas y se descartan) */
+  creado?: string;
 };
 
 export type AppState = {
@@ -110,7 +112,9 @@ export const localRepo: Repo = {
           localStorage.removeItem(KEY_VIEJA);
         }
       }
-      const s: AppState = raw ? { ...INITIAL, ...(JSON.parse(raw) as Partial<AppState>) } : INITIAL;
+      const s0: AppState = raw ? { ...INITIAL, ...(JSON.parse(raw) as Partial<AppState>) } : INITIAL;
+      // La Forja empieza el 21 dic: los entrenos apuntados antes (en la vista previa) no cuentan
+      const s = { ...s0, entrenos: s0.entrenos.filter((e) => !!e.creado && e.creado >= FSTART) };
       // Resultados del test anterior al del 19 dic 2026: no valen para repartir La Forja
       return s.resultado && !s.resultado.formato ? { ...s, resultado: null } : s;
     } catch {
@@ -125,6 +129,12 @@ export const localRepo: Repo = {
     }
   },
 };
+
+/** Fecha de hoy en el móvil, AAAA-MM-DD */
+function fechaLocal() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
 
 /* ---------- Almacén en memoria + suscripción ---------- */
 const repo: Repo = localRepo;
@@ -296,7 +306,7 @@ export const acciones = {
     set((s) => ({ ...s, enForja: true }));
   },
   registrarEntreno(e: Omit<Entreno, "id">) {
-    set((s) => ({ ...s, enForja: true, entrenos: [...s.entrenos, { ...e, id: nuevoId() }] }));
+    set((s) => ({ ...s, enForja: true, entrenos: [...s.entrenos, { ...e, id: nuevoId(), creado: fechaLocal() }] }));
   },
   borrarEntrenos() {
     set((s) => ({ ...s, entrenos: [] }));

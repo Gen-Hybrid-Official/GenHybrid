@@ -5,6 +5,8 @@ import { Badge, GenIcon } from "@/components/landing/Badge";
 import { GEN, GENES } from "@/components/landing/data";
 import { HybridMark } from "@/components/HybridMark";
 import { FGOAL, type Carrera, type GenKey } from "@/lib/app/data";
+import type { Niveles } from "@/lib/app/store";
+import { CromoUser } from "./CromoUser";
 import { Icon } from "./Icon";
 import { Sheet, genStyle } from "./ui";
 
@@ -90,6 +92,25 @@ export function textoGen(gen: GenKey, genH = false) {
   if (genH) return "Ya soy Gen H en Gen Hybrid: los cuatro genes encendidos en La Forja. ¿Te atreves? Empieza con el test de 2 minutos.";
   const g = GEN[gen];
   return `Me ha salido ${g.nombre} en Gen Hybrid. Lo mío: ${g.tag.toLowerCase()}. Naciste de un elemento. ¿Cuál es el tuyo? Haz el test en 2 minutos.`;
+}
+
+/** Póster para compartir el cromo propio: fondo con el degradado del gen, el cromo girado con su holograma y el enlace. 4:5 para que WhatsApp e Instagram lo enseñen entero. */
+export function PosterCromo({ gen, niveles, foto, fotoPos, ejemplo, alias, genH = false }: { gen: GenKey; niveles?: Niveles | null; foto?: string; fotoPos?: string; ejemplo?: boolean; alias?: string; genH?: boolean }) {
+  return (
+    <div className={`a-poster ${genH ? "genh" : ""}`} style={genStyle(gen)}>
+      <div className="a-poster-top">
+        <HybridMark size={22} />
+        <span className="mono">Gen Hybrid</span>
+      </div>
+      <div className="a-poster-cromo">
+        <CromoUser gen={gen} niveles={niveles} foto={foto} fotoPos={fotoPos} ejemplo={ejemplo} alias={alias} genH={genH} brillo />
+      </div>
+      <p className="a-poster-foot">
+        Naciste de un elemento. <em>¿Cuál es el tuyo?</em>
+        <span className="mono">genhybrid.app</span>
+      </p>
+    </div>
+  );
 }
 
 /**

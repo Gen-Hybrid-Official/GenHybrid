@@ -13,7 +13,7 @@ const LABELS = ["VIE", "AGU", "TIE", "FUE"];
  * con su foto, su alias y sus niveles reales. Con genH muestra el cromo del Gen H.
  */
 export function CromoUser({
-  gen, niveles, foto, fotoPos, ejemplo = false, alias, genH = false, etiqueta, className = "", vivo = false,
+  gen, niveles, foto, fotoPos, ejemplo = false, alias, genH = false, etiqueta, className = "", vivo = false, brillo = false,
 }: {
   gen: GenKey;
   niveles?: Niveles | null;
@@ -28,6 +28,8 @@ export function CromoUser({
   className?: string;
   /** Cromo «vivo»: entra girando, se inclina con el ratón o el dedo, y en reposo se mece con el brillo holográfico */
   vivo?: boolean;
+  /** Holograma y reflejo quietos (para la imagen de compartir) */
+  brillo?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -134,8 +136,8 @@ export function CromoUser({
       <span className="corner c2" />
       <span className="corner c3" />
       <span className="corner c4" />
-      {vivo && <div className="holo" />}
-      {vivo && <div className="shine" />}
+      {(vivo || brillo) && <div className="holo" />}
+      {(vivo || brillo) && <div className="shine" />}
     </div>
   );
 }
