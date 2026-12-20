@@ -115,7 +115,18 @@ export function ShareSheet({ open, onClose, texto, children }: { open: boolean; 
         await document.fonts.ready;
         fijarSvg(el);
         const { toBlob } = await import("html-to-image");
-        const blob = await toBlob(el, { pixelRatio: 3, cacheBust: true, backgroundColor: "#0A0A0A" });
+        // Medidas fijas y sin márgenes ni giros: Safari del iPhone colocaba la tarjeta desplazada abajo a la derecha
+        const opciones = {
+          pixelRatio: 3,
+          cacheBust: true,
+          backgroundColor: "#0A0A0A",
+          width: el.offsetWidth,
+          height: el.offsetHeight,
+          style: { margin: "0", transform: "none", rotate: "none", scale: "none", animation: "none", position: "static", inset: "auto" },
+        };
+        // En Safari la primera pasada suele salir sin fotos ni fuentes: se hace dos veces
+        if (/iphone|ipad|ipod|safari/i.test(navigator.userAgent) && !/chrome|android/i.test(navigator.userAgent)) await toBlob(el, opciones).catch(() => null);
+        const blob = await toBlob(el, opciones);
         if (vivo && blob) setImg(new File([blob], "gen-hybrid.png", { type: "image/png" }));
       } catch {
         /* sin imagen: se comparte solo el texto */
