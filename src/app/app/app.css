@@ -1298,6 +1298,9 @@ select.a-input {
   gap: 10px;
   margin-top: 18px;
 }
+.a-feat .vote > span {
+  white-space: nowrap;
+}
 .a-feat .vote b {
   font-weight: 800;
   font-stretch: 125%;

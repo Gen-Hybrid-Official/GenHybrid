@@ -89,12 +89,7 @@ function Perfil() {
             </div>
           ) : (
             // Sin test no hay cromo propio: la foto se pone al ver el resultado
-            <>
-              <p className="a-lead">Tu cromo se abre al hacer el test de Origen. Entonces le pones tu foto.</p>
-              <Link href="/app/origen" className="a-btn" style={{ marginTop: 14 }}>
-                Hacer el test de Origen <Icon n="flecha" size={18} />
-              </Link>
-            </>
+            <p className="a-lead">Tu cromo se abre al hacer el test de Origen. Entonces le pones tu foto.</p>
           )}
           <p className="a-note" role="status">
             {msg}

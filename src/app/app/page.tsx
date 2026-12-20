@@ -100,8 +100,8 @@ function Inicio() {
             </div>
             <div className="choose">
               <p className="a-lead a-lead-2">
-                <span>En solo 2 minutos rellena el test</span>
-                <span>y descubre tu gen dominante y qué carrera encaja contigo.</span>
+                <span>En solo 2 minutos rellena el test.</span>
+                <span>Descubre tu gen dominante y qué carrera encaja contigo.</span>
               </p>
               <LinkTest className="a-btn">
                 Descubre tu gen <Icon n="flecha" size={18} />
