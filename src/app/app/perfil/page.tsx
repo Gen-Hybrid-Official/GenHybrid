@@ -61,9 +61,21 @@ function Perfil() {
       )}
       <div className="a-two side">
         <section className="a-sec a-stick" style={{ marginTop: 8 }} aria-label="Tu cromo">
-          <div className="a-perfil-cromo">
-            <CromoUser gen={gen} niveles={niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado} etiqueta={forjado ? undefined : r ? "Gen dominante" : "Sin test aún"} />
-          </div>
+          {r ? (
+            <div className="a-perfil-cromo">
+              <CromoUser gen={gen} niveles={niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado} etiqueta={forjado ? undefined : "Gen dominante"} />
+            </div>
+          ) : (
+            // Sin test, el cromo está cerrado y borroso, como al hacer el test sin cuenta
+            <div className="a-perfil-cromo a-cerrado" style={genStyle(gen)}>
+              <div aria-hidden="true">
+                <CromoUser gen={gen} niveles={null} />
+              </div>
+              <span className="a-cerrado-k">
+                <Icon n="candado" size={26} />
+              </span>
+            </div>
+          )}
           {r ? (
             <div className="a-row">
               <label className="a-file">
@@ -77,7 +89,12 @@ function Perfil() {
             </div>
           ) : (
             // Sin test no hay cromo propio: la foto se pone al ver el resultado
-            <p className="a-note">Tu foto se pone en el cromo al acabar el test de Origen.</p>
+            <>
+              <p className="a-lead">Tu cromo se abre al hacer el test de Origen. Entonces le pones tu foto.</p>
+              <Link href="/app/origen" className="a-btn" style={{ marginTop: 14 }}>
+                Hacer el test de Origen <Icon n="flecha" size={18} />
+              </Link>
+            </>
           )}
           <p className="a-note" role="status">
             {msg}
