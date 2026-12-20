@@ -712,6 +712,11 @@ main.a-main section.a-head:not(.hero) {
   margin-inline: auto;
   animation: a-stamp 0.7s var(--ease) both;
 }
+.a-res-cromo {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+}
 .a-res .a-h1 {
   color: var(--k);
 }
@@ -2491,6 +2496,10 @@ select.a-input {
   background: var(--lime);
   color: var(--bg);
   position: relative;
+}
+.a-file.a-btn.ghost {
+  background: var(--surface);
+  color: var(--ink);
 }
 /* Instalar la app (PWA) */
 .a-instalar {

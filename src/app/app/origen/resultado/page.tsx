@@ -163,7 +163,13 @@ function Resultado() {
   return (
     <>
       <section className="a-res a-head" style={genStyle(r.dominante)} aria-labelledby="h-res">
-        <CromoUser gen={r.dominante} niveles={r.niveles} foto={s.perfil.foto} alias={s.perfil.alias} genH={p.papel || p.genH} etiqueta={p.papel ? "Cuatro genes" : undefined} vivo />
+        <div className="a-res-cromo">
+          <CromoUser gen={r.dominante} niveles={r.niveles} foto={s.perfil.foto} alias={s.perfil.alias} genH={p.papel || p.genH} etiqueta={p.papel ? "Cuatro genes" : undefined} vivo />
+          {/* Justo bajo el cromo: es el momento de compartirlo */}
+          <button type="button" className="a-btn" onClick={() => setShare(true)}>
+            <Icon n="compartir" size={18} /> Compartir mi cromo
+          </button>
+        </div>
         <div>
           <p className="mono a-kick">{p.papel ? "Tu resultado" : "Tu gen dominante"}</p>
           <h1 id="h-res" className="a-h1">
@@ -175,8 +181,13 @@ function Resultado() {
               <>Eres {g.nombre}</>
             )}
           </h1>
-          <p className="mono rol">{info.rol}</p>
-          <p className="a-lead">{info.desc}</p>
+          {/* Con los cuatro genes encendidos no hay un gen que describir: el «dominante» sería solo el desempate */}
+          {!esGenH(r.niveles) && (
+            <>
+              <p className="mono rol">{info.rol}</p>
+              <p className="a-lead">{info.desc}</p>
+            </>
+          )}
           {esGenH(r.niveles) ? (
             <p className="a-lead">
               Los cuatro genes encendidos. Ahora toca <em>demostrarlo</em> en La Forja: {FGOAL} retos antes de Reyes.
@@ -195,9 +206,6 @@ function Resultado() {
             <Link href="/app/forja" className={`a-btn ${s.intro !== null ? "ghost" : ""}`} onClick={() => acciones.entrarForja()}>
               {p.total ? `La Forja · ${p.estado}` : "Empezar La Forja"} <Icon n="flecha" size={18} />
             </Link>
-            <button type="button" className="a-btn ghost" onClick={() => setShare(true)}>
-              <Icon n="compartir" size={18} /> Compartir mi gen
-            </button>
           </div>
         </div>
       </section>
