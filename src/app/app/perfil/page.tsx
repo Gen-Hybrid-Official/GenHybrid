@@ -14,6 +14,7 @@ import { FGOAL, FOTO_EJEMPLO, RACES, RECIBIDAS } from "@/lib/app/data";
 import { progreso } from "@/lib/app/logic";
 import { acciones, useApp, type Perfil as PerfilT } from "@/lib/app/store";
 import { reducir } from "@/lib/app/foto";
+import { Avisos } from "@/components/app/Avisos";
 
 const MODOS: NonNullable<PerfilT["modalidad"]>[] = ["Individual", "Parejas", "Relevos"];
 
@@ -224,6 +225,8 @@ function Perfil() {
               <p className="a-note">Por ahora tu perfil, tu test y tus entrenos viven en este navegador. Muy pronto, en tu cuenta.</p>
             </form>
           </section>
+
+          {email && <Avisos />}
 
           <section className="a-sec">
             <Link href="/app/proximamente" className="a-btn ghost full">

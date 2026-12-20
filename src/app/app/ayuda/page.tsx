@@ -24,6 +24,10 @@ const FAQ: [string, React.ReactNode][] = [
     "El reto de Navidad: del 21 de diciembre al 6 de enero, 10 retos para encender tus cuatro genes. Te tocan más retos del gen que más lo necesita, y uno de tu gen dominante para lucirte.",
   ],
   [
+    "¿Me podéis avisar de mi reto diario?",
+    "Sí. En tu perfil, pulsa Activar avisos: te llega uno al día, a las 19:00, solo mientras dure La Forja. En iPhone hace falta tener la app instalada en la pantalla de inicio. Los quitas cuando quieras desde el mismo sitio.",
+  ],
+  [
     "¿De dónde salen las fechas de las carreras?",
     "De las webs oficiales de cada organizador. En cada carrera tienes el enlace a su web para inscribirte.",
   ],

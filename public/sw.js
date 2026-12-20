@@ -5,7 +5,7 @@ self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", () => {});
 
-// Push: el servidor manda { title, body, url }. Aún no se envía ninguna (falta guardar suscripciones y las claves VAPID).
+// Push: el servidor (/api/push/forja) manda { title, body, url }.
 self.addEventListener("push", (e) => {
   let d = {};
   try {

@@ -54,6 +54,7 @@ const P = {
     </>
   ),
   voto: <path d="M12 4v16M4 12h16" />,
+  campana: <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" />,
   rayo: <path d="M13 3 5.5 13.5H12L11 21l7.5-10.5H12z" />,
   usuarios: (
     <>

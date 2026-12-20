@@ -2563,3 +2563,32 @@ main.a-main section.a-instalar {
   grid-column: 1 / -1;
   margin: -16px 0 0;
 }
+
+/* Avisos de La Forja (push) */
+.a-avisos {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border-radius: var(--r);
+  background: var(--surface);
+}
+.a-avisos .a-h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.a-avisos .a-h3 .a-icon {
+  color: var(--lime);
+}
+.a-avisos .a-note {
+  margin-top: 8px;
+}
+.a-avisos .a-link {
+  justify-self: start;
+}
+@media (min-width: 900px) {
+  .a-avisos {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}
