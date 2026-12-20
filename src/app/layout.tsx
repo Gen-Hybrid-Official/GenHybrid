@@ -31,6 +31,8 @@ export const metadata: Metadata = {
   title: "Gen Hybrid · La app que te acompaña a tu siguiente carrera híbrida",
   description:
     "Descubre tu gen dominante, enciende los cuatro en La Forja y llega preparado a tu carrera híbrida. Lanzamiento el domingo 20 de diciembre a las 16:00, acceso gratis.",
+  // Instalada en la pantalla de inicio del iPhone: pantalla completa, con su nombre y barra de estado negra
+  appleWebApp: { capable: true, title: "Gen Hybrid", statusBarStyle: "black" },
 };
 
 export const viewport: Viewport = {

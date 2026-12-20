@@ -48,6 +48,18 @@ function Proximamente() {
             </article>
           );
         })}
+        <article className="a-card a-feat">
+          <h2 className="a-h2" style={{ marginTop: 0 }}>
+            Tu <em>idea</em>
+          </h2>
+          <p className="a-lead">¿Echas algo en falta? Cuéntanos qué te gustaría y construimos la app a tu medida.</p>
+          <div className="vote">
+            <span className="dim">Te leemos todo</span>
+            <a className="a-btn ghost" href="mailto:genhybrid.official@gmail.com?subject=Idea%20para%20Gen%20Hybrid">
+              Enviar mi idea
+            </a>
+          </div>
+        </article>
       </div>
       <Ejemplo>Contadores de ejemplo</Ejemplo>
     </>

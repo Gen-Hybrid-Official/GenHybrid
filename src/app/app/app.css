@@ -1298,6 +1298,9 @@ select.a-input {
   gap: 10px;
   margin-top: 18px;
 }
+.a-feat .vote > span {
+  white-space: nowrap;
+}
 .a-feat .vote b {
   font-weight: 800;
   font-stretch: 125%;
@@ -1598,6 +1601,11 @@ select.a-input {
 .a-land .a-lead {
   margin: 0;
 }
+/* Frase de entrada en dos partes: primero los 2 minutos y debajo lo que descubres, sin que «contigo» se quede solo */
+.a-lead-2 span {
+  display: block;
+  text-wrap: balance;
+}
 @media (min-width: 900px) {
   .a-land.hero {
     height: calc(100svh - 72px);
@@ -1618,7 +1626,7 @@ select.a-input {
   }
   .a-land .choose {
     gap: 24px;
-    max-width: 440px;
+    max-width: 640px;
     align-items: flex-start;
   }
 }
@@ -2364,5 +2372,223 @@ select.a-input {
   .a-bloque.segunda,
   .a-analiza p {
     animation: none;
+  }
+}
+
+/* ---------- Fase 2 del repaso (19-20 dic) ---------- */
+/* Texto en dos líneas: cada frase en la suya, sin cortar una a medias */
+.a-2l {
+  display: block;
+  text-wrap: balance;
+}
+.a-ok {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--lime);
+}
+.a-ok .a-icon {
+  flex: none;
+}
+/* Tiempo de carrera como se muestra en los resultados: 01:08 */
+.a-crono {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: var(--r);
+  background: var(--surface);
+}
+.a-crono label {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.a-crono select {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 10px;
+  background: var(--input);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 8px 10px;
+  text-align: center;
+  text-align-last: center;
+  cursor: pointer;
+}
+.a-crono select:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+.a-crono .sep {
+  font-family: var(--mono);
+  font-size: 34px;
+  font-weight: 600;
+  color: var(--muted);
+  padding-bottom: 18px;
+}
+.a-crono small {
+  font-size: 11px;
+  color: var(--dim);
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+/* Paso de la foto antes de ver el cromo */
+.a-fotopaso {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+}
+.a-fotopaso .a-cromo-hueco {
+  width: min(260px, 70vw);
+  aspect-ratio: 4 / 5;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--k, var(--lime)) 14%, var(--surface));
+  color: var(--k, var(--lime));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--k, var(--lime)) 50%, transparent);
+}
+@media (min-width: 900px) {
+  /* En ordenador, Atrás y Siguiente/Saltar justo debajo de las preguntas y juntos */
+  .a-quiz {
+    min-height: 0;
+  }
+  .a-quiz-foot {
+    margin-top: 28px;
+  }
+  .a-quiz-foot .a-row > .a-btn {
+    flex: 0 0 auto;
+  }
+}
+.a-file.a-btn {
+  background: var(--lime);
+  color: var(--bg);
+  position: relative;
+}
+/* Instalar la app (PWA) */
+.a-instalar {
+  display: grid;
+  gap: 16px;
+  padding: 24px 20px;
+  border-radius: var(--r);
+  background: var(--surface);
+}
+.a-instalar .a-lead {
+  margin-top: 8px;
+}
+.a-pasos {
+  list-style: decimal;
+  margin: 12px 0 0;
+  padding-left: 1.2em;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.a-pasos b {
+  color: var(--ink);
+}
+.a-pasos .a-icon {
+  vertical-align: -3px;
+}
+@media (min-width: 900px) {
+  .a-instalar {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    grid-column: 1 / -1;
+  }
+}
+main.a-main section.a-instalar {
+  padding: 24px 20px;
+}
+@media (min-width: 900px) {
+  main.a-main section.a-instalar {
+    padding: 36px 40px;
+  }
+}
+/* Preguntas frecuentes */
+.a-faq {
+  display: grid;
+  gap: 8px;
+  max-width: 760px;
+  margin-top: 12px;
+}
+.a-faq-q {
+  border-radius: 14px;
+  background: var(--surface);
+}
+.a-faq-q summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 18px;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  list-style: none;
+}
+.a-faq-q summary::-webkit-details-marker {
+  display: none;
+}
+.a-faq-q summary .a-icon {
+  flex: none;
+  color: var(--lime);
+  transform: rotate(90deg);
+  transition: transform 0.2s;
+}
+.a-faq-q[open] summary .a-icon {
+  transform: rotate(-90deg);
+}
+.a-faq-q .a-lead {
+  margin: 0;
+  padding: 0 18px 18px;
+  font-size: 15px;
+}
+.a-inline {
+  color: var(--lime);
+}
+.a-ayuda-link {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+.a-home > .a-ayuda-link {
+  grid-column: 1 / -1;
+  margin: -16px 0 0;
+}
+
+/* Avisos de La Forja (push) */
+.a-avisos {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border-radius: var(--r);
+  background: var(--surface);
+}
+.a-avisos .a-h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.a-avisos .a-h3 .a-icon {
+  color: var(--lime);
+}
+.a-avisos .a-note {
+  margin-top: 8px;
+}
+.a-avisos .a-link {
+  justify-self: start;
+}
+@media (min-width: 900px) {
+  .a-avisos {
+    grid-template-columns: 1fr auto;
+    align-items: center;
   }
 }

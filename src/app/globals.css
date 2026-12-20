@@ -611,6 +611,46 @@ main,
     animation: none;
   }
 }
+/* Flechas del carrusel: solo en ordenador, pequeñas y centradas bajo la línea de carga */
+.cyl-nav {
+  position: absolute;
+  z-index: 3;
+  display: none;
+  gap: 8px;
+  transform: translateX(-50%);
+}
+.cyl-nav button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--surface, #1c1e20);
+  color: var(--ink, #f5f5f2);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.cyl-nav button:hover {
+  background: var(--lime, #c8f03c);
+  color: #0a0a0a;
+}
+.cyl-nav button:focus-visible {
+  outline: 2px solid var(--lime, #c8f03c);
+  outline-offset: 2px;
+}
+.cyl-nav svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (min-width: 900px) {
+  .cyl-nav {
+    display: flex;
+  }
+}
 .stage:focus-visible {
   outline: 2px solid var(--lime);
   outline-offset: -4px;

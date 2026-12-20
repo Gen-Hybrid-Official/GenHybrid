@@ -67,6 +67,8 @@ export type AppState = {
   intro: number | null;
   /** Solo demo: ver La Forja como si fuera el día N */
   diaSimulado: number | null;
+  /** Acaba de salir su gen y no tiene foto: se la pedimos antes de enseñar el cromo */
+  pedirFoto?: boolean;
 };
 
 export const INITIAL: AppState = {
@@ -172,7 +174,7 @@ export function cambiarCuenta(id: string | null, email = "") {
     const r = leerPendiente() ?? mia?.r;
     if (r) {
       // Cuenta recién confirmada: la bienvenida sigue después de ver el cromo
-      state = { ...state, resultado: r, intro: mia && !state.resultado ? INTRO_TRAS_TEST : state.intro };
+      state = { ...state, resultado: r, intro: mia && !state.resultado ? INTRO_TRAS_TEST : state.intro, pedirFoto: !state.perfil.foto };
       repo.save(id, state);
     }
     pendiente = null;
@@ -233,13 +235,17 @@ export const acciones = {
       listeners.forEach((l) => l());
       return;
     }
-    set((s) => ({ ...s, resultado: r }));
+    set((s) => ({ ...s, resultado: r, pedirFoto: !s.perfil.foto }));
+  },
+  /** Decide seguir sin foto (o ya la ha puesto): enseñamos el cromo. */
+  fotoPedida() {
+    set((s) => ({ ...s, pedirFoto: false }));
   },
   borrarResultado() {
     set((s) => ({ ...s, resultado: null }));
   },
   guardarPerfil(p: Partial<Perfil>) {
-    set((s) => ({ ...s, perfil: { ...s.perfil, ...p } }));
+    set((s) => ({ ...s, perfil: { ...s.perfil, ...p }, pedirFoto: p.foto ? false : s.pedirFoto }));
   },
   /** Pulsar el mismo estado lo quita. */
   marcarCarrera(id: string, e: EstadoCarrera) {

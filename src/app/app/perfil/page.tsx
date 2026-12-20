@@ -13,27 +13,10 @@ import { salir, useSesion } from "@/lib/app/auth";
 import { FGOAL, FOTO_EJEMPLO, RACES, RECIBIDAS } from "@/lib/app/data";
 import { progreso } from "@/lib/app/logic";
 import { acciones, useApp, type Perfil as PerfilT } from "@/lib/app/store";
+import { reducir } from "@/lib/app/foto";
+import { Avisos } from "@/components/app/Avisos";
 
 const MODOS: NonNullable<PerfilT["modalidad"]>[] = ["Individual", "Parejas", "Relevos"];
-
-/** Reduce la foto a 720 px de ancho como mucho para que quepa en localStorage. */
-function reducir(file: File): Promise<string> {
-  return new Promise((ok, ko) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      const k = Math.min(1, 720 / img.width);
-      const c = document.createElement("canvas");
-      c.width = Math.round(img.width * k);
-      c.height = Math.round(img.height * k);
-      c.getContext("2d")?.drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      ok(c.toDataURL("image/jpeg", 0.8));
-    };
-    img.onerror = ko;
-    img.src = url;
-  });
-}
 
 function Perfil() {
   const s = useApp();
@@ -79,19 +62,36 @@ function Perfil() {
       )}
       <div className="a-two side">
         <section className="a-sec a-stick" style={{ marginTop: 8 }} aria-label="Tu cromo">
-          <div className="a-perfil-cromo">
-            <CromoUser gen={gen} niveles={niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado} etiqueta={forjado ? undefined : r ? "Gen dominante" : "Sin test aún"} />
-          </div>
-          <div className="a-row">
-            <label className="a-file">
-              <Icon n="camara" size={18} />
-              {p.foto ? "Cambiar foto" : "Poner mi foto"}
-              <input type="file" accept="image/*" onChange={onFoto} />
-            </label>
-            <button type="button" className="a-btn" onClick={() => setShare(true)}>
-              <Icon n="compartir" size={18} /> Compartir mi cromo
-            </button>
-          </div>
+          {r ? (
+            <div className="a-perfil-cromo">
+              <CromoUser gen={gen} niveles={niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado} etiqueta={forjado ? undefined : "Gen dominante"} />
+            </div>
+          ) : (
+            // Sin test, el cromo está cerrado y borroso, como al hacer el test sin cuenta
+            <div className="a-perfil-cromo a-cerrado" style={genStyle(gen)}>
+              <div aria-hidden="true">
+                <CromoUser gen={gen} niveles={null} />
+              </div>
+              <span className="a-cerrado-k">
+                <Icon n="candado" size={26} />
+              </span>
+            </div>
+          )}
+          {r ? (
+            <div className="a-row">
+              <label className="a-file">
+                <Icon n="camara" size={18} />
+                {p.foto ? "Cambiar foto" : "Poner mi foto"}
+                <input type="file" accept="image/*" onChange={onFoto} />
+              </label>
+              <button type="button" className="a-btn" onClick={() => setShare(true)}>
+                <Icon n="compartir" size={18} /> Compartir mi cromo
+              </button>
+            </div>
+          ) : (
+            // Sin test no hay cromo propio: la foto se pone al ver el resultado
+            <p className="a-lead">Tu cromo se abre al hacer el test de Origen. Entonces le pones tu foto.</p>
+          )}
           <p className="a-note" role="status">
             {msg}
           </p>
@@ -170,7 +170,14 @@ function Perfil() {
                       </div>
                     </div>
                     {st ? (
-                      <Pill tone={st === "ok" ? "lima" : undefined}>{st === "ok" ? "Aceptada: ya veis vuestro contacto" : "Rechazada"}</Pill>
+                      <div>
+                        <Pill tone={st === "ok" ? "lima" : undefined}>{st === "ok" ? "Aceptada: ya veis vuestro Instagram" : "Rechazada"}</Pill>
+                        {st === "ok" && !p.instagram && (
+                          <p className="a-note" style={{ margin: "8px 0 0" }}>
+                            Añade tu Instagram abajo para que pueda escribirte.
+                          </p>
+                        )}
+                      </div>
                     ) : (
                       <div className="a-row" style={{ marginTop: 0 }}>
                         <button type="button" className="a-btn ghost" onClick={() => acciones.responder(q.id, "no")}>
@@ -209,7 +216,7 @@ function Perfil() {
               </label>
               <label className="a-field">
                 <span>Instagram</span>
-                <input className="a-input" value={ig} onChange={(e) => setIg(e.target.value)} placeholder="@tuusuario (solo si los dos aceptáis)" />
+                <input className="a-input" value={ig} onChange={(e) => setIg(e.target.value)} placeholder="@tuusuario (solo lo ve quien aceptes)" />
               </label>
               <label className="a-field">
                 <span>Modalidad preferida</span>
@@ -226,6 +233,8 @@ function Perfil() {
             </form>
           </section>
 
+          {email && <Avisos />}
+
           <section className="a-sec">
             <Link href="/app/proximamente" className="a-btn ghost full">
               <Icon n="rayo" size={18} /> Votar lo próximo
@@ -236,6 +245,9 @@ function Perfil() {
                 Cerrar sesión
               </button>
             </div>
+            <Link href="/app/ayuda" className="a-link">
+              Preguntas frecuentes e instalar la app
+            </Link>
           </section>
         </div>
       </div>

@@ -71,7 +71,7 @@ function Batalla() {
           Todas las <em>batallas</em>
         </h2>
         <p className="a-lead" style={{ marginTop: 0, marginBottom: 16 }}>
-          HYROX, DEKA y HYATLON en un solo calendario.
+          HYROX, HYATLON, DEKA y ATHX en un solo calendario.
         </p>
         <Chips label="Filtrar por marca" options={["Todas", ...MARCAS] as const} value={marca} onChange={setMarca} />
         <label className="a-field" style={{ maxWidth: 360 }}>

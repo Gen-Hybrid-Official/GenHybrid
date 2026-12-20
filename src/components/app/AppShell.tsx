@@ -1,5 +1,6 @@
 "use client";
 
+import { RegistrarSW } from "./Instalar";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
@@ -113,6 +114,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Tabs className="a-tabs" label="Navegación inferior" />
       </Suspense>
       <CuentaSheet />
+      <RegistrarSW />
     </div>
   );
 }

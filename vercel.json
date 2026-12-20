@@ -1,0 +1,3 @@
+{
+  "crons": [{ "path": "/api/push/forja", "schedule": "0 18 * * *" }]
+}

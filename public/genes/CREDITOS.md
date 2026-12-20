@@ -15,5 +15,8 @@ Unsplash (licencia Unsplash, uso gratuito), enlazadas desde images.unsplash.com:
 ## Fotos de la webapp (`src/components/app/FotoStock.tsx`)
 
 Unsplash (licencia Unsplash, uso gratuito), enlazadas desde images.unsplash.com:
-- La Forja (Inicio): https://images.unsplash.com/photo-1741478551868-a17b1644228d
 - Batalla: https://images.unsplash.com/photo-1780398488343-938f2708b105
+
+## Foto propia
+
+- `public/fotos/forja.jpg` (La Forja: inicio, registro y bienvenida): foto aportada por el equipo de Gen Hybrid.

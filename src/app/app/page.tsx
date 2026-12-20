@@ -9,6 +9,7 @@ import { LinkCuenta, LinkTest } from "@/components/app/Cuenta";
 import { FotoStock } from "@/components/app/FotoStock";
 import { GenLeyenda, GenRing } from "@/components/app/GenRing";
 import { Icon } from "@/components/app/Icon";
+import { Instalar } from "@/components/app/Instalar";
 import { RaceRow, genStyle } from "@/components/app/ui";
 import { FGOAL, RACES } from "@/lib/app/data";
 import { diasHasta, forjaAhora, hoy, progreso } from "@/lib/app/logic";
@@ -86,7 +87,7 @@ function Inicio() {
         </section>
       ) : (
         <section className="hero a-land" aria-labelledby="h-inicio">
-          <HeroCylinder />
+          <HeroCylinder flechas />
           <div className="hero-grid">
             <div className="hero-top">
               <h1 id="h-inicio">
@@ -99,7 +100,10 @@ function Inicio() {
               </h1>
             </div>
             <div className="choose">
-              <p className="a-lead">En 2 minutos descubre tu gen dominante y qué carrera encaja contigo.</p>
+              <p className="a-lead a-lead-2">
+                <span>En solo 2 minutos rellena el test.</span>
+                <span>Descubre tu gen dominante y qué carrera encaja contigo.</span>
+              </p>
               <LinkTest className="a-btn">
                 Descubre tu gen <Icon n="flecha" size={18} />
               </LinkTest>
@@ -165,9 +169,9 @@ function Inicio() {
           <ol className="a-steps">
             {(
               [
-                ["origen", "Origen", "2 minutos. Sale tu gen dominante y cómo están los otros tres."],
-                ["forja", "La Forja", "Del 21 de diciembre a Reyes: 10 retos para encender los cuatro genes."],
-                ["batalla", "Batalla", "HYROX, DEKA y HYATLON en un calendario, con gente que va a tu misma prueba."],
+                ["origen", "Origen", "Test de 2 minutos. Sale tu gen dominante y cómo están los otros tres."],
+                ["forja", "La Forja", "Del 21 de diciembre al 6 de enero. 10 retos para encender los cuatro genes."],
+                ["batalla", "Batalla", "HYROX, HYATLON, DEKA y ATHX en un calendario, con gente que va a tu misma prueba."],
               ] as const
             ).map(([i, t, d]) => (
               <li key={t} className="a-step">
@@ -188,12 +192,20 @@ function Inicio() {
             <h2 id="h-voto" className="a-h2">
               Tú decides <em>lo próximo</em>
             </h2>
-            <p className="a-lead">Pasaporte de carreras, plan con Strava, ligas por ciudad… Vota lo que quieres que construyamos.</p>
+            <p className="a-lead">Pasaporte de carreras. Plan de entrenamiento con IA y Strava. Tu cromo en un parche. O sugerencias para construir la app a tu medida.</p>
           </div>
-          <Link href="/app/proximamente" className="a-btn ink">
+          <Link href="/app/proximamente" className="a-btn">
             Votar lo próximo
           </Link>
         </section>
+
+        <Instalar />
+
+        <p className="a-ayuda-link">
+          <Link href="/app/ayuda" className="a-link">
+            ¿Dudas? Preguntas frecuentes y cómo instalar la app
+          </Link>
+        </p>
       </div>
     </>
   );

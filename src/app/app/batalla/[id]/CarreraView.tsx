@@ -90,14 +90,16 @@ export function CarreraView({ id }: { id: string }) {
           {r.nombre}
         </h1>
         <p className="a-lead">
-          <Icon n="pin" size={16} /> {r.ciudad} · {r.fechas}
+          <Icon n="pin" size={16} /> {r.lugar ? `${r.lugar}, ${r.ciudad}` : r.ciudad} · {r.fechas}
         </p>
         <div className="a-row" style={{ gap: 6 }}>
           <Pill tone="lima">Faltan {d} días</Pill>
           {r.aviso && <Pill tone="aviso">{r.aviso}</Pill>}
           {r.provisional && <Pill tone="aviso">Fecha provisional</Pill>}
-          <Pill>Web oficial: enlace por verificar</Pill>
         </div>
+        <a href={r.web} className="a-link" target="_blank" rel="noopener noreferrer" style={{ marginTop: 14 }}>
+          Web oficial e inscripción <Icon n="flecha" size={18} />
+        </a>
       </section>
 
       <div className="a-two">
@@ -119,6 +121,12 @@ export function CarreraView({ id }: { id: string }) {
                 </button>
               ))}
             </div>
+            {st && (
+              <p className="a-note a-ok" role="status">
+                <Icon n="check" size={16} /> Guardado.{" "}
+                {st === "voy" ? "La verás en Inicio con su cuenta atrás y en tu perfil." : "La verás en tu perfil."} Púlsalo otra vez para quitarlo.
+              </p>
+            )}
             {st === "dudas" && (
               <div className="a-card band" style={{ marginTop: 12 }}>
                 <p className="a-h3" style={{ marginBottom: 12 }}>
@@ -144,7 +152,8 @@ export function CarreraView({ id }: { id: string }) {
             La <em>sala</em>
           </h2>
           <p className="a-lead" style={{ marginTop: 0, marginBottom: 14 }}>
-            Quién va, desde dónde y qué busca. El contacto se abre solo si los dos aceptáis.
+            <span className="a-2l">Quién va, desde dónde y qué busca.</span>
+            <span className="a-2l">El contacto se abre solo si los dos aceptáis.</span>
           </p>
           {fuera ? (
             <SalaCerrada />

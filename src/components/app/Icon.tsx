@@ -7,7 +7,15 @@ const P = {
       <circle cx="12" cy="12" r="2.6" />
     </>
   ),
-  forja: <path d="M12 3c.8 3.2 5 5.4 5 10.2A5 5 0 0 1 7 13.2c0-2.4 1.3-3.9 2.4-4.9.2 1.6.9 2.7 2 3.1.3-2.9-.2-5.6.6-8.4z" />,
+  // Martillo inclinado (elegido por Sergio y Sofía): la llama se confundía con el gen Fuego
+  forja: (
+    <g transform="rotate(-40 12 12) translate(1.2 1.2) scale(.9)">
+      <path d="M4.5 3h15L21 4.5v5L19.5 11h-15L3 9.5v-5z" />
+      <path d="M8.5 3v8M15.5 3v8" />
+      <path d="M10.8 11v8.2M13.2 11v8.2" />
+      <path d="M10 19.2h4l-.5 1.8h-3z" />
+    </g>
+  ),
   batalla: <path d="M5.5 21V4M5.5 4.5h11.5l-2.2 4 2.2 4H5.5" />,
   perfil: (
     <>
@@ -46,6 +54,7 @@ const P = {
     </>
   ),
   voto: <path d="M12 4v16M4 12h16" />,
+  campana: <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" />,
   rayo: <path d="M13 3 5.5 13.5H12L11 21l7.5-10.5H12z" />,
   usuarios: (
     <>
