@@ -18,8 +18,9 @@ function soporte(): Soporte {
   const nav = navigator as Navigator & { standalone?: boolean };
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const instalada = window.matchMedia("(display-mode: standalone)").matches || !!nav.standalone;
+  if (!CLAVE) return "no"; // sin claves en Vercel no se enseña nada
   if (ios && !instalada) return "ios-sin-instalar";
-  return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && CLAVE ? "si" : "no";
+  return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window ? "si" : "no";
 }
 
 function aBytes(base64: string) {
