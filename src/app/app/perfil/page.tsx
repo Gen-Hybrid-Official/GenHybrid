@@ -11,7 +11,7 @@ import { PosterCromo, ShareSheet, textoGen } from "@/components/app/Share";
 import { Ejemplo, GenBars, Pill, genStyle } from "@/components/app/ui";
 import { borrarCuenta, cambiarEmail, recuperar, salir, useSesion } from "@/lib/app/auth";
 import { DEMO, FGOAL, FOTO_EJEMPLO, RACES, RECIBIDAS, type GenKey } from "@/lib/app/data";
-import { esGenH, progreso } from "@/lib/app/logic";
+import { progreso } from "@/lib/app/logic";
 import { acciones, useApp, useCuenta, type Perfil as PerfilT } from "@/lib/app/store";
 import { useEstadoNube, useRecibidas } from "@/lib/app/nube";
 import { reducir } from "@/lib/app/foto";
@@ -120,7 +120,7 @@ function Perfil() {
         <section className="a-sec a-stick" style={{ marginTop: 8 }} aria-label="Tu cromo">
           {r ? (
             <div className="a-perfil-cromo">
-              <CromoUser gen={gen} niveles={niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado} etiqueta={forjado ? undefined : "Gen dominante"} vivo />
+              <CromoUser gen={gen} niveles={niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado || f.papel} etiqueta={forjado ? undefined : f.papel ? "Por demostrar" : "Gen dominante"} vivo />
             </div>
           ) : (
             // Sin test, el cromo está cerrado y borroso, como al hacer el test sin cuenta
@@ -133,9 +133,9 @@ function Perfil() {
               </span>
             </div>
           )}
-          {r && !forjado && esGenH(r.niveles) && (
+          {r && f.papel && (
             <p className="a-note">
-              Sobre el papel eres <em>Gen H</em>. Demuéstralo en <Link href="/app/forja">La Forja</Link> y este cromo pasará a Gen H.
+              Sobre el papel eres <em>Gen H</em>. Demuéstralo en <Link href="/app/forja">La Forja</Link>: al completar los retos tu cromo pasará a «Meta alcanzada».
             </p>
           )}
           {r ? (
@@ -416,9 +416,9 @@ function Perfil() {
       <ShareSheet
         open={share}
         onClose={() => setShare(false)}
-        texto={textoGen(gen, forjado)}
+        texto={textoGen(gen, forjado, f.papel)}
       >
-        <PosterCromo gen={gen} niveles={niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado} />
+        <PosterCromo gen={gen} niveles={niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado || f.papel} etiqueta={f.papel ? "Por demostrar" : undefined} />
       </ShareSheet>
     </>
   );

@@ -88,7 +88,8 @@ function fijarSvg(raiz: HTMLElement) {
 }
 
 /** Texto para compartir el gen: qué te ha salido, qué significa y la invitación al test. */
-export function textoGen(gen: GenKey, genH = false) {
+export function textoGen(gen: GenKey, genH = false, papel = false) {
+  if (papel) return "Sobre el papel soy Gen H en Gen Hybrid: los cuatro genes encendidos. Ahora toca demostrarlo en La Forja. ¿Te atreves? Haz el test en 2 minutos.";
   if (genH) return "Ya soy Gen H en Gen Hybrid: los cuatro genes encendidos en La Forja. ¿Te atreves? Empieza con el test de 2 minutos.";
   const g = GEN[gen];
   return `Me ha salido ${g.nombre} en Gen Hybrid. Lo mío: ${g.tag.toLowerCase()}. Naciste de un elemento. ¿Cuál es el tuyo? Haz el test en 2 minutos.`;
@@ -127,7 +128,7 @@ async function tenir(src: string, color: string): Promise<string> {
   return c.toDataURL("image/jpeg", 0.9);
 }
 
-export function PosterCromo({ gen, niveles, foto, fotoPos, ejemplo, alias, genH = false }: { gen: GenKey; niveles?: Niveles | null; foto?: string; fotoPos?: string; ejemplo?: boolean; alias?: string; genH?: boolean }) {
+export function PosterCromo({ gen, niveles, foto, fotoPos, ejemplo, alias, genH = false, etiqueta }: { gen: GenKey; niveles?: Niveles | null; foto?: string; fotoPos?: string; ejemplo?: boolean; alias?: string; genH?: boolean; etiqueta?: string }) {
   // El póster se maqueta siempre a 360 × 640 (así el cromo sale igual en la imagen) y en pantalla se escala a lo que quepa
   const caja = useRef<HTMLDivElement>(null);
   const [k, setK] = useState(0.75);
@@ -156,7 +157,7 @@ export function PosterCromo({ gen, niveles, foto, fotoPos, ejemplo, alias, genH 
           <span className="mono">Gen Hybrid</span>
         </div>
         <div className="a-poster-cromo">
-          <CromoUser gen={gen} niveles={niveles} foto={tenida ?? foto} fotoPos={fotoPos} ejemplo={ejemplo} alias={alias} genH={genH} brillo />
+          <CromoUser gen={gen} niveles={niveles} foto={tenida ?? foto} fotoPos={fotoPos} ejemplo={ejemplo} alias={alias} genH={genH} etiqueta={etiqueta} brillo />
         </div>
         <p className="a-poster-foot">
           Naciste de un elemento. <em>¿Cuál es el tuyo?</em>

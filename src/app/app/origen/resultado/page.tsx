@@ -30,11 +30,17 @@ function Cerrado({ r }: { r: Res }) {
         </span>
       </div>
       <div>
-        <p className="mono a-kick">Tu gen dominante</p>
+        <p className="mono a-kick">{esGenH(r.niveles) ? "Tu resultado" : "Tu gen dominante"}</p>
         <h1 id="h-res" className="a-h1">
-          Eres {g.nombre}
+          {esGenH(r.niveles) ? (
+            <>
+              Sobre el papel, <em>Gen H</em>
+            </>
+          ) : (
+            <>Eres {g.nombre}</>
+          )}
         </h1>
-        <p className="a-lead">{GEN_RESULT[r.dominante].desc}</p>
+        <p className="a-lead">{esGenH(r.niveles) ? "Los cuatro genes encendidos. Ahora toca demostrarlo en La Forja." : GEN_RESULT[r.dominante].desc}</p>
         <p className="a-lead">
           <b>Tu cromo ya está listo.</b> Crea tu cuenta gratis para abrirlo y compartirlo, con tus cuatro genes, tu plan en La Forja y tu
           carrera ideal. Si sales sin registrarte, tendrás que repetir el test.
@@ -124,17 +130,23 @@ function Resultado() {
   return (
     <>
       <section className="a-res a-head" style={genStyle(r.dominante)} aria-labelledby="h-res">
-        <CromoUser gen={r.dominante} niveles={r.niveles} foto={s.perfil.foto} alias={s.perfil.alias} vivo />
+        <CromoUser gen={r.dominante} niveles={r.niveles} foto={s.perfil.foto} alias={s.perfil.alias} genH={p.papel || p.genH} etiqueta={p.papel ? "Por demostrar" : undefined} vivo />
         <div>
-          <p className="mono a-kick">Tu gen dominante</p>
+          <p className="mono a-kick">{p.papel ? "Tu resultado" : "Tu gen dominante"}</p>
           <h1 id="h-res" className="a-h1">
-            Eres {g.nombre}
+            {p.papel ? (
+              <>
+                Sobre el papel, <em>Gen H</em>
+              </>
+            ) : (
+              <>Eres {g.nombre}</>
+            )}
           </h1>
           <p className="mono rol">{info.rol}</p>
           <p className="a-lead">{info.desc}</p>
           {esGenH(r.niveles) ? (
             <p className="a-lead">
-              Sobre el papel eres <em>Gen H</em>: los cuatro genes encendidos. Ahora demuéstralo en La Forja: {FGOAL} retos antes de Reyes y el cromo Gen H será tuyo.
+              Los cuatro genes encendidos. Ahora <em>demuéstralo</em> en La Forja: {FGOAL} retos antes de Reyes y tu cromo pasará de «Por demostrar» a «Meta alcanzada».
             </p>
           ) : (
             <p className="a-lead">
@@ -227,9 +239,9 @@ function Resultado() {
         </section>
       </div>
 
-      <ShareSheet open={share} onClose={() => setShare(false)} texto={textoGen(g.k)}>
+      <ShareSheet open={share} onClose={() => setShare(false)} texto={textoGen(g.k, p.genH, p.papel)}>
         {s.perfil.foto ? (
-          <PosterCromo gen={r.dominante} niveles={r.niveles} foto={s.perfil.foto} alias={s.perfil.alias} />
+          <PosterCromo gen={r.dominante} niveles={r.niveles} foto={s.perfil.foto} alias={s.perfil.alias} genH={p.papel || p.genH} etiqueta={p.papel ? "Por demostrar" : undefined} />
         ) : (
           <StoryGen gen={r.dominante} />
         )}

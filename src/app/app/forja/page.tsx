@@ -12,7 +12,7 @@ import { ShareSheet, StoryForja } from "@/components/app/Share";
 import { Ejemplo, genStyle } from "@/components/app/ui";
 import { FDAYS, FGOAL, FTEMPLE, GENH_N, RANKS, SPECIAL, type GenKey, type RangoKey } from "@/lib/app/data";
 import {
-  corta, dkey, enCien, esGenH, fdia, forjaAhora, hoy, mediaGenH, parseD, progreso, rango,
+  corta, dkey, enCien, fdia, forjaAhora, hoy, mediaGenH, parseD, progreso, rango,
 } from "@/lib/app/logic";
 import { acciones, useApp, type Entreno } from "@/lib/app/store";
 import { LogSheet } from "./LogSheet";
@@ -27,9 +27,7 @@ function Forja() {
   const f = forjaAhora(s.diaSimulado, hoy());
   const r = s.resultado;
   const p = progreso(r, s.entrenos);
-  const { total: k, estado, forjado, genH, niveles } = p;
-  // El test dio los cuatro genes encendidos, pero el Gen H aún hay que ganarlo
-  const papel = !!r && esGenH(r.niveles) && !forjado;
+  const { total: k, estado, forjado, genH, papel, niveles } = p;
   const rk = rango(k, f.idx);
   const R = RANKS[rk];
   const cur = fdia(f.idx);
@@ -82,15 +80,19 @@ function Forja() {
         </p>
       )}
 
-      <section className="a-hero" style={genStyle(genH ? "viento" : dom)} aria-labelledby="h-forja">
+      <section className="a-hero" style={genStyle(genH || papel ? "viento" : dom)} aria-labelledby="h-forja">
         <div className="a-forja-top">
-          {genH ? <HybridMark size={84} /> : <Badge k={dom} color={GEN[dom].texto} />}
+          {genH || papel ? <HybridMark size={84} /> : <Badge k={dom} color={GEN[dom].texto} />}
           <div>
             <p className="mono a-kick">La Forja · Reto de Reyes</p>
             <h1 id="h-forja" className="a-h1">
               {genH ? (
                 <>
                   Gen <em>H</em>
+                </>
+              ) : papel ? (
+                <>
+                  Gen H <em>en forja</em>
                 </>
               ) : (
                 <>
@@ -116,7 +118,7 @@ function Forja() {
         </div>
         {papel && (
           <p className="a-lead">
-            Sobre el papel eres <em>Gen H</em>. Ahora demuéstralo: completa los {FGOAL} retos y el cromo Gen H será tuyo.
+            Sobre el papel eres <em>Gen H</em>. Ahora demuéstralo: completa los {FGOAL} retos y tu cromo Gen H pasará de «Por demostrar» a «Meta alcanzada».
           </p>
         )}
         <p className="a-note">
