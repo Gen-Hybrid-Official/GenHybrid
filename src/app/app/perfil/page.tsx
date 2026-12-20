@@ -64,7 +64,7 @@ function Perfil() {
         <section className="a-sec a-stick" style={{ marginTop: 8 }} aria-label="Tu cromo">
           {r ? (
             <div className="a-perfil-cromo">
-              <CromoUser gen={gen} niveles={niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado} etiqueta={forjado ? undefined : "Gen dominante"} />
+              <CromoUser gen={gen} niveles={niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado} etiqueta={forjado ? undefined : "Gen dominante"} vivo />
             </div>
           ) : (
             // Sin test, el cromo está cerrado y borroso, como al hacer el test sin cuenta

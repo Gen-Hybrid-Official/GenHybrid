@@ -46,6 +46,7 @@ function Inicio() {
               ejemplo={!s.perfil.foto}
               alias={s.perfil.alias}
               genH={p.genH}
+              vivo
             />
             <GenRing niveles={p.niveles} />
           </div>

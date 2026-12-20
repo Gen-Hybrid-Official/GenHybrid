@@ -124,7 +124,7 @@ function Resultado() {
   return (
     <>
       <section className="a-res a-head" style={genStyle(r.dominante)} aria-labelledby="h-res">
-        <CromoUser gen={r.dominante} niveles={r.niveles} foto={s.perfil.foto} alias={s.perfil.alias} />
+        <CromoUser gen={r.dominante} niveles={r.niveles} foto={s.perfil.foto} alias={s.perfil.alias} vivo />
         <div>
           <p className="mono a-kick">Tu gen dominante</p>
           <h1 id="h-res" className="a-h1">
@@ -222,7 +222,13 @@ function Resultado() {
       </div>
 
       <ShareSheet open={share} onClose={() => setShare(false)} texto={textoGen(g.k)}>
-        <StoryGen gen={r.dominante} />
+        {s.perfil.foto ? (
+          <div className="a-perfil-cromo" style={{ width: "min(280px, 70vw)", margin: "0 auto" }}>
+            <CromoUser gen={r.dominante} niveles={r.niveles} foto={s.perfil.foto} alias={s.perfil.alias} />
+          </div>
+        ) : (
+          <StoryGen gen={r.dominante} />
+        )}
       </ShareSheet>
     </>
   );
