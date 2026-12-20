@@ -13,7 +13,7 @@ import { salir, useSesion } from "@/lib/app/auth";
 import { DEMO, FGOAL, FOTO_EJEMPLO, RACES, RECIBIDAS, type GenKey } from "@/lib/app/data";
 import { progreso } from "@/lib/app/logic";
 import { acciones, useApp, useCuenta, type Perfil as PerfilT } from "@/lib/app/store";
-import { useRecibidas } from "@/lib/app/nube";
+import { useEstadoNube, useRecibidas } from "@/lib/app/nube";
 import { reducir } from "@/lib/app/foto";
 import { Avisos } from "@/components/app/Avisos";
 
@@ -45,6 +45,8 @@ function Perfil() {
   const [ig, setIg] = useState(p.instagram ?? "");
   const [modo, setModo] = useState<PerfilT["modalidad"]>(p.modalidad ?? "Individual");
   const [msg, setMsg] = useState("");
+  const [guardado, setGuardado] = useState(false);
+  const nube = useEstadoNube();
   const [share, setShare] = useState(false);
 
   const f = progreso(r, s.entrenos);
@@ -67,7 +69,7 @@ function Perfil() {
 
   const guardar = () => {
     acciones.guardarPerfil({ alias: alias.trim(), ciudad: ciudad.trim(), instagram: ig.trim(), modalidad: modo });
-    setMsg("Perfil guardado en este navegador.");
+    setGuardado(true);
   };
 
   return (
@@ -265,7 +267,20 @@ function Perfil() {
               <button type="submit" className="a-btn full" style={{ marginTop: 20 }}>
                 Guardar
               </button>
-              <p className="a-note">Por ahora tu perfil, tu test y tus entrenos viven en este navegador. Muy pronto, en tu cuenta.</p>
+              {guardado && (
+                <p className={nube.estado === "error" ? "a-note" : "a-note a-ok"} role="status">
+                  {DEMO || nube.estado === "quieto" || nube.estado === "ok" ? (
+                    <>
+                      <Icon n="check" size={16} /> Perfil guardado en tu cuenta.
+                    </>
+                  ) : nube.estado === "subiendo" ? (
+                    "Guardando…"
+                  ) : (
+                    <>No hemos podido guardarlo en tu cuenta (queda en este navegador). Prueba otra vez en un momento. {nube.detalle && <span className="mono">({nube.detalle})</span>}</>
+                  )}
+                </p>
+              )}
+              <p className="a-note">Tu perfil, tu test y tus entrenos se guardan en tu cuenta: los verás en cualquier móvil.</p>
             </form>
           </section>
 

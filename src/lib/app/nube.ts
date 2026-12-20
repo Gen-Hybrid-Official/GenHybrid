@@ -9,7 +9,7 @@
  *   una solicitud aceptada contigo) y las carreras marcadas a `en_carrera`.
  * - Solicitudes: `solicitudes` entre dos personas de la misma sala. Responde solo quien la recibe.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import type { Busca, GenKey } from "./data";
@@ -42,8 +42,28 @@ let pendiente: { uid: string; s: AppState } | null = null;
 export function programar(uid: string, s: AppState) {
   if (!real(uid)) return;
   pendiente = { uid, s };
+  ponerEstado({ estado: "subiendo" });
   clearTimeout(timer);
   timer = setTimeout(vaciar, 800);
+}
+
+/* Estado de la última subida, para confirmar al guardar */
+export type EstadoNube = { estado: "quieto" | "subiendo" | "ok" | "error"; detalle?: string };
+let estadoNube: EstadoNube = { estado: "quieto" };
+const oyentes = new Set<() => void>();
+function ponerEstado(e: EstadoNube) {
+  estadoNube = e;
+  oyentes.forEach((l) => l());
+}
+export function useEstadoNube(): EstadoNube {
+  return useSyncExternalStore(
+    (l) => {
+      oyentes.add(l);
+      return () => oyentes.delete(l);
+    },
+    () => estadoNube,
+    () => estadoNube,
+  );
 }
 
 /** Sube ya lo que esté esperando y espera a que termine. */
@@ -51,7 +71,17 @@ export function vaciar(): Promise<void> {
   clearTimeout(timer);
   const p = pendiente;
   pendiente = null;
-  if (p) cola = cola.then(() => subir(p.uid, p.s)).catch(() => {});
+  if (p) {
+    ponerEstado({ estado: "subiendo" });
+    cola = cola
+      .then(() => subir(p.uid, p.s))
+      .then(() => ponerEstado({ estado: "ok" }))
+      .catch((e: unknown) => {
+        const m = e && typeof e === "object" && "message" in e ? String((e as { message: unknown }).message) : String(e);
+        console.error("[nube] No se ha podido guardar en Supabase:", e);
+        ponerEstado({ estado: "error", detalle: m });
+      });
+  }
   return cola;
 }
 
@@ -59,6 +89,7 @@ export function vaciar(): Promise<void> {
 export function olvidar() {
   clearTimeout(timer);
   pendiente = null;
+  ponerEstado({ estado: "quieto" });
   ultimoPerfil = ultimoContacto = ultimasCarreras = "";
 }
 
