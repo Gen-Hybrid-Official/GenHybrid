@@ -58,26 +58,45 @@ function Cerrado({ r }: { r: Res }) {
   );
 }
 
-/** Antes de enseñar el cromo por primera vez: pide la foto para que salga contigo y se pueda compartir. */
+/** Antes de enseñar el cromo por primera vez: pide el nombre y la foto para que salga contigo y se pueda compartir. */
 function PedirFoto({ r, alias: inicial }: { r: Res; alias?: string }) {
   const g = GEN[r.dominante];
   const [error, setError] = useState("");
   // El nombre sale en el cromo: se pide aquí porque al registrarse solo hay correo y contraseña
   const [alias, setAlias] = useState(inicial ?? "");
-  const nombre = () => (alias.trim() ? { alias: alias.trim() } : {});
+  // La foto se queda aquí hasta que también haya nombre: el cromo no se enseña antes
+  const [foto, setFoto] = useState<string>();
+  const nombre = alias.trim();
   const onFoto = async (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
+    e.target.value = "";
     if (!f) return;
     try {
-      acciones.guardarPerfil({ ...nombre(), foto: await reducir(f) });
+      setError("");
+      setFoto(await reducir(f));
     } catch {
       setError("No hemos podido leer esa foto. Prueba con otra.");
     }
   };
+  const verCromo = () => {
+    if (!nombre || !foto) return;
+    acciones.guardarPerfil({ alias: nombre, foto });
+  };
+  const sinFoto = () => {
+    if (!nombre) return;
+    acciones.guardarPerfil({ alias: nombre });
+    acciones.fotoPedida();
+  };
+  const falta = !nombre && !foto ? "Pon tu nombre y sube tu foto para ver tu cromo." : !nombre ? "Ahora pon tu nombre para ver tu cromo." : !foto ? "Ahora sube tu foto para ver tu cromo." : "¡Listo! Ya puedes ver tu cromo.";
   return (
     <section className="a-res a-head a-fotopaso" style={genStyle(r.dominante)} aria-labelledby="h-foto">
-      <div className="a-cromo-hueco" aria-hidden="true">
-        <Icon n="camara" size={44} />
+      <div className={`a-cromo-hueco ${foto ? "con-foto" : ""}`} aria-hidden="true">
+        {foto ? (
+          // eslint-disable-next-line @next/next/no-img-element -- vista previa local (data URL) de la foto elegida
+          <img src={foto} alt="" />
+        ) : (
+          <Icon n="camara" size={44} />
+        )}
       </div>
       <div>
         <p className="mono a-kick">Tu cromo de {esGenH(r.niveles) ? "Gen H" : g.nombre} está listo</p>
@@ -87,23 +106,27 @@ function PedirFoto({ r, alias: inicial }: { r: Res; alias?: string }) {
         <p className="a-lead">Tu nombre y una foto tuya entrenando: tu cromo sale contigo, listo para compartir.</p>
         <label className="a-field">
           <span>Nombre de tu cromo</span>
-          <input className="a-input" value={alias} onChange={(e) => setAlias(e.target.value)} onBlur={() => alias.trim() && acciones.guardarPerfil(nombre())} placeholder="Tu nombre o apodo" maxLength={24} autoComplete="nickname" />
+          <input className="a-input" value={alias} onChange={(e) => setAlias(e.target.value)} placeholder="Tu nombre o apodo" maxLength={24} autoComplete="nickname" />
         </label>
         <div className="a-row">
-          <label className="a-file a-btn">
-            <Icon n="camara" size={18} /> Subir mi foto
+          <label className={`a-file a-btn ${foto ? "ghost" : ""}`}>
+            <Icon n="camara" size={18} /> {foto ? "Cambiar foto" : "Subir mi foto"}
             <input type="file" accept="image/*" onChange={onFoto} />
           </label>
-          <button type="button" className="a-btn ghost" onClick={() => {
-              if (alias.trim()) acciones.guardarPerfil(nombre());
-              acciones.fotoPedida();
-            }}>
-            Seguir sin foto
-          </button>
+          {foto && (
+            <button type="button" className="a-btn" onClick={verCromo} disabled={!nombre}>
+              Ver mi cromo <Icon n="flecha" size={18} />
+            </button>
+          )}
         </div>
         <p className="a-note" role="status">
-          {error || "Podrás cambiar nombre y foto cuando quieras desde tu perfil."}
+          {error || falta}
         </p>
+        {!foto && (
+          <button type="button" className="a-link" onClick={sinFoto} disabled={!nombre}>
+            Seguir sin foto
+          </button>
+        )}
       </div>
     </section>
   );

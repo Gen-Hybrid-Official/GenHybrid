@@ -2445,6 +2445,26 @@ select.a-input {
   gap: 20px;
   justify-items: start;
 }
+.a-fotopaso .a-cromo-hueco.con-foto {
+  overflow: hidden;
+}
+.a-fotopaso .a-cromo-hueco img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.a-fotopaso .a-link[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.a-fotopaso .a-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+}
 .a-fotopaso .a-cromo-hueco {
   width: min(260px, 70vw);
   aspect-ratio: 4 / 5;
