@@ -712,6 +712,11 @@ main.a-main section.a-head:not(.hero) {
   margin-inline: auto;
   animation: a-stamp 0.7s var(--ease) both;
 }
+.a-res-cromo {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+}
 .a-res .a-h1 {
   color: var(--k);
 }
@@ -2445,6 +2450,26 @@ select.a-input {
   gap: 20px;
   justify-items: start;
 }
+.a-fotopaso .a-cromo-hueco.con-foto {
+  overflow: hidden;
+}
+.a-fotopaso .a-cromo-hueco img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.a-fotopaso .a-link[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.a-fotopaso .a-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+}
 .a-fotopaso .a-cromo-hueco {
   width: min(260px, 70vw);
   aspect-ratio: 4 / 5;
@@ -2471,6 +2496,10 @@ select.a-input {
   background: var(--lime);
   color: var(--bg);
   position: relative;
+}
+.a-file.a-btn.ghost {
+  background: var(--surface);
+  color: var(--ink);
 }
 /* Instalar la app (PWA) */
 .a-instalar {
@@ -2572,6 +2601,10 @@ main.a-main section.a-instalar {
   padding: 20px;
   border-radius: var(--r);
   background: var(--surface);
+}
+/* La regla general de main.a-main section quita el padding vertical: la tarjeta de avisos lo necesita */
+main.a-main section.a-avisos {
+  padding-block: 20px;
 }
 .a-avisos .a-h3 {
   display: flex;
@@ -2737,4 +2770,66 @@ main.a-main section.a-instalar {
 }
 .a-instalar-breve .a-btn {
   margin-top: 10px;
+}
+
+/* Perfil: datos en modo lectura y zona de cuenta */
+.a-datos {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+}
+.a-datos div {
+  display: grid;
+  gap: 2px;
+}
+.a-datos dt {
+  font-size: 13px;
+  color: #8b8d8f;
+}
+.a-datos dd {
+  margin: 0;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.a-datos dd.vacio {
+  color: #8b8d8f;
+}
+/* Perfil: bloques bajo «Tus datos» con la misma separación entre ellos */
+.a-perfil-bloque {
+  margin-top: 24px;
+}
+.a-perfil-bloque > .a-btn.full {
+  width: 100%;
+}
+.a-zona-cuenta > .a-note {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+.a-cuenta-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.a-cuenta-lista .a-link {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  background: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.a-cuenta-lista .a-card {
+  margin: 8px 0;
+}
+.a-peligro {
+  color: #f26560;
+}
+.a-btn.a-btn-peligro {
+  background: #ef4a44;
+  color: #0a0a0a;
 }

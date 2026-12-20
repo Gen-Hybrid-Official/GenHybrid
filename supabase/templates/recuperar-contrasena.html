@@ -8,7 +8,7 @@
         <tr><td style="font-size:30px;line-height:1.15;font-weight:800;padding-bottom:20px;">Elige una contraseña nueva.</td></tr>
         <tr><td style="font-size:17px;line-height:1.55;padding-bottom:28px;">Has pedido cambiar la contraseña de tu cuenta de Gen Hybrid. Pulsa el botón y elige una nueva. El enlace caduca en una hora.</td></tr>
         <tr><td style="padding-bottom:32px;">
-          <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#C8F03C;color:#0A0A0A;font-weight:700;font-size:16px;text-decoration:none;padding:14px 26px;border-radius:99px;">Cambiar mi contraseña</a>
+          <a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery" style="display:inline-block;background:#C8F03C;color:#0A0A0A;font-weight:700;font-size:16px;text-decoration:none;padding:14px 26px;border-radius:99px;">Cambiar mi contraseña</a>
         </td></tr>
         <tr><td style="font-size:17px;line-height:1.55;padding-bottom:36px;">Naciste de un elemento. <span style="color:#C8F03C;font-weight:700;">Fórjate híbrido.</span></td></tr>
         <tr><td style="font-size:13px;line-height:1.5;color:#8A8A85;">

@@ -35,7 +35,15 @@ function Inicio() {
         <section className="a-hero a-dash" style={genStyle(r.dominante)} aria-labelledby="h-inicio">
           <p className="mono a-kick">{s.perfil.alias ? `Hola, ${s.perfil.alias}` : "Tu gen dominante"}</p>
           <h1 id="h-inicio" className="a-h1">
-            Eres <span style={{ color: GEN[r.dominante].texto }}>{GEN[r.dominante].nombre}</span>
+            {p.papel ? (
+              <>
+                Eres <em>Gen H</em>
+              </>
+            ) : (
+              <>
+                Eres <span style={{ color: GEN[r.dominante].texto }}>{GEN[r.dominante].nombre}</span>
+              </>
+            )}
           </h1>
           <div className="a-dash-top">
             <CromoUser
@@ -45,7 +53,8 @@ function Inicio() {
               fotoPos={s.perfil.foto ? undefined : GEN[r.dominante].pos}
               ejemplo={!s.perfil.foto}
               alias={s.perfil.alias}
-              genH={p.genH}
+              genH={p.genH || p.papel}
+              etiqueta={p.papel ? "Cuatro genes" : undefined}
               vivo
             />
             <GenRing niveles={p.niveles} />

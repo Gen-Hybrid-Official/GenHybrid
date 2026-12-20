@@ -10,7 +10,7 @@
 import { useSyncExternalStore } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
-import { cambiarCuenta, reservar } from "./store";
+import { cambiarCuenta, olvidarCuenta, reservar } from "./store";
 
 const HAY_SUPABASE = !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 /** Cuenta simulada: solo en desarrollo y sin claves. Nunca en producción. */
@@ -27,6 +27,9 @@ const FUERA: Sesion = { estado: "fuera", email: null, recuperando: false };
 let sesion: Sesion = CARGANDO;
 let cliente: SupabaseClient | null = null;
 let iniciado = false;
+/** El enlace de cambiar contraseña ya no vale (caducado o usado): se avisa al pedir entrar */
+let enlaceCaducado = false;
+export const enlaceRecuperarCaducado = () => enlaceCaducado;
 const listeners = new Set<() => void>();
 
 function poner(id: string | null, email: string, recuperando = false) {
@@ -48,11 +51,29 @@ function iniciar() {
     return;
   }
   cliente = createClient();
+  // Enlace de «he olvidado mi contraseña» con token_hash: funciona aunque se abra en otro navegador
+  // (el ?code= de Supabase solo vale en el navegador que lo pidió, y en iPhone la app instalada y Safari no comparten nada).
+  const q = new URLSearchParams(location.search);
+  const token = q.get("token_hash");
+  let porEnlace = !!token && q.get("type") === "recovery";
   // El primer aviso (INITIAL_SESSION) llega al leer la sesión guardada o el enlace del email.
   cliente.auth.onAuthStateChange((evento, s) => {
+    if (evento === "USER_UPDATED") porEnlace = false;
     const sigue = sesion.estado === "dentro" && sesion.recuperando && evento !== "USER_UPDATED";
-    poner(s?.user.id ?? null, s?.user.email ?? "", evento === "PASSWORD_RECOVERY" || (!!s && sigue));
+    poner(s?.user.id ?? null, s?.user.email ?? "", evento === "PASSWORD_RECOVERY" || (!!s && (sigue || (porEnlace && evento === "SIGNED_IN"))));
   });
+  if (porEnlace && token) {
+    q.delete("token_hash");
+    q.delete("type");
+    history.replaceState(null, "", `${location.pathname}${q.size ? `?${q}` : ""}${location.hash}`);
+    cliente.auth.verifyOtp({ token_hash: token, type: "recovery" }).then(({ error }) => {
+      porEnlace = false;
+      if (error) {
+        enlaceCaducado = true;
+        listeners.forEach((l) => l());
+      }
+    });
+  }
   // Si la red no responde, se puede navegar sin cuenta mientras tanto.
   window.setTimeout(() => {
     if (sesion.estado === "cargando") poner(null, "");
@@ -132,6 +153,29 @@ export async function cambiarPassword(password: string): Promise<Respuesta> {
   if (!cliente) return CERRADO;
   const { error } = await cliente.auth.updateUser({ password });
   return error ? fallo(error) : { ok: true };
+}
+
+/** Cambia el correo: Supabase manda un enlace de confirmación a la dirección nueva. */
+export async function cambiarEmail(email: string): Promise<Respuesta> {
+  if (DEMO) return { ok: true };
+  if (!cliente) return CERRADO;
+  const { error } = await cliente.auth.updateUser({ email }, { emailRedirectTo: `${location.origin}/app/perfil` });
+  return error ? fallo(error) : { ok: true };
+}
+
+/** Borra la cuenta y todos sus datos (función borrar_mi_cuenta en Supabase) y la copia de este navegador. */
+export async function borrarCuenta(): Promise<Respuesta> {
+  if (DEMO) {
+    await salir();
+    return { ok: true };
+  }
+  if (!cliente) return CERRADO;
+  const { data } = await cliente.auth.getUser();
+  const { error } = await cliente.rpc("borrar_mi_cuenta");
+  if (error) return fallo(error);
+  if (data.user) olvidarCuenta(data.user.id);
+  await cliente.auth.signOut({ scope: "local" });
+  return { ok: true };
 }
 
 export async function salir() {

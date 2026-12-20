@@ -69,13 +69,17 @@ function Bienvenida() {
   // La pantalla vive en el almacén: Next conserva el estado de React al navegar y volvería a la de antes.
   // `fin` solo evita que se vea la primera pantalla mientras se sale.
   const [fin, setFin] = useState(0);
-  const i = Math.min(s.intro ?? fin, PASOS.length - 1);
+  // Al ir al test se guarda ya la pantalla siguiente: `saliendo` congela la actual hasta que cambia la página
+  const [saliendo, setSaliendo] = useState<number | null>(null);
+  const i = Math.min(saliendo ?? s.intro ?? fin, PASOS.length - 1);
   const titulo = useRef<HTMLHeadingElement>(null);
   const p = PASOS[i];
   const ultimo = i === PASOS.length - 1;
   const hecho = i === ORIGEN && !!s.resultado;
 
   useEffect(() => titulo.current?.focus({ preventScroll: true }), [i]);
+  // Next guarda la pantalla oculta al navegar: al volver, sin congelar
+  useEffect(() => () => setSaliendo(null), []);
 
   const ir = (n: number) => acciones.ponerIntro(n);
   const terminar = (href: string) => {
@@ -87,6 +91,7 @@ function Bienvenida() {
     if (ultimo) terminar(p.href!);
     else if (p.href && !hecho) {
       // Al acabar el test, el resultado ofrece seguir por la pantalla siguiente
+      setSaliendo(i);
       acciones.ponerIntro(i + 1);
       router.push(p.href);
     } else ir(i + 1);

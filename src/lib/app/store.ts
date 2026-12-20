@@ -136,6 +136,15 @@ function limpiar(s0: AppState): AppState {
   return s.resultado && !s.resultado.formato ? { ...s, resultado: null } : s;
 }
 
+/** Al borrar la cuenta: quita también la copia de este navegador. */
+export function olvidarCuenta(id: string) {
+  try {
+    localStorage.removeItem(key(id));
+  } catch {
+    // Nada que borrar
+  }
+}
+
 /** Fecha de hoy en el móvil, AAAA-MM-DD */
 function fechaLocal() {
   const d = new Date();
@@ -183,6 +192,7 @@ export function reservar(email: string) {
 export function cambiarCuenta(id: string | null, email = "") {
   if (id === cuenta) return;
   cuenta = id;
+  sincronizando = false;
   nube.olvidar();
   state = id ? repo.load(id) : INITIAL;
   if (id) {
@@ -202,25 +212,55 @@ export function cambiarCuenta(id: string | null, email = "") {
   listeners.forEach((l) => l());
 }
 
-/** Al entrar: trae la copia de Supabase si es más reciente que la del navegador; si no, sube la del navegador. */
+/**
+ * Junta dos copias de la misma cuenta (la del navegador y la de Supabase): manda la más reciente,
+ * pero lo que solo tiene la otra no se pierde (un test hecho en el ordenador no lo borra un móvil vacío).
+ */
+function fusionar(nueva: AppState, vieja: AppState): AppState {
+  const definido = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== "")) as Partial<T>;
+  const ids = new Set(nueva.entrenos.map((e) => e.id));
+  return {
+    ...vieja,
+    ...nueva,
+    resultado: nueva.resultado ?? vieja.resultado,
+    perfil: { ...vieja.perfil, ...definido(nueva.perfil) },
+    estados: { ...vieja.estados, ...nueva.estados },
+    frenos: { ...vieja.frenos, ...nueva.frenos },
+    solicitudes: { ...vieja.solicitudes, ...nueva.solicitudes },
+    recibidas: { ...vieja.recibidas, ...nueva.recibidas },
+    votos: { ...vieja.votos, ...nueva.votos },
+    entrenos: [...nueva.entrenos, ...vieja.entrenos.filter((e) => !ids.has(e.id))],
+    enForja: nueva.enForja || vieja.enForja,
+    // Si la copia nueva aún no tenía test, la bienvenida y la foto siguen como en la que sí lo tenía
+    ...(!nueva.resultado && vieja.resultado ? { intro: vieja.intro, pedirFoto: vieja.pedirFoto } : {}),
+  };
+}
+
+/** Mientras se trae la copia de Supabase al entrar, no se sube nada (no pisar lo guardado con una copia a medias). */
+let sincronizando = false;
+
+/** Al entrar: junta la copia del navegador con la de Supabase y sube el resultado si cambia algo. */
 async function sincronizar(id: string, testNuevo: boolean) {
+  sincronizando = true;
   try {
     const remoto = await nube.bajar(id);
     if (cuenta !== id) return;
-    const local = state.actualizado ?? "";
-    const vacio = !state.resultado && !state.entrenos.length && !Object.keys(state.estados).length && !state.perfil.alias;
-    if (remoto && (vacio || remoto.updated_at > local)) {
-      const r = remoto.datos;
-      // Un test recién hecho en este navegador manda sobre el guardado
-      state = limpiar({ ...INITIAL, ...r, ...(testNuevo ? { resultado: state.resultado, intro: state.intro, pedirFoto: state.pedirFoto } : {}) });
+    const local = state;
+    if (remoto) {
+      const r = limpiar({ ...INITIAL, ...remoto.datos });
+      const localGana = testNuevo || (local.actualizado ?? "") > remoto.updated_at;
+      state = localGana ? fusionar(local, r) : fusionar(r, local);
+      if (testNuevo) state = { ...state, resultado: local.resultado, intro: local.intro, pedirFoto: local.pedirFoto };
       repo.save(id, state);
       listeners.forEach((l) => l());
-      if (testNuevo) nube.programar(id, state);
-    } else if (!vacio) {
+      if (JSON.stringify(state) !== JSON.stringify(r)) nube.programar(id, state);
+    } else if (local.resultado || local.entrenos.length || Object.keys(local.estados).length || local.perfil.alias) {
       nube.programar(id, state);
     }
   } catch {
     // Sin red o sin tablas: seguimos con la copia del navegador y se sube en el próximo cambio.
+  } finally {
+    if (cuenta === id) sincronizando = false;
   }
 }
 
@@ -228,7 +268,7 @@ function set(fn: (s: AppState) => AppState) {
   if (!cuenta) return;
   state = { ...fn(state), actualizado: new Date().toISOString() };
   repo.save(cuenta, state);
-  nube.programar(cuenta, state);
+  if (!sincronizando) nube.programar(cuenta, state);
   listeners.forEach((l) => l());
 }
 

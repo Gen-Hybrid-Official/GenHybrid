@@ -10,7 +10,7 @@ import { Icon } from "@/components/app/Icon";
 import { PosterCromo, ShareSheet, StoryGen, textoGen } from "@/components/app/Share";
 import { GenBars, Pill, genStyle } from "@/components/app/ui";
 import { FGOAL, GEN_RESULT } from "@/lib/app/data";
-import { enHoras, objetivo, progreso, recomendar } from "@/lib/app/logic";
+import { enHoras, esGenH, objetivo, progreso, recomendar } from "@/lib/app/logic";
 import { pedirCuenta } from "@/lib/app/auth";
 import { acciones, useApp, usePendiente, type Resultado as Res } from "@/lib/app/store";
 import { reducir } from "@/lib/app/foto";
@@ -30,11 +30,17 @@ function Cerrado({ r }: { r: Res }) {
         </span>
       </div>
       <div>
-        <p className="mono a-kick">Tu gen dominante</p>
+        <p className="mono a-kick">{esGenH(r.niveles) ? "Tu resultado" : "Tu gen dominante"}</p>
         <h1 id="h-res" className="a-h1">
-          Eres {g.nombre}
+          {esGenH(r.niveles) ? (
+            <>
+              Eres <em>Gen H</em>
+            </>
+          ) : (
+            <>Eres {g.nombre}</>
+          )}
         </h1>
-        <p className="a-lead">{GEN_RESULT[r.dominante].desc}</p>
+        <p className="a-lead">{esGenH(r.niveles) ? "Los cuatro genes encendidos. Ahora toca demostrarlo en La Forja." : GEN_RESULT[r.dominante].desc}</p>
         <p className="a-lead">
           <b>Tu cromo ya está listo.</b> Crea tu cuenta gratis para abrirlo y compartirlo, con tus cuatro genes, tu plan en La Forja y tu
           carrera ideal. Si sales sin registrarte, tendrás que repetir el test.
@@ -52,42 +58,75 @@ function Cerrado({ r }: { r: Res }) {
   );
 }
 
-/** Antes de enseñar el cromo por primera vez: pide la foto para que salga contigo y se pueda compartir. */
-function PedirFoto({ r }: { r: Res }) {
+/** Antes de enseñar el cromo por primera vez: pide el nombre y la foto para que salga contigo y se pueda compartir. */
+function PedirFoto({ r, alias: inicial }: { r: Res; alias?: string }) {
   const g = GEN[r.dominante];
   const [error, setError] = useState("");
+  // El nombre sale en el cromo: se pide aquí porque al registrarse solo hay correo y contraseña
+  const [alias, setAlias] = useState(inicial ?? "");
+  // La foto se queda aquí hasta que también haya nombre: el cromo no se enseña antes
+  const [foto, setFoto] = useState<string>();
+  const nombre = alias.trim();
   const onFoto = async (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
+    e.target.value = "";
     if (!f) return;
     try {
-      acciones.guardarPerfil({ foto: await reducir(f) });
+      setError("");
+      setFoto(await reducir(f));
     } catch {
       setError("No hemos podido leer esa foto. Prueba con otra.");
     }
   };
+  const verCromo = () => {
+    if (!nombre || !foto) return;
+    acciones.guardarPerfil({ alias: nombre, foto });
+  };
+  const sinFoto = () => {
+    if (!nombre) return;
+    acciones.guardarPerfil({ alias: nombre });
+    acciones.fotoPedida();
+  };
+  const falta = !nombre && !foto ? "Pon tu nombre y sube tu foto para ver tu cromo." : !nombre ? "Ahora pon tu nombre para ver tu cromo." : !foto ? "Ahora sube tu foto para ver tu cromo." : "¡Listo! Ya puedes ver tu cromo.";
   return (
     <section className="a-res a-head a-fotopaso" style={genStyle(r.dominante)} aria-labelledby="h-foto">
-      <div className="a-cromo-hueco" aria-hidden="true">
-        <Icon n="camara" size={44} />
+      <div className={`a-cromo-hueco ${foto ? "con-foto" : ""}`} aria-hidden="true">
+        {foto ? (
+          // eslint-disable-next-line @next/next/no-img-element -- vista previa local (data URL) de la foto elegida
+          <img src={foto} alt="" />
+        ) : (
+          <Icon n="camara" size={44} />
+        )}
       </div>
       <div>
-        <p className="mono a-kick">Tu cromo de {g.nombre} está listo</p>
+        <p className="mono a-kick">Tu cromo de {esGenH(r.niveles) ? "Gen H" : g.nombre} está listo</p>
         <h1 id="h-foto" className="a-h1">
-          Ponle <em>tu cara</em>
+          Ponle <em>tu nombre</em> y tu cara
         </h1>
-        <p className="a-lead">Sube una foto tuya entrenando y tu cromo sale contigo, listo para compartir.</p>
+        <p className="a-lead">Tu nombre y una foto tuya entrenando: tu cromo sale contigo, listo para compartir.</p>
+        <label className="a-field">
+          <span>Nombre de tu cromo</span>
+          <input className="a-input" value={alias} onChange={(e) => setAlias(e.target.value)} placeholder="Tu nombre o apodo" maxLength={24} autoComplete="nickname" />
+        </label>
         <div className="a-row">
-          <label className="a-file a-btn">
-            <Icon n="camara" size={18} /> Subir mi foto
+          <label className={`a-file a-btn ${foto ? "ghost" : ""}`}>
+            <Icon n="camara" size={18} /> {foto ? "Cambiar foto" : "Subir mi foto"}
             <input type="file" accept="image/*" onChange={onFoto} />
           </label>
-          <button type="button" className="a-btn ghost" onClick={() => acciones.fotoPedida()}>
-            Seguir sin foto
-          </button>
+          {foto && (
+            <button type="button" className="a-btn" onClick={verCromo} disabled={!nombre}>
+              Ver mi cromo <Icon n="flecha" size={18} />
+            </button>
+          )}
         </div>
         <p className="a-note" role="status">
-          {error || "Podrás cambiarla cuando quieras desde tu perfil."}
+          {error || falta}
         </p>
+        {!foto && (
+          <button type="button" className="a-link" onClick={sinFoto} disabled={!nombre}>
+            Seguir sin foto
+          </button>
+        )}
       </div>
     </section>
   );
@@ -113,7 +152,7 @@ function Resultado() {
       </section>
     );
 
-  if (s.pedirFoto && !s.perfil.foto) return <PedirFoto r={r} />;
+  if (s.pedirFoto && !s.perfil.foto) return <PedirFoto r={r} alias={s.perfil.alias} />;
 
   const g = GEN[r.dominante];
   const info = GEN_RESULT[r.dominante];
@@ -124,17 +163,40 @@ function Resultado() {
   return (
     <>
       <section className="a-res a-head" style={genStyle(r.dominante)} aria-labelledby="h-res">
-        <CromoUser gen={r.dominante} niveles={r.niveles} foto={s.perfil.foto} alias={s.perfil.alias} vivo />
+        <div className="a-res-cromo">
+          <CromoUser gen={r.dominante} niveles={r.niveles} foto={s.perfil.foto} alias={s.perfil.alias} genH={p.papel || p.genH} etiqueta={p.papel ? "Cuatro genes" : undefined} vivo />
+          {/* Justo bajo el cromo: es el momento de compartirlo */}
+          <button type="button" className="a-btn" onClick={() => setShare(true)}>
+            <Icon n="compartir" size={18} /> Compartir mi cromo
+          </button>
+        </div>
         <div>
-          <p className="mono a-kick">Tu gen dominante</p>
+          <p className="mono a-kick">{p.papel ? "Tu resultado" : "Tu gen dominante"}</p>
           <h1 id="h-res" className="a-h1">
-            Eres {g.nombre}
+            {p.papel ? (
+              <>
+                Eres <em>Gen H</em>
+              </>
+            ) : (
+              <>Eres {g.nombre}</>
+            )}
           </h1>
-          <p className="mono rol">{info.rol}</p>
-          <p className="a-lead">{info.desc}</p>
-          <p className="a-lead">
-            {info.enciende} Enciende los cuatro y serás <em>Gen H</em>: {FGOAL} retos en La Forja, antes de Reyes.
-          </p>
+          {/* Con los cuatro genes encendidos no hay un gen que describir: el «dominante» sería solo el desempate */}
+          {!esGenH(r.niveles) && (
+            <>
+              <p className="mono rol">{info.rol}</p>
+              <p className="a-lead">{info.desc}</p>
+            </>
+          )}
+          {esGenH(r.niveles) ? (
+            <p className="a-lead">
+              Los cuatro genes encendidos. Ahora toca <em>demostrarlo</em> en La Forja: {FGOAL} retos antes de Reyes.
+            </p>
+          ) : (
+            <p className="a-lead">
+              {info.enciende} Enciende los cuatro y serás <em>Gen H</em>: {FGOAL} retos en La Forja, antes de Reyes.
+            </p>
+          )}
           <div className="a-row">
             {s.intro !== null && (
               <Link href="/app/bienvenida" className="a-btn">
@@ -144,9 +206,6 @@ function Resultado() {
             <Link href="/app/forja" className={`a-btn ${s.intro !== null ? "ghost" : ""}`} onClick={() => acciones.entrarForja()}>
               {p.total ? `La Forja · ${p.estado}` : "Empezar La Forja"} <Icon n="flecha" size={18} />
             </Link>
-            <button type="button" className="a-btn ghost" onClick={() => setShare(true)}>
-              <Icon n="compartir" size={18} /> Compartir mi gen
-            </button>
           </div>
         </div>
       </section>
@@ -221,9 +280,9 @@ function Resultado() {
         </section>
       </div>
 
-      <ShareSheet open={share} onClose={() => setShare(false)} texto={textoGen(g.k)}>
+      <ShareSheet open={share} onClose={() => setShare(false)} texto={textoGen(g.k, p.genH, p.papel)}>
         {s.perfil.foto ? (
-          <PosterCromo gen={r.dominante} niveles={r.niveles} foto={s.perfil.foto} alias={s.perfil.alias} />
+          <PosterCromo gen={r.dominante} niveles={r.niveles} foto={s.perfil.foto} alias={s.perfil.alias} genH={p.papel || p.genH} etiqueta={p.papel ? "Cuatro genes" : undefined} />
         ) : (
           <StoryGen gen={r.dominante} />
         )}

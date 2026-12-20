@@ -65,7 +65,7 @@ export function estadoGen(v: number): { k: "apagado" | "chispa" | "encendido"; t
   return { k: "encendido", t: "Encendido", d: "Listo" };
 }
 
-/** Gen H: los cuatro genes encendidos. */
+/** Los cuatro genes encendidos. Ser Gen H exige además completar La Forja (ver `progreso`). */
 export const esGenH = (n: Niveles) => GEN_ORDER.every((g) => estadoGen(n[g]).k === "encendido");
 
 /* ---------- Carrera que encaja ---------- */
@@ -135,6 +135,8 @@ export type Progreso = {
   /** Nivel actual de cada gen: el del test más lo forjado */
   niveles: Niveles;
   genH: boolean;
+  /** El test dio los cuatro genes encendidos pero aún no ha completado La Forja: Gen H «por demostrar» */
+  papel: boolean;
   forjado: boolean;
   estado: "En forja" | "Templado" | "Forjado";
 };
@@ -146,7 +148,7 @@ const CERO = { viento: 0, agua: 0, tierra: 0, fuego: 0 };
  * Cada reto suma a su gen lo que le falta entre sus retos: al hacerlos todos llega al 100 %.
  */
 export function progreso(r: Resultado | null, entrenos: Hecho[]): Progreso {
-  if (!r) return { retos: { ...CERO }, hechos: { ...CERO }, total: 0, niveles: { ...CERO }, genH: false, forjado: false, estado: "En forja" };
+  if (!r) return { retos: { ...CERO }, hechos: { ...CERO }, total: 0, niveles: { ...CERO }, genH: false, papel: false, forjado: false, estado: "En forja" };
   const retos = repartir(r);
   const hechos = { ...CERO };
   const dias = new Set<string>();
@@ -164,7 +166,9 @@ export function progreso(r: Resultado | null, entrenos: Hecho[]): Progreso {
   const total = dias.size;
   return {
     retos, hechos, total, niveles,
-    genH: esGenH(niveles),
+    // Gen H se gana en La Forja: aunque el test dé 100 %, hace falta completar los retos
+    genH: esGenH(niveles) && total >= FGOAL,
+    papel: esGenH(r.niveles) && total < FGOAL,
     forjado: total >= FGOAL,
     estado: total >= FGOAL ? "Forjado" : total >= FTEMPLE ? "Templado" : "En forja",
   };

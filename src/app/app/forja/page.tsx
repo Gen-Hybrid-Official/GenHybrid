@@ -27,7 +27,7 @@ function Forja() {
   const f = forjaAhora(s.diaSimulado, hoy());
   const r = s.resultado;
   const p = progreso(r, s.entrenos);
-  const { total: k, estado, forjado, genH, niveles } = p;
+  const { total: k, estado, forjado, genH, papel, niveles } = p;
   const rk = rango(k, f.idx);
   const R = RANKS[rk];
   const cur = fdia(f.idx);
@@ -49,8 +49,7 @@ function Forja() {
   const guardado = (nuevos: Pick<Entreno, "dia" | "gen">[]) => {
     setLog(false);
     const n = progreso(r, nuevos);
-    if (!forjado && n.forjado) setShare("¡Forjado!");
-    else if (!genH && n.genH) setShare("¡Ya eres Gen H!");
+    if (!forjado && n.forjado) setShare(n.genH ? "¡Ya eres Gen H!" : "¡Forjado!");
     else if (k < FTEMPLE && n.total === FTEMPLE) setShare("¡Templado!");
     else if (n.hechos[dom] > p.hechos[dom]) setShare("Este es tu terreno. Lúcete.");
   };
@@ -81,15 +80,19 @@ function Forja() {
         </p>
       )}
 
-      <section className="a-hero" style={genStyle(genH ? "viento" : dom)} aria-labelledby="h-forja">
+      <section className="a-hero" style={genStyle(genH || papel ? "viento" : dom)} aria-labelledby="h-forja">
         <div className="a-forja-top">
-          {genH ? <HybridMark size={84} /> : <Badge k={dom} color={GEN[dom].texto} />}
+          {genH || papel ? <HybridMark size={84} /> : <Badge k={dom} color={GEN[dom].texto} />}
           <div>
             <p className="mono a-kick">La Forja · Reto de Reyes</p>
             <h1 id="h-forja" className="a-h1">
               {genH ? (
                 <>
                   Gen <em>H</em>
+                </>
+              ) : papel ? (
+                <>
+                  Gen H <em>en forja</em>
                 </>
               ) : (
                 <>
@@ -113,6 +116,11 @@ function Forja() {
           </span>
           <span className="st">{estado}</span>
         </div>
+        {papel && (
+          <p className="a-lead">
+            Sobre el papel eres <em>Gen H</em>. Ahora demuéstralo: completa los {FGOAL} retos y te habrás forjado como Gen H de verdad.
+          </p>
+        )}
         <p className="a-note">
           Del 21 de diciembre al 6 de enero. Cuenta un reto al día; tu ritmo, {r?.ritmo ?? 3} por semana. Hay más para el gen que más lo
           necesita, y {GEN[dom].nombre} es para lucirte. Con {FTEMPLE} quedas templado; con {FGOAL}, forjado.
