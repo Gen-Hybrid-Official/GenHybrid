@@ -375,7 +375,7 @@ function Perfil() {
               </button>
             </div>
             {email && (
-              <div className="a-cuenta">
+              <div className="a-zona-cuenta">
                 <button type="button" className="a-link" onClick={restablecer} disabled={ocupado}>
                   Restablecer contraseña
                 </button>

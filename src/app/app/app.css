@@ -1834,7 +1834,7 @@ select.a-input {
 }
 
 /* ---------- Cuenta ---------- */
-.a-cuenta {
+.a-zona-cuenta {
   display: grid;
 }
 .a-cuenta .a-lead {
@@ -2761,13 +2761,13 @@ main.a-main section.a-instalar {
 .a-datos dd.vacio {
   color: #8b8d8f;
 }
-.a-cuenta {
+.a-zona-cuenta {
   display: grid;
   justify-items: start;
   gap: 12px;
   margin-top: 14px;
 }
-.a-cuenta .a-card {
+.a-zona-cuenta .a-card {
   justify-self: stretch;
 }
 .a-peligro {
