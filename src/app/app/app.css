@@ -1834,7 +1834,7 @@ select.a-input {
 }
 
 /* ---------- Cuenta ---------- */
-.a-zona-cuenta {
+.a-cuenta {
   display: grid;
 }
 .a-cuenta .a-lead {
