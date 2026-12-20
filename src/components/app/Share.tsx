@@ -89,7 +89,7 @@ function fijarSvg(raiz: HTMLElement) {
 
 /** Texto para compartir el gen: qué te ha salido, qué significa y la invitación al test. */
 export function textoGen(gen: GenKey, genH = false, papel = false) {
-  if (papel) return "Sobre el papel soy Gen H en Gen Hybrid: los cuatro genes encendidos. Ahora toca demostrarlo en La Forja. ¿Te atreves? Haz el test en 2 minutos.";
+  if (papel) return "Me ha salido Gen H en Gen Hybrid: los cuatro genes encendidos. Naciste de un elemento. ¿Cuál es el tuyo? Haz el test en 2 minutos.";
   if (genH) return "Ya soy Gen H en Gen Hybrid: los cuatro genes encendidos en La Forja. ¿Te atreves? Empieza con el test de 2 minutos.";
   const g = GEN[gen];
   return `Me ha salido ${g.nombre} en Gen Hybrid. Lo mío: ${g.tag.toLowerCase()}. Naciste de un elemento. ¿Cuál es el tuyo? Haz el test en 2 minutos.`;

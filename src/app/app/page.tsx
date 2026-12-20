@@ -37,7 +37,7 @@ function Inicio() {
           <h1 id="h-inicio" className="a-h1">
             {p.papel ? (
               <>
-                Sobre el papel, <em>Gen H</em>
+                Eres <em>Gen H</em>
               </>
             ) : (
               <>
@@ -54,7 +54,7 @@ function Inicio() {
               ejemplo={!s.perfil.foto}
               alias={s.perfil.alias}
               genH={p.genH || p.papel}
-              etiqueta={p.papel ? "Por demostrar" : undefined}
+              etiqueta={p.papel ? "Cuatro genes" : undefined}
               vivo
             />
             <GenRing niveles={p.niveles} />

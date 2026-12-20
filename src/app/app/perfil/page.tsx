@@ -120,7 +120,7 @@ function Perfil() {
         <section className="a-sec a-stick" style={{ marginTop: 8 }} aria-label="Tu cromo">
           {r ? (
             <div className="a-perfil-cromo">
-              <CromoUser gen={gen} niveles={niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado || f.papel} etiqueta={forjado ? undefined : f.papel ? "Por demostrar" : "Gen dominante"} vivo />
+              <CromoUser gen={gen} niveles={niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado || f.papel} etiqueta={forjado ? undefined : f.papel ? "Cuatro genes" : "Gen dominante"} vivo />
             </div>
           ) : (
             // Sin test, el cromo está cerrado y borroso, como al hacer el test sin cuenta
@@ -132,11 +132,6 @@ function Perfil() {
                 <Icon n="candado" size={26} />
               </span>
             </div>
-          )}
-          {r && f.papel && (
-            <p className="a-note">
-              Sobre el papel eres <em>Gen H</em>. Demuéstralo en <Link href="/app/forja">La Forja</Link>: al completar los retos tu cromo pasará a «Meta alcanzada».
-            </p>
           )}
           {r ? (
             <div className="a-row">
@@ -418,7 +413,7 @@ function Perfil() {
         onClose={() => setShare(false)}
         texto={textoGen(gen, forjado, f.papel)}
       >
-        <PosterCromo gen={gen} niveles={niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado || f.papel} etiqueta={f.papel ? "Por demostrar" : undefined} />
+        <PosterCromo gen={gen} niveles={niveles} foto={p.foto ?? FOTO_EJEMPLO.src} fotoPos={p.foto ? undefined : FOTO_EJEMPLO.pos} ejemplo={!p.foto} alias={p.alias} genH={forjado || f.papel} etiqueta={f.papel ? "Cuatro genes" : undefined} />
       </ShareSheet>
     </>
   );

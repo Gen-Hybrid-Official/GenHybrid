@@ -34,7 +34,7 @@ function Cerrado({ r }: { r: Res }) {
         <h1 id="h-res" className="a-h1">
           {esGenH(r.niveles) ? (
             <>
-              Sobre el papel, <em>Gen H</em>
+              Eres <em>Gen H</em>
             </>
           ) : (
             <>Eres {g.nombre}</>
@@ -130,13 +130,13 @@ function Resultado() {
   return (
     <>
       <section className="a-res a-head" style={genStyle(r.dominante)} aria-labelledby="h-res">
-        <CromoUser gen={r.dominante} niveles={r.niveles} foto={s.perfil.foto} alias={s.perfil.alias} genH={p.papel || p.genH} etiqueta={p.papel ? "Por demostrar" : undefined} vivo />
+        <CromoUser gen={r.dominante} niveles={r.niveles} foto={s.perfil.foto} alias={s.perfil.alias} genH={p.papel || p.genH} etiqueta={p.papel ? "Cuatro genes" : undefined} vivo />
         <div>
           <p className="mono a-kick">{p.papel ? "Tu resultado" : "Tu gen dominante"}</p>
           <h1 id="h-res" className="a-h1">
             {p.papel ? (
               <>
-                Sobre el papel, <em>Gen H</em>
+                Eres <em>Gen H</em>
               </>
             ) : (
               <>Eres {g.nombre}</>
@@ -146,7 +146,7 @@ function Resultado() {
           <p className="a-lead">{info.desc}</p>
           {esGenH(r.niveles) ? (
             <p className="a-lead">
-              Los cuatro genes encendidos. Ahora <em>demuéstralo</em> en La Forja: {FGOAL} retos antes de Reyes y tu cromo pasará de «Por demostrar» a «Meta alcanzada».
+              Los cuatro genes encendidos. Ahora toca <em>demostrarlo</em> en La Forja: {FGOAL} retos antes de Reyes.
             </p>
           ) : (
             <p className="a-lead">
@@ -241,7 +241,7 @@ function Resultado() {
 
       <ShareSheet open={share} onClose={() => setShare(false)} texto={textoGen(g.k, p.genH, p.papel)}>
         {s.perfil.foto ? (
-          <PosterCromo gen={r.dominante} niveles={r.niveles} foto={s.perfil.foto} alias={s.perfil.alias} genH={p.papel || p.genH} etiqueta={p.papel ? "Por demostrar" : undefined} />
+          <PosterCromo gen={r.dominante} niveles={r.niveles} foto={s.perfil.foto} alias={s.perfil.alias} genH={p.papel || p.genH} etiqueta={p.papel ? "Cuatro genes" : undefined} />
         ) : (
           <StoryGen gen={r.dominante} />
         )}

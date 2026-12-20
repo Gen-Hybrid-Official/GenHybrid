@@ -118,7 +118,7 @@ function Forja() {
         </div>
         {papel && (
           <p className="a-lead">
-            Sobre el papel eres <em>Gen H</em>. Ahora demuéstralo: completa los {FGOAL} retos y tu cromo Gen H pasará de «Por demostrar» a «Meta alcanzada».
+            Sobre el papel eres <em>Gen H</em>. Ahora demuéstralo: completa los {FGOAL} retos y te habrás forjado como Gen H de verdad.
           </p>
         )}
         <p className="a-note">
