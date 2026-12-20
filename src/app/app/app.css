@@ -2714,3 +2714,27 @@ main.a-main section.a-instalar {
   background: radial-gradient(60% 40% at 30% 22%, rgba(255, 255, 255, 0.16), transparent 70%);
   opacity: 1;
 }
+/* Instalar, versión corta (última pantalla de la bienvenida) */
+.a-instalar-breve {
+  margin: 14px 0 4px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(18, 19, 20, 0.78);
+  backdrop-filter: blur(8px);
+}
+.a-instalar-breve ul {
+  margin: 8px 0 0;
+  padding-left: 1.1em;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.a-instalar-breve b {
+  color: var(--ink);
+}
+.a-instalar-breve .a-icon {
+  vertical-align: -2px;
+}
+.a-instalar-breve .a-btn {
+  margin-top: 10px;
+}
