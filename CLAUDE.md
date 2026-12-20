@@ -37,6 +37,7 @@ Al cambiar el diseño de la landing, cambia estilos y textos con libertad, pero 
 - Los mensajes de éxito y de error (`state.status`).
 - No toques `src/app/actions.ts`, `src/lib/email/welcome.ts` ni `supabase/migrations` sin avisar.
 - Antes de pedir revisión: `npm run lint` y `npm run build` deben pasar, y una prueba real en la vista previa de Vercel con un email `tu+prueba@...`.
+- Enlaces: producción en https://genhybrid.app (rama `main`). Web de pruebas fija en https://prueba.genhybrid.app (rama `pruebas`): sube ahí lo que haya que probar antes de publicar, además de la rama del PR.
 - Las altas desde vista previa o local se guardan con `entorno` `preview` o `development`. Para borrar pruebas: `delete from waitlist where entorno <> 'production' or email like '%+prueba@%';`
 
 ## Dónde está cada cosa
