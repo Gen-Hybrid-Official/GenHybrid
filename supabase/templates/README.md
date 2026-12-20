@@ -8,6 +8,10 @@ Supabase manda estos correos, no la app. Se pegan a mano en el panel de Supabase
 | Confirm signup | Activa tu cuenta de Gen Hybrid | `confirmar-cuenta.html` |
 | Reset password | Cambia tu contraseña de Gen Hybrid | `recuperar-contrasena.html` |
 
+El botón de «Reset password» enlaza a `{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery`, no a
+`{{ .ConfirmationURL }}`: así funciona aunque el correo se abra en otro navegador (en iPhone, la app instalada
+y Safari no comparten sesión). La webapp lee `token_hash` y abre «Nueva contraseña».
+
 Para que salgan como Gen Hybrid y lleguen rápido, Supabase tiene que enviarlos con Resend
 (**Authentication → Emails → SMTP Settings**, «Enable custom SMTP»):
 

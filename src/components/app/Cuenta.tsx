@@ -7,7 +7,7 @@ import { useState, type ComponentProps, type FormEvent } from "react";
 import { GEN, GENES } from "@/components/landing/data";
 import { GenIcon } from "@/components/landing/Badge";
 import {
-  DEMO, cambiarPassword, crearCuenta, entrar, pedirCuenta, recuperar, usePeticion, useSesion,
+  DEMO, cambiarPassword, crearCuenta, enlaceRecuperarCaducado, entrar, pedirCuenta, recuperar, usePeticion, useSesion,
   type Motivo, type Peticion, type Respuesta,
 } from "@/lib/app/auth";
 import { INTRO_TRAS_TEST, acciones, usePendiente } from "@/lib/app/store";
@@ -216,6 +216,8 @@ const VACIO = {
 /** Pantalla para quien aún no tiene cuenta: abanico de cromos por abrir y registro. */
 export function SinCuenta({ motivo, destino }: { motivo: keyof typeof VACIO; destino: string }) {
   const { t, d } = VACIO[motivo];
+  useSesion(); // se vuelve a pintar si el enlace de cambiar contraseña falla
+  const caducado = enlaceRecuperarCaducado();
   return (
     <section className={`a-vacio ${motivo}`} aria-labelledby="h-vacio">
       {motivo === "forja" && <FotoStock foto="forja" />}
@@ -235,6 +237,11 @@ export function SinCuenta({ motivo, destino }: { motivo: keyof typeof VACIO; des
           {t}
         </h1>
         <p className="a-lead">{d}</p>
+        {caducado && (
+          <p className="a-note a-peligro" role="alert">
+            El enlace para cambiar la contraseña ha caducado o ya se usó. Pulsa «Ya tengo cuenta» y luego «He olvidado mi contraseña» para pedir otro.
+          </p>
+        )}
         <div className="a-row">
           <button type="button" className="a-btn" onClick={() => pedirCuenta({ motivo, destino, modo: "crear" })}>
             Crear mi cuenta <Icon n="flecha" size={18} />
