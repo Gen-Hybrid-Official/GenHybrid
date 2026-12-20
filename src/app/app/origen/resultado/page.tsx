@@ -59,14 +59,17 @@ function Cerrado({ r }: { r: Res }) {
 }
 
 /** Antes de enseñar el cromo por primera vez: pide la foto para que salga contigo y se pueda compartir. */
-function PedirFoto({ r }: { r: Res }) {
+function PedirFoto({ r, alias: inicial }: { r: Res; alias?: string }) {
   const g = GEN[r.dominante];
   const [error, setError] = useState("");
+  // El nombre sale en el cromo: se pide aquí porque al registrarse solo hay correo y contraseña
+  const [alias, setAlias] = useState(inicial ?? "");
+  const nombre = () => (alias.trim() ? { alias: alias.trim() } : {});
   const onFoto = async (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
     try {
-      acciones.guardarPerfil({ foto: await reducir(f) });
+      acciones.guardarPerfil({ ...nombre(), foto: await reducir(f) });
     } catch {
       setError("No hemos podido leer esa foto. Prueba con otra.");
     }
@@ -77,22 +80,29 @@ function PedirFoto({ r }: { r: Res }) {
         <Icon n="camara" size={44} />
       </div>
       <div>
-        <p className="mono a-kick">Tu cromo de {g.nombre} está listo</p>
+        <p className="mono a-kick">Tu cromo de {esGenH(r.niveles) ? "Gen H" : g.nombre} está listo</p>
         <h1 id="h-foto" className="a-h1">
-          Ponle <em>tu cara</em>
+          Ponle <em>tu nombre</em> y tu cara
         </h1>
-        <p className="a-lead">Sube una foto tuya entrenando y tu cromo sale contigo, listo para compartir.</p>
+        <p className="a-lead">Tu nombre y una foto tuya entrenando: tu cromo sale contigo, listo para compartir.</p>
+        <label className="a-field">
+          <span>Nombre de tu cromo</span>
+          <input className="a-input" value={alias} onChange={(e) => setAlias(e.target.value)} onBlur={() => alias.trim() && acciones.guardarPerfil(nombre())} placeholder="Tu nombre o apodo" maxLength={24} autoComplete="nickname" />
+        </label>
         <div className="a-row">
           <label className="a-file a-btn">
             <Icon n="camara" size={18} /> Subir mi foto
             <input type="file" accept="image/*" onChange={onFoto} />
           </label>
-          <button type="button" className="a-btn ghost" onClick={() => acciones.fotoPedida()}>
+          <button type="button" className="a-btn ghost" onClick={() => {
+              if (alias.trim()) acciones.guardarPerfil(nombre());
+              acciones.fotoPedida();
+            }}>
             Seguir sin foto
           </button>
         </div>
         <p className="a-note" role="status">
-          {error || "Podrás cambiarla cuando quieras desde tu perfil."}
+          {error || "Podrás cambiar nombre y foto cuando quieras desde tu perfil."}
         </p>
       </div>
     </section>
@@ -119,7 +129,7 @@ function Resultado() {
       </section>
     );
 
-  if (s.pedirFoto && !s.perfil.foto) return <PedirFoto r={r} />;
+  if (s.pedirFoto && !s.perfil.foto) return <PedirFoto r={r} alias={s.perfil.alias} />;
 
   const g = GEN[r.dominante];
   const info = GEN_RESULT[r.dominante];
