@@ -3,13 +3,15 @@
 import { Ready } from "@/components/app/AppShell";
 import { Icon } from "@/components/app/Icon";
 import { Ejemplo, Pill } from "@/components/app/ui";
-import { FEATS } from "@/lib/app/data";
+import { DEMO, FEATS } from "@/lib/app/data";
 import { pedirCuenta, useSesion } from "@/lib/app/auth";
 import { acciones, useApp } from "@/lib/app/store";
 
 function Proximamente() {
   const s = useApp();
   const fuera = useSesion().estado !== "dentro";
+  // Los votos de ejemplo solo se ven en modo demo o con ?demo en la dirección
+  const verDemo = DEMO || new URLSearchParams(location.search).has("demo");
   return (
     <>
       <section className="a-head" aria-labelledby="h-prox">
@@ -31,7 +33,15 @@ function Proximamente() {
               <p className="a-lead">{f.d}</p>
               <div className="vote">
                 <span className="dim">
-                  <b style={{ color: "var(--ink)" }}>{f.n + (v ? 1 : 0)}</b> lo quieren
+                  {verDemo ? (
+                    <>
+                      <b style={{ color: "var(--ink)" }}>{f.n + (v ? 1 : 0)}</b> lo quieren
+                    </>
+                  ) : v ? (
+                    "Tu voto cuenta"
+                  ) : (
+                    "Sé de los primeros"
+                  )}
                 </span>
                 <button type="button" className={`a-btn ${v ? "" : "ghost"}`} aria-pressed={v} onClick={() => (fuera ? pedirCuenta({ motivo: "voto", modo: "crear" }) : acciones.votar(f.id))}>
                   {v ? (
@@ -61,7 +71,7 @@ function Proximamente() {
           </div>
         </article>
       </div>
-      <Ejemplo>Contadores de ejemplo</Ejemplo>
+      {verDemo && <Ejemplo>Contadores de ejemplo</Ejemplo>}
     </>
   );
 }

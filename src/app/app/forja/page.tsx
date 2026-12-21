@@ -10,7 +10,7 @@ import { CromoUser } from "@/components/app/CromoUser";
 import { Icon } from "@/components/app/Icon";
 import { ShareSheet, StoryForja } from "@/components/app/Share";
 import { Ejemplo, genStyle } from "@/components/app/ui";
-import { FDAYS, FGOAL, FTEMPLE, GENH_N, RANKS, SPECIAL, type GenKey, type RangoKey } from "@/lib/app/data";
+import { DEMO, FDAYS, FGOAL, FTEMPLE, GENH_N, RANKS, SPECIAL, type GenKey, type RangoKey } from "@/lib/app/data";
 import {
   corta, dkey, enCien, fdia, forjaAhora, hoy, mediaGenH, parseD, progreso, rango,
 } from "@/lib/app/logic";
@@ -24,7 +24,9 @@ function Forja() {
   const [log, setLog] = useState(false);
   const [share, setShare] = useState<null | string>(null);
 
-  const f = forjaAhora(s.diaSimulado, hoy());
+  // Herramientas y cifras de ejemplo: solo en modo demo (NEXT_PUBLIC_DEMO=1) o con ?demo en la dirección, para el Demo Day
+  const verDemo = DEMO || new URLSearchParams(location.search).has("demo");
+  const f = forjaAhora(verDemo ? s.diaSimulado : null, hoy());
   const r = s.resultado;
   const p = progreso(r, s.entrenos);
   const { total: k, estado, forjado, genH, papel, niveles } = p;
@@ -198,13 +200,13 @@ function Forja() {
                 {R.d}
               </p>
               <p className="a-note">
-                Llevas {k} {k === 1 ? "reto" : "retos"}. La media de la Gen H va por{" "}
-                {mediaGenH(f.idx).toFixed(1).replace(".", ",")}.
+                Llevas {k} {k === 1 ? "reto" : "retos"}.
+                {verDemo && <> La media de la Gen H va por {mediaGenH(f.idx).toFixed(1).replace(".", ",")}.</>}
               </p>
               <div className="a-ladder">
                 {(["incandescente", "yunque", "rescoldo"] as RangoKey[]).map((x) => (
                   <div key={x} className={x === rk ? "me" : ""}>
-                    <b>{dist[x]}</b>
+                    {verDemo && <b>{dist[x]}</b>}
                     {RANKS[x].n}
                     {x === rk ? " (tú)" : ""}
                   </div>
@@ -213,6 +215,7 @@ function Forja() {
             </div>
           </section>
 
+          {verDemo && (
           <section className="a-sec" aria-label="Contador de la Gen H">
             <div className="a-card band a-genhcount">
               <b>{totalGenH}</b>
@@ -222,6 +225,7 @@ function Forja() {
             </div>
             <Ejemplo>Rangos y contador de la Gen H de ejemplo</Ejemplo>
           </section>
+          )}
         </div>
 
         <div>
@@ -315,6 +319,7 @@ function Forja() {
         </div>
       </div>
 
+      {verDemo && (
       <div className="a-demo">
         <p className="mono a-kick">Solo para la demo</p>
         <label className="a-field" style={{ marginTop: 0 }}>
@@ -338,6 +343,7 @@ function Forja() {
           </button>
         </div>
       </div>
+      )}
 
       <LogSheet open={log} onClose={() => setLog(false)} idx={f.idx} onSaved={guardado} />
       <ShareSheet
