@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo, JetBrains_Mono, Martian_Mono } from "next/font/google";
 import "./globals.css";
 import { CromoPop } from "@/components/CromoPop";
+import { Analytics } from "@vercel/analytics/next";
 
 // Archivo con eje de anchura: font-stretch 125% = Archivo Expanded
 const archivo = Archivo({
@@ -43,7 +44,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${archivo.variable} ${mono.variable} ${martian.variable}`}>
       <body>
-        <CromoPop />{children}</body>
+        <CromoPop />{children}
+        {/* Vercel Web Analytics: visitas sin cookies, solo cuenta en producción */}
+        <Analytics /></body>
     </html>
   );
 }
